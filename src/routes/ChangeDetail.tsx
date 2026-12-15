@@ -4,6 +4,10 @@ import { Link, useParams } from "react-router";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { Diff } from "../components/Diff";
+import { BeforeAfter } from "../components/visual/BeforeAfter";
+import { SeverityRing } from "../components/visual/Charts";
+import { KIND_ICON, KIND_PLAIN } from "../components/visual/kindIcons";
+import { SiteMark } from "../components/visual/SiteMark";
 import {
   Button,
   Chip,
@@ -130,6 +134,20 @@ export function ChangeDetail({ ownerKey }: { ownerKey: string }) {
         </Link>
       </p>
       <header className="cd-head">
+        <div className="cd-hero">
+          <SeverityRing severity={c.severity} size={84}>
+            {(() => {
+              const Icon = KIND_ICON[c.kind];
+              return <Icon size={30} strokeWidth={2} />;
+            })()}
+          </SeverityRing>
+          <div>
+            <p className="cd-plain">{KIND_PLAIN[c.kind]}</p>
+            <p className="cd-site">
+              <SiteMark name={detail.site.name} size={24} /> {detail.site.name}
+            </p>
+          </div>
+        </div>
         <p className="cd-id">
           <span className="id-tag">change {shortId}</span>{" "}
           <CopyButton text={window.location.href} label="Copy link" copiedLabel="Link copied" />
@@ -215,10 +233,23 @@ export function ChangeDetail({ ownerKey }: { ownerKey: string }) {
                 {c.items.map((item, i) => (
                   <li key={i} className="item">
                     <p className="item-top">
+                      <span className="item-icon" aria-hidden="true">
+                        {(() => {
+                          const Icon = KIND_ICON[item.kind];
+                          return <Icon size={18} strokeWidth={2} />;
+                        })()}
+                      </span>
                       <SeverityMark severity={item.severity} size="sm" />
                       <KindChip kind={item.kind} />
                     </p>
                     <h3 className="item-title">{item.title}</h3>
+                    {item.versionFrom || item.versionTo ? (
+                      <p className="item-ver" aria-hidden="true">
+                        <span>{item.versionFrom ?? "?"}</span>
+                        <span className="item-ver-arrow" />
+                        <span>{item.versionTo ?? "?"}</span>
+                      </p>
+                    ) : null}
                     <dl className="item-facts">
                       {item.affectedApi ? (
                         <>
@@ -357,7 +388,12 @@ export function ChangeDetail({ ownerKey }: { ownerKey: string }) {
             )}
           </section>
         </div>
-        <div className="cd-main">{diffSection}</div>
+        <div className="cd-main">
+          {!detail.diffExpired && (detail.diffText !== "" || detail.diffJson) ? (
+            <BeforeAfter diffText={detail.diffText} diffJson={detail.diffJson} />
+          ) : null}
+          {diffSection}
+        </div>
       </div>
     </article>
   );

@@ -1,11 +1,16 @@
 import { Link } from "react-router";
 import type { ChangeListItem } from "../lib/feedFilters";
 import { DemoChip, KindChip, RelativeTime, SeverityMark, UrlText } from "./ui";
+import { SeverityRing } from "./visual/Charts";
+import { KIND_ICON, KIND_PLAIN } from "./visual/kindIcons";
+import { SiteMark } from "./visual/SiteMark";
 
 /**
- * One entry of the git-log style timeline (UI 2.2, 5.3). The whole row is one
- * link through a stretched pseudo-element on the title, so a screen reader
- * hears a single link; the site button sits above the overlay.
+ * One change as a card: severity ring with a kind icon, site icon, a plain
+ * title and summary first, and the technical facts (id, page address, kind)
+ * folded under "Details". The whole card is one link through a stretched
+ * pseudo-element on the title, so a screen reader hears a single link; the
+ * site button and the details toggle sit above the overlay.
  */
 export function ChangeRow({
   item,
@@ -23,25 +28,17 @@ export function ChangeRow({
   const classes = ["log-row", `log-row--${item.severity}`];
   if (fresh) classes.push("log-row--new");
   if (unread) classes.push("log-row--unread");
+  const Icon = KIND_ICON[item.kind];
   return (
     <li className={classes.join(" ")}>
-      <span className="log-node" aria-hidden="true">
-        <SeverityMark severity={item.severity} provisional={provisional} />
+      <span className="log-node">
+        <SeverityRing severity={item.severity}>
+          <Icon size={20} strokeWidth={2} />
+        </SeverityRing>
       </span>
       <div className="log-body">
-        <div className="log-head">
-          <code className="log-id">{item._id.slice(-7).toLowerCase()}</code>
-          <h3 className="log-title">
-            <Link className="log-link" to={`/c/${item._id}`}>
-              {item.title}
-            </Link>
-          </h3>
-          <span className="log-tags">
-            <SeverityMark severity={item.severity} provisional={provisional} />
-            <KindChip kind={item.kind} />
-          </span>
-        </div>
         <p className="log-meta">
+          <SiteMark name={item.siteName} size={22} />
           {onSite ? (
             <button
               type="button"
@@ -52,13 +49,20 @@ export function ChangeRow({
               {item.siteName}
             </button>
           ) : (
-            <span>{item.siteName}</span>
+            <span className="log-site-name">{item.siteName}</span>
           )}
-          <span aria-hidden="true"> · </span>
-          <UrlText url={item.pageUrl} maxChars={48} />
-          <span aria-hidden="true"> · </span>
+          <span aria-hidden="true">·</span>
           <RelativeTime at={item.detectedAt} />
+          <span className="log-tags">
+            <SeverityMark severity={item.severity} provisional={provisional} />
+            <KindChip kind={item.kind} />
+          </span>
         </p>
+        <h3 className="log-title">
+          <Link className="log-link" to={`/c/${item._id}`}>
+            {item.title}
+          </Link>
+        </h3>
         {provisional ? (
           <p className="log-note">Reading the diff…</p>
         ) : item.extractionStatus === "failed" ? (
@@ -67,6 +71,7 @@ export function ChangeRow({
           <p className="log-summary">{item.summary}</p>
         ) : null}
         <p className="log-badges">
+          <span className="log-plain">{KIND_PLAIN[item.kind]}</span>
           {unread ? (
             <span className="log-unread">
               <span className="log-unread-mark" aria-hidden="true" />
@@ -78,12 +83,19 @@ export function ChangeRow({
           {item.alertState === "failed" ? <span className="log-badge">alert failed</span> : null}
           {item.origin === "seed" ? <DemoChip /> : null}
         </p>
+        <details className="log-tech">
+          <summary>Details</summary>
+          <div className="log-tech-body">
+            <code className="log-id">{item._id.slice(-7).toLowerCase()}</code>
+            <UrlText url={item.pageUrl} maxChars={64} />
+          </div>
+        </details>
       </div>
     </li>
   );
 }
 
-/** Static placeholder row; rail node and blocks only, no shimmer (UI 2.6). */
+/** Placeholder card: ring and bars, no shimmer. */
 export function ChangeRowSkeleton() {
   return (
     <li className="log-row log-row--skeleton" aria-hidden="true">

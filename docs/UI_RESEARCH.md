@@ -56,6 +56,12 @@ Removed: Fraunces and Space Grotesk. Not used by design: Inter, Geist, Poppins, 
 | `src/components/landing/StackStrip.tsx` | Uses Magic UI Animated Beam (see above) | MIT | Firecrawl to Convex to Composio |
 | `src/components/landing/PipelineStory.tsx`, `Illustrations.tsx` | Original; scroll-in reveal idea after Aceternity UI "Sticky Scroll Reveal" | MIT | Five SVG illustrations animated with CSS |
 | `src/components/fx/SeverityGauge.tsx` | Original | n/a | Listed for completeness |
+| `src/components/visual/Charts.tsx` (SeverityRing, Sparkline, ActivityBars, Donut) | Original; the draw-on-view path animation follows Magic UI "Animated Circular Progress Bar" and "Animated Beam" ideas | MIT | SVG and motion only; no code copied |
+| `src/components/visual/PageMap.tsx` | Original; radar sweep and node pop idea after Magic UI "Orbiting Circles" | MIT | Pure SVG and CSS keyframes |
+| `src/components/visual/BeforeAfter.tsx` | Original; scrub-to-morph idea after Aceternity UI "Compare" | MIT | One range input drives a CSS variable that fades and grows lines |
+| `src/components/BudgetMeter.tsx` | Original dial; needle count-up follows Magic UI Number Ticker (above) | MIT | 270 degree SVG dial |
+| `src/components/visual/Illustration.tsx`, `SiteMark.tsx` | Original | n/a | Line illustrations and hashed monogram tiles; no favicon requests |
+| `src/components/ChannelCard.tsx` (logo tiles) | Original glyphs | n/a | Neutral stand-ins, not vendor marks |
 | `src/components/fx/ShaderBackdrop.tsx` | `@paper-design/shaders-react` usage | Apache-2.0 | Library imported, not copied |
 
 Every copied file is also credited in a comment at the top of the file.

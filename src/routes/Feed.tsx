@@ -8,6 +8,8 @@ import { FilterBar } from "../components/FilterBar";
 import { ListBoundary } from "../components/ListBoundary";
 import { LandingSections } from "../components/landing/LandingSections";
 import { Masthead } from "../components/Masthead";
+import { NumberTicker } from "../components/fx/NumberTicker";
+import { ActivityBars, type DayBucket } from "../components/visual/Charts";
 import { Banner, Button, EmptyState, Spinner } from "../components/ui";
 import {
   dayKey,
@@ -173,6 +175,7 @@ function TimelineList({
         </Banner>
       ) : null}
       {!searching && today.length > 0 ? <SummaryStrip rows={today} /> : null}
+      {!searching ? <FeedStats rows={rows} /> : null}
       <FreshPill count={fresh.count} announce={fresh.announce} onShow={fresh.show} />
       {searching ? (
         <>
@@ -228,6 +231,48 @@ function SummaryStrip({ rows }: { rows: ChangeListItem[] }) {
       <span aria-hidden="true"> · </span>
       {mine} affect your stack
     </p>
+  );
+}
+
+function daysOf(rows: ChangeListItem[]): DayBucket[] {
+  const day = 86_400_000;
+  const start = new Date().setHours(0, 0, 0, 0);
+  return Array.from({ length: 7 }, (_, i) => {
+    const from = start - (6 - i) * day;
+    const inDay = rows.filter((r) => r.detectedAt >= from && r.detectedAt < from + day);
+    return {
+      label: new Date(from).toLocaleDateString("en-US", { weekday: "short" }),
+      high: inDay.filter((r) => r.severity === "high").length,
+      medium: inDay.filter((r) => r.severity === "medium").length,
+      low: inDay.filter((r) => r.severity === "low").length,
+    };
+  });
+}
+
+/** Stat tiles with counters and a seven day activity chart. Decorative: the text strip carries the same numbers. */
+function FeedStats({ rows }: { rows: ChangeListItem[] }) {
+  const high = rows.filter((r) => r.severity === "high").length;
+  const mine = rows.filter((r) => r.relevant && !r.acknowledged).length;
+  const sites = new Set(rows.map((r) => r.siteId)).size;
+  return (
+    <div className="stats" aria-hidden="true">
+      <div className="stat stat--hot">
+        <NumberTicker value={high} className="stat-num" />
+        <span className="stat-label">high severity</span>
+      </div>
+      <div className="stat">
+        <NumberTicker value={mine} className="stat-num" />
+        <span className="stat-label">hit your stack</span>
+      </div>
+      <div className="stat">
+        <NumberTicker value={sites} className="stat-num" />
+        <span className="stat-label">sites drifting</span>
+      </div>
+      <div className="stat stat--chart">
+        <ActivityBars days={daysOf(rows)} caption="Changes in the last 7 days" />
+        <span className="stat-label">last 7 days</span>
+      </div>
+    </div>
   );
 }
 

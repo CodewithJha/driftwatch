@@ -7,6 +7,7 @@ import { MAX_PAGES_PER_SITE } from "../../convex/lib/constants";
 import { registrableDomain } from "../../convex/lib/normalizeUrl";
 import { DiscoveryFailed, DiscoveryProgress } from "../components/DiscoveryProgress";
 import { FlowSteps } from "../components/FlowSteps";
+import { PageMap } from "../components/visual/PageMap";
 import {
   Banner,
   Button,
@@ -176,7 +177,10 @@ function PagePicker({
   return (
     <section className="flow picker">
       <FlowSteps current={3} />
-      <h1>Pick the pages to watch on {name}</h1>
+      <div className="flow-hero">
+        <h1>Pick the pages to watch on {name}</h1>
+        <PageMap host={host} count={pages.length} hot={Math.min(count, pages.length)} />
+      </div>
       <div className="picker-head">
         <p className="muted">
           {pages.length === 0

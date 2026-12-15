@@ -4,6 +4,8 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { ChangeRow, ChangeRowSkeleton } from "../components/ChangeRow";
 import { DiscoveryFailed, DiscoveryProgress } from "../components/DiscoveryProgress";
+import { ActivityBars, Donut, Sparkline, type DayBucket } from "../components/visual/Charts";
+import { SiteMark } from "../components/visual/SiteMark";
 import { PagesPanel } from "../components/PagesPanel";
 import { RescanButton } from "../components/RescanButton";
 import { RunHistory, type RunRow } from "../components/RunHistory";
@@ -78,6 +80,7 @@ export function SiteDetail({ ownerKey }: { ownerKey: string }) {
         <Link to="/sites">← Sites</Link>
       </p>
       <header className="detail-head">
+        <SiteMark name={site.name} size={56} />
         <h1>{site.name}</h1>
         <div className="detail-chips">
           {site.isDemo ? <DemoChip /> : null}
@@ -143,10 +146,18 @@ export function SiteDetail({ ownerKey }: { ownerKey: string }) {
             <dt>Credits spent</dt>
             <dd className="mono">{site.creditsSpent}</dd>
           </div>
-          <div>
+          <div className="figure-donut">
             <dt>Watched</dt>
             <dd className="mono">
-              {site.selectedCount} of {site.pageCount}
+              <Donut
+                value={site.selectedCount}
+                max={site.pageCount}
+                label={`${site.selectedCount} of ${site.pageCount} pages watched`}
+                size={56}
+              />
+              <span>
+                {site.selectedCount} of {site.pageCount}
+              </span>
             </dd>
           </div>
         </dl>
@@ -271,8 +282,29 @@ function SiteChanges({
       />
     );
   }
+  const day = 86_400_000;
+  const start = new Date().setHours(0, 0, 0, 0);
+  const days: DayBucket[] = Array.from({ length: 14 }, (_, i) => {
+    const from = start - (13 - i) * day;
+    const inDay = results.filter((r) => r.detectedAt >= from && r.detectedAt < from + day);
+    return {
+      label: new Date(from).toLocaleDateString("en-US", { month: "short", day: "numeric" }),
+      high: inDay.filter((r) => r.severity === "high").length,
+      medium: inDay.filter((r) => r.severity === "medium").length,
+      low: inDay.filter((r) => r.severity === "low").length,
+    };
+  });
   return (
     <>
+      <div className="site-chart">
+        <h2 className="cd-h">Changes per day, last 14 days</h2>
+        <ActivityBars days={days} caption="Changes per day for this site" />
+        <Sparkline
+          values={days.map((x) => x.high + x.medium + x.low)}
+          label="Trend of changes per day"
+          width={160}
+        />
+      </div>
       <ol className="log">
         {results.map((r) => (
           <ChangeRow key={r._id} item={r} compact />

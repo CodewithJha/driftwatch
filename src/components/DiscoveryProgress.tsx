@@ -4,6 +4,7 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { readError } from "../lib/errors";
 import { Button, InlineError, Spinner } from "./ui";
+import { PageMap } from "./visual/PageMap";
 
 /** Step 2: one map call is running on the server; leaving the page is safe (UI 6.3). */
 export function DiscoveryProgress({ host }: { host: string }) {
@@ -12,8 +13,11 @@ export function DiscoveryProgress({ host }: { host: string }) {
     const t = setInterval(() => setSeconds((s) => s + 1), 1000);
     return () => clearInterval(t);
   }, []);
+  // Page count is not known until the server finishes, so the map fills as time passes.
+  const guess = Math.min(24, 3 + Math.floor(seconds * 1.4));
   return (
-    <div className="progress-card" aria-live="polite">
+    <div className="progress-card progress-card--map" aria-live="polite">
+      <PageMap host={host} count={guess} active />
       <Spinner label="Discovering pages" />
       <div>
         <p className="progress-title">Finding changelog and migration pages on {host}</p>

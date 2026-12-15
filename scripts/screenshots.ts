@@ -8,7 +8,7 @@ import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { chromium, type Page } from "playwright";
 
-const OUT = "/workspace/buildbreak/screenshots-ui";
+const OUT = process.env.OUT ?? "/workspace/buildbreak/screenshots-ui";
 const PORT = 5199;
 const BASE = `http://localhost:${PORT}`;
 const DESKTOP = { width: 1440, height: 900 };
@@ -27,6 +27,9 @@ async function waitForServer(): Promise<void> {
 
 async function settle(page: Page, ms = 1800): Promise<void> {
   await page.evaluate("document.fonts.ready");
+  if (page.url().replace(BASE, "") === "/") {
+    await page.waitForSelector("canvas", { timeout: 15000 }).catch(() => undefined);
+  }
   await page.waitForTimeout(ms);
 }
 
@@ -42,7 +45,15 @@ async function main(): Promise<void> {
   );
   try {
     await waitForServer();
-    const browser = await chromium.launch();
+    // Software GL so the WebGL scenes render in headless Chromium.
+    const browser = await chromium.launch({
+      args: [
+        "--use-gl=angle",
+        "--use-angle=swiftshader",
+        "--enable-unsafe-swiftshader",
+        "--ignore-gpu-blocklist",
+      ],
+    });
     const shot = (page: Page, file: string, fullPage = false) =>
       page.screenshot({ path: join(OUT, file), fullPage });
 

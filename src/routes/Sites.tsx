@@ -5,6 +5,7 @@ import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
 import { RescanButton } from "../components/RescanButton";
 import { SiteStatusChip } from "../components/SiteStatusChip";
+import { SiteMark } from "../components/visual/SiteMark";
 import { DemoChip, EmptyState, RelativeTime, Skeleton, UrlText } from "../components/ui";
 
 type SiteSummaryRow = {
@@ -105,6 +106,7 @@ function SiteRow({ ownerKey, site }: { ownerKey: string; site: SiteSummaryRow })
   const running = site.scanLockUntil !== undefined && site.scanLockUntil > openedAt;
   return (
     <li className="site-row">
+      <SiteMark name={site.name} size={48} />
       <div className="site-id">
         <Link to={`/sites/${site._id}`} className="site-name">
           {site.name}

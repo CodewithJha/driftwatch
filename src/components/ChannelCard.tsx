@@ -16,6 +16,37 @@ export type ChannelRow = {
   lastError?: string | undefined;
 };
 
+// Neutral stand-ins, not the vendors' marks: a branching node for GitHub, a hash for Slack.
+function GitHubGlyph() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="square"
+    >
+      <circle cx="6" cy="5" r="2.5" />
+      <circle cx="6" cy="19" r="2.5" />
+      <circle cx="18" cy="9" r="2.5" />
+      <path d="M6 7.5v9M18 11.5c0 4-6 2-11 6" />
+    </svg>
+  );
+}
+function SlackGlyph() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="square"
+    >
+      <path d="M9 3 7 21M17 3l-2 18M4 9h17M3 15h17" />
+    </svg>
+  );
+}
+
 const POLL_MS = 3_000;
 const POLL_LIMIT = 40; // 2 minutes
 const RESTART_AFTER_MS = 30_000;
@@ -154,6 +185,10 @@ export function ChannelCard({
   return (
     <li className={`channel channel--${connection}`} data-channel={id}>
       <div className="channel-head">
+        <span className={`logo-tile logo-tile--${channel.type}`} aria-hidden="true">
+          {channel.type === "github" ? <GitHubGlyph /> : <SlackGlyph />}
+          <i className={`led led--${connection}`} />
+        </span>
         <h3 className="channel-name">{name}</h3>
         <Mono wrap="anywhere">{channel.target}</Mono>
         <ConnectionStatus connection={connection} />

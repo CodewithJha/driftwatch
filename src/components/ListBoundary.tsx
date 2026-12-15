@@ -22,7 +22,7 @@ export class ListBoundary extends Component<{ children: ReactNode; what?: string
     return (
       <div role="alert">
         <EmptyState
-          glyph={this.props.what ? "plug" : "log"}
+          glyph="error"
           title={`Couldn't load ${this.props.what ?? "the log"}.`}
           body={
             <>

@@ -5,6 +5,8 @@ import { api } from "../../convex/_generated/api";
 import { PRESETS } from "../../convex/lib/presets";
 import { FlowSteps } from "../components/FlowSteps";
 import { Banner, Button, Mono, TextInput, UrlText } from "../components/ui";
+import { PageMap } from "../components/visual/PageMap";
+import { SiteMark } from "../components/visual/SiteMark";
 import { spendBlockedReason } from "../lib/budgetGate";
 import { readError } from "../lib/errors";
 import { checkUrl } from "../lib/urlCheck";
@@ -64,7 +66,20 @@ export function AddSite({ ownerKey }: { ownerKey: string }) {
       <p className="crumb">
         <Link to="/sites">← Sites</Link>
       </p>
-      <h1>Watch a docs site</h1>
+      <div className="flow-hero">
+        <div>
+          <h1>Watch a docs site</h1>
+          <p className="flow-lede">
+            Point Driftwatch at a docs or changelog address. It maps the site, you pick the pages
+            that matter, and every change after that shows up as a diff.
+          </p>
+        </div>
+        <PageMap
+          host={check.ok ? check.normalized.replace(/^https?:\/\//, "") : "docs.example.com"}
+          count={url.trim() ? 20 : 14}
+          active={busy !== null}
+        />
+      </div>
       <FlowSteps current={1} />
       {blocked ? (
         <Banner tone="error" title="Adding sites is off">
@@ -91,6 +106,7 @@ export function AddSite({ ownerKey }: { ownerKey: string }) {
             const watched = watchedPresets.has(id);
             return (
               <li key={id} className="preset">
+                <SiteMark name={p.name} size={44} />
                 <h3 className="preset-name">{p.name}</h3>
                 <UrlText url={p.rootUrl} />
                 <p className="preset-meta">
