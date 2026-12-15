@@ -18,7 +18,9 @@ import App from "./App";
 import AppError from "./AppError";
 import { Sentry } from "./sentry";
 
-const url = import.meta.env.VITE_CONVEX_URL;
+// VITE_DEMO_DATA=1 aliases convex/react to seeded local data (vite.config.ts).
+const url =
+  import.meta.env.VITE_DEMO_DATA === "1" ? "demo://local" : import.meta.env.VITE_CONVEX_URL;
 if (!url) {
   throw new Error("VITE_CONVEX_URL is not set. Copy .env.example to .env.local and fill it in.");
 }
