@@ -5,7 +5,7 @@ import { Button, EmptyState } from "./ui";
 type State = { error: unknown; eventId?: string };
 
 /** Scopes a failing query to the list so the filters stay usable (UI 5.7). */
-export class ListBoundary extends Component<{ children: ReactNode }, State> {
+export class ListBoundary extends Component<{ children: ReactNode; what?: string }, State> {
   override state: State = { error: null };
 
   static getDerivedStateFromError(error: unknown): State {
@@ -22,11 +22,15 @@ export class ListBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <div role="alert">
         <EmptyState
-          glyph="log"
-          title="Couldn't load the log."
+          glyph={this.props.what ? "plug" : "log"}
+          title={`Couldn't load ${this.props.what ?? "the log"}.`}
           body={
             <>
-              <p>The filters still work. Try again, or change a filter.</p>
+              <p>
+                {this.props.what
+                  ? "The rest of the page still works. Try again in a moment."
+                  : "The filters still work. Try again, or change a filter."}
+              </p>
               {this.state.eventId ? <small>Event {this.state.eventId}</small> : null}
             </>
           }
