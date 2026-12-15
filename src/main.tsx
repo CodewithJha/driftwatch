@@ -1,4 +1,11 @@
 import "./sentryInit";
+import "@fontsource-variable/fraunces/full.css";
+import "@fontsource-variable/space-grotesk/index.css";
+import "@fontsource/commit-mono/400.css";
+import "@fontsource/commit-mono/500.css";
+import "@fontsource/commit-mono/700.css";
+import "./styles/tokens.css";
+import "./styles/global.css";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

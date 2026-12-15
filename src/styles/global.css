@@ -1,0 +1,175 @@
+/* Global styles — paper surface, ledger ruling, base type, focus.
+   The ledger ruling is a hand-drawn SVG tile (technique in the spirit of
+   Hero Patterns, CC BY 4.0 — see docs/UI_RESEARCH.md); flat fills keep the
+   "no gradients" rule honest. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  color: var(--ink);
+  background-color: var(--paper);
+  /* Two SVG tiles: horizontal ledger hairlines everywhere, one heavier
+     vertical margin rule repeated down the rail offset. */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='24'%3E%3Cpath d='M0 23.5h8' stroke='%23D8D3C4' stroke-width='1'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='8'%3E%3Cpath d='M1 0v8' stroke='%23CFC9B8' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: repeat, repeat-y;
+  background-position: 0 0, var(--margin-x) 0;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='24'%3E%3Cpath d='M0 23.5h8' stroke='%2326251F' stroke-width='1'/%3E%3C/svg%3E"),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='8'%3E%3Cpath d='M1 0v8' stroke='%23353329' stroke-width='2'/%3E%3C/svg%3E");
+  }
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Base type. The display face is reserved for 28px and up (docs/UI.md §2.5). */
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--space-3);
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-variation-settings:
+    "opsz" 100,
+    "WONK" 0;
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: var(--text-lg);
+}
+
+h3 {
+  font-size: var(--text-base);
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transition: color var(--dur-hover) var(--ease-standard);
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+code,
+pre,
+kbd,
+samp {
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+}
+
+small {
+  font-size: var(--text-xs);
+}
+
+/* Forms inherit the body face, never the UA default. */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* Focus: a visible 2px ring on every interactive element, never removed. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Ruled table defaults so placeholder screens sit on the ledger. */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--text-base);
+}
+
+th,
+td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-muted);
+  border-bottom: var(--border);
+}
+
+/* Utility: visible to assistive tech only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Motion discipline (docs/UI.md §2.6): reduced motion removes transforms and
+   dash animations; animated states jump straight to their end, so the drum
+   trace renders fully drawn. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows high contrast: shapes and text carry meaning, borders follow the
+   system palette. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
