@@ -24,15 +24,19 @@ body {
   background-color: var(--paper);
   /* Two SVG tiles: horizontal ledger hairlines everywhere, one heavier
      vertical margin rule repeated down the rail offset. */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='24'%3E%3Cpath d='M0 23.5h8' stroke='%23D8D3C4' stroke-width='1'/%3E%3C/svg%3E"),
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='24'%3E%3Cpath d='M0 23.5h8' stroke='%23D8D3C4' stroke-width='1'/%3E%3C/svg%3E"),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='8'%3E%3Cpath d='M1 0v8' stroke='%23CFC9B8' stroke-width='2'/%3E%3C/svg%3E");
   background-repeat: repeat, repeat-y;
-  background-position: 0 0, var(--margin-x) 0;
+  background-position:
+    0 0,
+    var(--margin-x) 0;
 }
 
 @media (prefers-color-scheme: dark) {
   body {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='24'%3E%3Cpath d='M0 23.5h8' stroke='%2326251F' stroke-width='1'/%3E%3C/svg%3E"),
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='24'%3E%3Cpath d='M0 23.5h8' stroke='%2326251F' stroke-width='1'/%3E%3C/svg%3E"),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='8'%3E%3Cpath d='M1 0v8' stroke='%23353329' stroke-width='2'/%3E%3C/svg%3E");
   }
 }
