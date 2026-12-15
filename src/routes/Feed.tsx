@@ -2,6 +2,7 @@ import { usePaginatedQuery, useQuery } from "convex/react";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { api } from "../../convex/_generated/api";
+import { Masthead } from "../components/Masthead";
 
 type SeverityFilter = "" | "high" | "medium" | "low";
 
@@ -44,7 +45,8 @@ export function Feed({ ownerKey }: { ownerKey: string }) {
 
   return (
     <section>
-      <h1>Timeline</h1>
+      <Masthead />
+      <h2 id="log">Timeline</h2>
       <form
         onSubmit={(e) => e.preventDefault()}
         aria-label="Timeline filters"

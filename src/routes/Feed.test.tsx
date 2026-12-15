@@ -33,7 +33,7 @@ describe("Feed", () => {
     renderRoute(<Feed ownerKey={OWNER} />, "/", "/");
     const link = screen.getByRole("link", { name: ITEM.title });
     expect(link).toHaveAttribute("href", `/c/${ITEM._id}`);
-    expect(screen.getByText("HIGH")).toBeInTheDocument();
+    expect(screen.getAllByText("HIGH").length).toBeGreaterThan(0);
     expect(screen.getByText("[breaking]")).toBeInTheDocument();
     expect(screen.getByText("7c91ae2")).toBeInTheDocument();
     expect(screen.getByText("matches your stack")).toBeInTheDocument();
