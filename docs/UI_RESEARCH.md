@@ -1,41 +1,57 @@
 # UI research: sources, licenses and picks
 
-Status: done 2026-12-15. Companion to [UI.md](./UI.md) section 2 (the direction chosen from this research). Every source was checked on the live web on 2026-12-15. Rule applied throughout: only free/open-source code lands in the repo; anything copied verbatim is attributed in the table below and again in a comment at the copy site.
+Status: redone 2026-12-15 for the "Fault tape" redesign. Companion to [UI.md](./UI.md) section 2. The first direction ("Drum recorder", paper and seismograph) was rejected, so the earlier research table that ruled out every component library and every WebGL option is withdrawn. Licenses were checked in each package's `package.json` after install, and on the project pages.
 
-## 1. Shortlist
+Rule: only MIT, Apache-2.0, ISC, OFL, Unlicense or similar permissive code lands in the repo. Anything under Commons Clause (ReactBits) or a "free but not open source" license (GSAP) is not used.
 
-| Source | Link | License (verified 2026-12-15) | What we take | Why / why not |
+## 1. Component libraries
+
+| Library | Link | License | Picked | Where |
 |---|---|---|---|---|
-| **Spell UI** | https://spell.sh | MIT (repo `xxtomm/spell-ui`) | Nothing copied. Reference for micro-interaction restraint (short eases, no loops). | Good taste, but it is a Tailwind + shadcn distribution; our stack is hand-rolled CSS (UI.md 2.1 bans the stock shadcn look). |
-| **Aceternity UI** | https://ui.aceternity.com | MIT for the free components; Pro blocks/templates are paid | Nothing. | Its signature pieces (aurora gradients, glowing cards, sparkles, 3-D pins) are exactly the "AI-generated hero" look banned by the design rules. Studied as a list of what *not* to do. |
-| **8bitcn** | https://www.8bitcn.com | MIT (`TheOrcDev/8bitcn-ui`) | Nothing copied. Concept candidate "pixel/8-bit + ledger" was considered and rejected: a retro game skin fights the product's job (serious, citable evidence of breaking changes) and would read as a costume in screenshots of dense diffs. | Kept in the back pocket: its hard 2 px offset borders confirmed that flat + hard-edged can still feel playful. |
-| **Cult UI** | https://www.cult-ui.com | MIT for the free library (Pro line is being open-sourced) | Nothing copied. Reference for how far flat surfaces can go with typography doing the work. | Same stack mismatch as Spell UI (Next.js + shadcn registry). |
-| **Smooth UI** | https://smoothui.dev | MIT (`educlopez/smoothui`) | The pattern, not the code: every animated component ships a `prefers-reduced-motion` variant. We adopt that rule in UI.md 2.6. | The only library found that documents reduced-motion as a first-class feature; worth crediting for the rule. |
-| **curtains.js** ("planes") | https://www.curtainsjs.com | MIT (`curtainsjs` 8.1.6 on npm) | Nothing in v1. | Investigated as the "planes" option for a hero background: it turns DOM elements into WebGL textured planes. Rejected because a WebGL layer behind a text-dense ops tool is off-concept, adds a lazy-load boundary and GPU cost for zero information, and competes with the 60 fps budget on low-end laptops. |
-| **OGL** ("planes") | https://github.com/oframe/ogl | Unlicense (`ogl` 1.0.11 on npm) | Nothing in v1. | The minimal-WebGL alternative to curtains.js. Same rejection reason. If a WebGL "live drum" background is ever added, OGL is the pick (smallest, freest license). |
-| **Unicorn Studio** ("planes") | https://www.unicorn.studio | Proprietary; embeds served from their origin | Nothing. | No-code stacked WebGL planes, nice to look at, but it is a third-party embed (banned by SECURITY 9: no third-party origins) and not open source. Used only as proof that "layered planes" is a crowded look we should avoid. |
-| **Paper shaders** | https://github.com/paper-design/shaders | Apache-2.0 (`@paper-design/shaders` 0.0.84 on npm) | Nothing in v1; named fallback if a shader background is ever wanted. | Zero-dependency canvas shaders, installable from npm and permissively licensed. Rejected for v1 on perf budget; paper texture and the seismograph trace are cheaper as SVG. |
-| **Magic UI** | https://magicui.design | MIT (`magicuidesign/magicui`) | Idea-level only: a ticking number treatment for the credits chip (reimplemented in CSS, no code copied). | Many signature components are gradient-based and banned here. MIT makes it safe to borrow patterns if ever needed, with attribution. |
-| **ReactBits** | https://reactbits.dev | **MIT + Commons Clause** on the free library (`DavidHDev/react-bits`); Pro paid | Nothing. | Commons Clause forbids "selling" the software, so it is not cleanly open source; to keep the repo's license story simple we copy nothing from it. Backgrounds like Letter Glitch / Plasma are also off-concept. |
-| **shadcn blocks** | https://ui.shadcn.com/blocks | MIT | Nothing copied; layout structure (settings two-column, empty-state anatomy) used as a checklist. | Stock shadcn look is explicitly banned unmodified; we hand-roll primitives on our tokens instead. (Note: shadcnblocks.com is a *paid* third-party library, not the same thing; excluded.) |
-| **Lottie / dotLottie** | https://lottiefiles.com | Runtimes MIT (`lottie-web` 5.13.0, `@lottiefiles/dotlottie-react` 0.22.3); hosted animation files carry their own licenses | Nothing. | Needs designer-authored JSON assets and reads as decoration; our motion is functional (diff arrival, trace draw). |
-| **Rive** | https://rive.app | Runtimes MIT (`@rive-app/react-canvas` 4.44.0); assets/editor commercial workflow | Nothing. | Wasm runtime plus authored `.riv` assets is too heavy a pipeline for a 4-day UI build. |
-| **Hero Patterns** (CSS-only patterns) | https://heropatterns.com | CC BY 4.0 | The *technique*: tiny inline SVG tiles for flat paper texture. Our ledger-rule tile is hand-drawn in the same spirit; if any Hero Patterns tile is ever used verbatim it must be attributed (CC BY 4.0) here and in a comment. | CC BY is fine but requires attribution, so hand-drawn tiles are simpler. Same conclusion for similar sites (pattern.monster, svgbackgrounds.com, fffuel.co): technique reference, no verbatim copying. |
-| **GSAP** | https://gsap.com | "Standard no-charge license" (100% free since the Webflow acquisition, but not OSI-approved open source) | Nothing. | Free is not open source; if a JS animation engine is ever needed, Motion (below) wins on license. |
-| **Motion** (motion.dev) | https://motion.dev | MIT (`motion` 15.0.2 on npm) | Nothing in v1 (CSS transitions suffice); it is the pre-approved escape hatch for a spring we cannot express in CSS. | MIT, framework-agnostic, respects reduced-motion via `useReducedMotion`. |
-| **Fontshare / Velvetyne / Collletttivo** (display type) | https://www.fontshare.com , https://velvetyne.fr , https://collletttivo.it | Fontshare: ITF Free Font License or OFL per family; Velvetyne: OFL-based libre licenses; Collletttivo: OFL per family | Considered and passed over in favor of Google Fonts families available on Fontsource (see UI.md 2.5): same OFL freedom, plus an npm install (`@fontsource/*`) that pins files, subsets and versions in lockstep with the repo. Velvetyne/Collletttivo would need manual file hosting and subsetting. | The chosen display face (Fraunces) gives the same editorial weirdness with less packaging risk. |
+| **Magic UI** | https://magicui.design (`magicuidesign/magicui`) | MIT | Animated Beam, Number Ticker, Marquee, Bento Grid | `src/components/fx/AnimatedBeam.tsx`, `NumberTicker.tsx`, `Marquee.tsx`, `BentoGrid.tsx` |
+| **Aceternity UI** | https://ui.aceternity.com | MIT (free components; Pro blocks are paid and not used) | Card Spotlight (cursor-following reveal), Wavy/Text-reveal patterns for step 2 | `SpotlightCard.tsx` |
+| **8bitcn** | https://www.8bitcn.com (`TheOrcDev/8bitcn-ui`) | MIT | Pixel borders (stepped corners, hard offset shadow), pixel progress bar | `PixelAccent.tsx` |
+| **Cult UI** | https://www.cult-ui.com | MIT | Planned for step 3: expandable card and dynamic island style status chip | not yet used |
+| **Spell UI** | https://spell.sh (`xxtomm/spell-ui`) | MIT | Planned for step 3: text-scramble and reveal micro-interactions | not yet used |
+| **Smooth UI** | https://smoothui.dev (`educlopez/smoothui`) | MIT | The rule that every animated component has a reduced-motion variant (applied to all primitives) | all `fx/` primitives |
 
-## 2. What the research ruled out
+How the code was adapted: these libraries ship as Tailwind and shadcn registry snippets. We do not use Tailwind, so each component was rewritten for plain CSS and `motion`, keeping the public props and the technique of the original (for example the Animated Beam measures two element refs and draws an SVG path between them), then restyled for Fault tape. No file was pasted unchanged. Each adapted file starts with a comment naming its source and license. Where a pick is marked "planned", nothing from that library is in the repo yet, and it will be added to this table when it lands.
 
-- **WebGL "planes" backgrounds** (curtains.js, OGL, Unicorn Studio, Paper shaders): all rejected for v1. The product is a reading tool; the background must cost ~0 ms per frame and never compete with diff rendering. The full argument and the fallback (OGL if ever needed) is in the table.
-- **Animation asset pipelines** (Lottie, Rive): rejected. Motion is CSS/SVG-only, hand-authored, and every animation has a reduced-motion twin (rule adopted from Smooth UI's pattern).
-- **Commons-Clause and "no-charge" licenses** (ReactBits free tier, GSAP): rejected for copied code so the repo stays cleanly MIT/OFL/CC0-compatible.
-- **Component-library skins** (Aceternity, 8bitcn, Cult, Spell, Smooth, Magic UI, shadcn): all are Tailwind/shadcn registries whose default look is banned here. They informed motion restraint and reduced-motion discipline, not code.
+## 2. WebGL, 3D and icons
 
-## 3. The chosen concept
+| Package | Link | License | Use |
+|---|---|---|---|
+| `@paper-design/shaders-react` 0.0.84 | https://github.com/paper-design/shaders | Apache-2.0 | Dithering shader background (`ShaderBackdrop`) |
+| `three` 0.187 | https://threejs.org | MIT | 3D engine for the constellation (step 2) |
+| `@react-three/fiber` 9.8 | https://github.com/pmndrs/react-three-fiber | MIT | React renderer for three (step 2) |
+| `@react-three/drei` 10.7 | https://github.com/pmndrs/drei | MIT | Helpers: drag controls, text, billboards (step 2) |
+| `motion` 15 | https://motion.dev | MIT | Springs, in-view triggers, the gauge needle, tickers |
+| `lucide-react` 1.92 | https://lucide.dev | ISC | Icon set (re-exported subset in `fx/icons.ts`) |
 
-**"Drum recorder" — a seismograph for documentation, drawn as a printed change ledger.** The git-log rail (UI.md 2.2) is read as the trace needle of a field seismograph: quiet when docs are stable, spiking when a breaking change lands. Severity is magnitude. The paper-ledger surface, red-pencil accent and hand-ruled lines come from the editorial-ledger side of the brief. This concept is cheap to build (one SVG tile, one SVG path, flat fills), unmistakable in the first second (a live trace line no generic dashboard has), and it survives grayscale printing, which keeps the severity-by-shape rule (UI.md 2.3) honest. Full spec: UI.md section 2.
+Considered and not used: **curtains.js** (MIT) and **OGL** (Unlicense), because Paper shaders and three already cover the shader and 3D needs with fewer moving parts; **ReactBits** (MIT with Commons Clause, so excluded); **GSAP** (not OSI open source); **Unicorn Studio** (proprietary third-party embed, banned by SECURITY 9).
 
-## 4. Copied code and attribution
+## 3. Fonts (self-hosted through Fontsource, all OFL-1.1)
 
-Nothing from the sources above was copied into the add-site flow, site detail, settings, budget or change detail screens (the diff viewer, its parser and the route announcer are hand-written, no diff library). The only tiles are hand-drawn: the diagonal hatch for the budget reserve (`src/styles/screens.css`) uses the same inline-SVG-tile technique as the ledger ruling, drawn from scratch, so no CC BY attribution is owed. Every library in `package.json` is MIT, OFL or Apache-2.0.
+| Family | Package | Role |
+|---|---|---|
+| Unbounded | `@fontsource-variable/unbounded` | Display: wide, heavy, characterful, still readable in caps and mixed case |
+| Instrument Sans | `@fontsource-variable/instrument-sans` | Body and UI |
+| Commit Mono | `@fontsource/commit-mono` | Diffs, urls, ids |
+| Silkscreen | `@fontsource/silkscreen` | Pixel accents: tags, counters |
+
+Removed: Fraunces and Space Grotesk. Not used by design: Inter, Geist, Poppins, Roboto.
+
+## 4. Copied and adapted code: attribution
+
+| File | Source | License | Notes |
+|---|---|---|---|
+| `src/components/fx/AnimatedBeam.tsx` | Magic UI, Animated Beam | MIT | Original draws a gradient along a curved path between two refs; ours uses a travelling dash pulse on the same kind of path, plus a reduced-motion static line |
+| `src/components/fx/NumberTicker.tsx` | Magic UI, Number Ticker | MIT | Count-up when in view; uses `animate` from motion and writes text through a ref |
+| `src/components/fx/Marquee.tsx` | Magic UI, Marquee | MIT | Duplicated CSS track, pause on hover, reverse; stops under reduced motion |
+| `src/components/fx/BentoGrid.tsx` | Magic UI, Bento Grid | MIT | Grid with spans; no Tailwind |
+| `src/components/fx/SpotlightCard.tsx` | Aceternity UI, Card Spotlight; Magic UI, Magic Card | MIT | Pointer position written to CSS variables; ours reveals an orange border and a dot grid instead of a soft radial glow |
+| `src/components/fx/PixelAccent.tsx` | 8bitcn (pixel borders, retro progress) | MIT | Clip-path stepped corners and hard shadow; Silkscreen text |
+| `src/components/fx/SeverityGauge.tsx` | Original | n/a | Listed for completeness |
+| `src/components/fx/ShaderBackdrop.tsx` | `@paper-design/shaders-react` usage | Apache-2.0 | Library imported, not copied |
+
+Every copied file is also credited in a comment at the top of the file.
