@@ -15,8 +15,10 @@ describe("App", () => {
     const spies = spyWrites();
     render(<App />);
     expect(screen.getByRole("link", { name: "~ driftwatch" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "3 unread relevant changes" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "unread 3 relevant changes" })).toBeInTheDocument();
     expect(screen.getByText("Nothing on the log yet")).toBeInTheDocument();
+    expect(screen.getByRole("main")).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Primary" })).toBeInTheDocument();
     const keyMatcher: unknown = expect.stringMatching(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     );

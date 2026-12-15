@@ -63,7 +63,7 @@
 }
 @media (min-width: 1024px) {
   .cd-grid {
-    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+    grid-template-columns: minmax(0, 65fr) minmax(0, 35fr);
     align-items: start;
   }
   .cd-side {
@@ -311,4 +311,63 @@
 }
 .diff-more {
   margin: var(--space-3) 0 0;
+}
+
+/* ---------- Responsive and touch ---------- */
+.page,
+.cd,
+.cd-head {
+  min-width: 0;
+}
+@media (max-width: 639px) {
+  .diff-bar {
+    align-items: flex-start;
+  }
+  .item {
+    padding-right: var(--space-2);
+  }
+  .item-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .item-facts dd {
+    margin-bottom: var(--space-1);
+  }
+}
+@media (pointer: coarse) {
+  .btn,
+  .btn--sm,
+  .seg-btn,
+  .dl-fold-btn,
+  .nav-link,
+  a.chip {
+    min-height: 44px;
+  }
+  .btn--sm,
+  .dl-fold-btn,
+  a.chip {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+.page:has(.cd) {
+  max-width: var(--content-wide);
+}
+/* Focus lands here after navigation; it is a landmark, not a control. */
+main:focus {
+  outline: none;
+}
+
+/* Split view wraps long lines so both sides stay visible; the page-wide
+   scroll region still catches anything wider than the minimum. */
+.diff-table--split {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 640px;
+}
+.diff-table--split .dl-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dl-col-no {
+  width: 5ch;
 }

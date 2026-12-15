@@ -1,5 +1,7 @@
-import { BrowserRouter, Route, Routes } from "react-router";
+import { BrowserRouter, Link, Route, Routes } from "react-router";
 import { AppShell } from "./components/AppShell";
+import { RouteAnnouncer } from "./components/RouteAnnouncer";
+import { EmptyState } from "./components/ui";
 import { OwnerGate } from "./components/OwnerGate";
 import { getOwnerKey } from "./lib/owner";
 import { AddSite } from "./routes/AddSite";
@@ -16,6 +18,7 @@ export default function App() {
     <BrowserRouter>
       <OwnerGate ownerKey={ownerKey}>
         <AppShell ownerKey={ownerKey}>
+          <RouteAnnouncer />
           <Routes>
             <Route path="/" element={<Feed ownerKey={ownerKey} />} />
             <Route path="/c/:changeId" element={<ChangeDetail ownerKey={ownerKey} />} />
@@ -24,7 +27,20 @@ export default function App() {
             <Route path="/sites/:siteId/select" element={<SitePicker ownerKey={ownerKey} />} />
             <Route path="/sites/:siteId" element={<SiteDetail ownerKey={ownerKey} />} />
             <Route path="/settings" element={<Settings ownerKey={ownerKey} />} />
-            <Route path="*" element={<p>Page not found.</p>} />
+            <Route
+              path="*"
+              element={
+                <EmptyState
+                  title="Page not found."
+                  body="That address does not exist."
+                  actions={
+                    <Link to="/" className="btn">
+                      Back to timeline
+                    </Link>
+                  }
+                />
+              }
+            />
           </Routes>
         </AppShell>
       </OwnerGate>

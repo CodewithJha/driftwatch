@@ -38,4 +38,4 @@ Status: done 2026-12-15. Companion to [UI.md](./UI.md) section 2 (the direction 
 
 ## 4. Copied code and attribution
 
-Nothing from the sources above was copied into the add-site flow, site detail, settings or budget screens. The only tiles are hand-drawn: the diagonal hatch for the budget reserve (`src/styles/screens.css`) uses the same inline-SVG-tile technique as the ledger ruling, drawn from scratch, so no CC BY attribution is owed. Every library in `package.json` is MIT, OFL or Apache-2.0.
+Nothing from the sources above was copied into the add-site flow, site detail, settings, budget or change detail screens (the diff viewer, its parser and the route announcer are hand-written, no diff library). The only tiles are hand-drawn: the diagonal hatch for the budget reserve (`src/styles/screens.css`) uses the same inline-SVG-tile technique as the ledger ruling, drawn from scratch, so no CC BY attribution is owed. Every library in `package.json` is MIT, OFL or Apache-2.0.

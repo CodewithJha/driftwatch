@@ -20,14 +20,12 @@ export function AppHeader({ ownerKey }: { ownerKey: string }) {
           </nav>
           <span className="header-spacer" />
           <div className="header-chips">
-            <Link
-              to="/?unread=1"
-              className="chip"
-              aria-label={`${unread ?? 0} unread relevant changes`}
-            >
-              unread {unread === undefined ? "…" : unread > 99 ? "99+" : unread}
+            <Link to="/?unread=1" className="chip">
+              unread {unread === undefined ? "…" : unread > 99 ? "99+" : unread}{" "}
+              <span className="visually-hidden">relevant changes</span>
             </Link>
             <Link to="/settings" className="chip">
+              <span className="visually-hidden">Credits used</span>{" "}
               {budget === undefined ? "…" : `${budget.used}/${budget.cap}`}
               {budget && budget.state !== "ok" ? ` ${budget.state}` : ""}
             </Link>

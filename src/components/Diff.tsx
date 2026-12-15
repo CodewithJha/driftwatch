@@ -222,6 +222,22 @@ export function Diff({
               ? "Side-by-side diff, old on the left and new on the right"
               : "Unified diff"}
           </caption>
+          <colgroup>
+            {mode === "split" ? (
+              <>
+                <col className="dl-col-no" />
+                <col />
+                <col className="dl-col-no" />
+                <col />
+              </>
+            ) : (
+              <>
+                <col className="dl-col-no" />
+                <col className="dl-col-no" />
+                <col />
+              </>
+            )}
+          </colgroup>
           <tbody>
             {visible.map((h) => (
               <Fragment key={h.id}>
