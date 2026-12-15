@@ -25,7 +25,8 @@
     "@sentry/react": "11.27.0",
     "convex": "1.51.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-router": "^7.18.7"
   },
   "devDependencies": {
     "@edge-runtime/vm": "5.0.0",

@@ -2,7 +2,7 @@
 
 Git log for the web. Driftwatch watches developer docs and changelogs, turns page edits into diffs, flags breaking changes and deprecations with a severity, and alerts you on GitHub or Slack before an upgrade breaks your build.
 
-> Status: early scaffold. The design is complete (see [`docs/`](docs/)); the features land in small increments following [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
+> Status: the Convex backend is implemented (schema, budget guard, Firecrawl client, discovery/scan/extraction pipeline, alert channels) and the browser app is a bare functional placeholder UI that exercises it. The polished design in [`docs/UI.md`](docs/UI.md) and deployment are still open. The docs are the source of truth; work follows [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
 
 ## Why
 

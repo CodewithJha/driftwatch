@@ -1,10 +1,24 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { render } from "@testing-library/react";
+import { routeQueries, spyWrites } from "./test/mockConvex";
 
 describe("App", () => {
-  it("renders the product name", () => {
+  it("renders the header and the timeline, and registers the owner", () => {
+    routeQueries({
+      "changes:unreadCount": () => 3,
+      "budget:status": () => ({ used: 412, cap: 1000, state: "ok" }),
+      "changes:list": () => ({ results: [], status: "Exhausted", loadMore: vi.fn() }),
+    });
+    const spies = spyWrites();
     render(<App />);
-    expect(screen.getByRole("heading", { name: "Driftwatch" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "~ driftwatch" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "3 unread relevant changes" })).toBeInTheDocument();
+    expect(screen.getByText(/No changes detected yet/)).toBeInTheDocument();
+    const keyMatcher: unknown = expect.stringMatching(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    );
+    expect(spies.mutations.get("owners:ensure")).toHaveBeenCalledWith({ ownerKey: keyMatcher });
   });
 });
