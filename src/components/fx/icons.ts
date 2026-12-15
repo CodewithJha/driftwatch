@@ -6,6 +6,7 @@ export {
   Bell,
   Bug,
   Check,
+  Clock,
   FileDiff,
   Gauge,
   GitCompare,

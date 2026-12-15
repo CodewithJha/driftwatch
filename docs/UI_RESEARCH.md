@@ -51,6 +51,10 @@ Removed: Fraunces and Space Grotesk. Not used by design: Inter, Geist, Poppins, 
 | `src/components/fx/BentoGrid.tsx` | Magic UI, Bento Grid | MIT | Grid with spans; no Tailwind |
 | `src/components/fx/SpotlightCard.tsx` | Aceternity UI, Card Spotlight; Magic UI, Magic Card | MIT | Pointer position written to CSS variables; ours reveals an orange border and a dot grid instead of a soft radial glow |
 | `src/components/fx/PixelAccent.tsx` | 8bitcn (pixel borders, retro progress) | MIT | Clip-path stepped corners and hard shadow; Silkscreen text |
+| `src/components/landing/Constellation3D.tsx` | Original, built on `three` and `@react-three/fiber`/`drei` (MIT) | MIT deps | Drag-to-move and spring-back are our own; no code copied from drei examples |
+| `src/components/landing/logos.tsx` (Convex mark) | simple-icons, https://simpleicons.org | CC0-1.0 | Path data copied; the mark is a Convex, Inc. trademark and only names the service. Firecrawl and Composio are not in simple-icons, so the flame and hexagon are our own neutral stand-ins, not the vendors' logos |
+| `src/components/landing/StackStrip.tsx` | Uses Magic UI Animated Beam (see above) | MIT | Firecrawl to Convex to Composio |
+| `src/components/landing/PipelineStory.tsx`, `Illustrations.tsx` | Original; scroll-in reveal idea after Aceternity UI "Sticky Scroll Reveal" | MIT | Five SVG illustrations animated with CSS |
 | `src/components/fx/SeverityGauge.tsx` | Original | n/a | Listed for completeness |
 | `src/components/fx/ShaderBackdrop.tsx` | `@paper-design/shaders-react` usage | Apache-2.0 | Library imported, not copied |
 

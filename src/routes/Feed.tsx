@@ -6,6 +6,7 @@ import { api } from "../../convex/_generated/api";
 import { ChangeRow, ChangeRowSkeleton } from "../components/ChangeRow";
 import { FilterBar } from "../components/FilterBar";
 import { ListBoundary } from "../components/ListBoundary";
+import { LandingSections } from "../components/landing/LandingSections";
 import { Masthead } from "../components/Masthead";
 import { Banner, Button, EmptyState, Spinner } from "../components/ui";
 import {
@@ -49,6 +50,7 @@ export function Feed({ ownerKey }: { ownerKey: string }) {
   return (
     <section>
       <Masthead />
+      <LandingSections sites={Array.isArray(sites) ? sites : undefined} />
       <h2 id="log" className="log-heading">
         Timeline
       </h2>

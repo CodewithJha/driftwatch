@@ -240,7 +240,11 @@ describe("Feed", () => {
     route({ "changes:list": () => paginated({ results: [{ ...ITEM, origin: "seed" }] }) });
     open();
     expect(screen.getByText("You are looking at demo data.")).toBeInTheDocument();
-    expect(within(screen.getByRole("list")).getByText("demo data")).toBeInTheDocument();
+    expect(
+      within(screen.getAllByRole("list").find((l) => l.classList.contains("log"))!).getByText(
+        "demo data",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("scopes a failing query to the list and recovers on Try again", async () => {
