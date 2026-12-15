@@ -6,6 +6,8 @@ Legend (same as the other docs): **[V]** verified against official docs on 2026-
 
 Scope: browser UI only (Vite + React + TypeScript, `src/`). No new backend function is required. The UI calls the public functions listed in API.md section 3 and nothing else.
 
+Timeline and landing status (2026-12-15): the landing masthead and the feed timeline (sections 2.8, 5) are built on the existing queries. Not built yet: the inline diff preview in rows (O-UI-2, `changes.list` has no `diffPreview`), the stack-aware disabled state of "Only my stack" (no `stacks` API), the Load demo workspace action (no `seed` API), acknowledge from the list, and the Reconnecting banner.
+
 Implementation status (2026-12-15): `src/` is a bare functional placeholder. It wires the routes of section 3.1 to the real Convex functions with plain unstyled markup, so the backend can be exercised end to end. While it is a placeholder it deviates from this spec as follows: section 2 (visual design) is not applied yet; `/sites/new` renders the Sites screen with the add form always visible; there is no `/sites/:siteId/select` route (page selection lives on the site detail screen); there is no `/stack` route (the `stacks` API does not exist yet); routes are not code-split; and `components/Diff.tsx` renders `diffJson` as formatted JSON next to the raw text until the `diff.json` shape is verified (API 8, check 1).
 
 ---
