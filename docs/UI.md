@@ -2,7 +2,7 @@
 
 Status: draft v1 · Companion to [PRD.md](./PRD.md), [ARCHITECTURE.md](./ARCHITECTURE.md), [DATA_MODEL.md](./DATA_MODEL.md), [BACKEND.md](./BACKEND.md), [API.md](./API.md), [FLOWS.md](./FLOWS.md) and [SECURITY.md](./SECURITY.md). Table, function, field and error-code names are copied from those files. Where this file needs something they do not define, it is listed in section 20 ("Additions and open points") so nothing is silently different.
 
-Legend (same as the other docs): **[V]** verified against official docs on 2026-12-15. **[U]** unverified, re-check before relying on it. **[D]** a design decision or option made in this file, not a platform fact. Visual styling (section 2) is deliberately written as options: the builder picks the final look. Everything else (structure, states, behaviour) is fixed by this file.
+Legend (same as the other docs): **[V]** verified against official docs on 2026-12-15. **[U]** unverified, re-check before relying on it. **[D]** a design decision or option made in this file, not a platform fact. Visual styling (section 2) is final: the "Drum recorder" direction, chosen 2026-12-15 from the research in [UI_RESEARCH.md](./UI_RESEARCH.md). Everything else (structure, states, behaviour) is fixed by this file.
 
 Scope: browser UI only (Vite + React + TypeScript, `src/`). No new backend function is required. The UI calls the public functions listed in API.md section 3 and nothing else.
 
@@ -23,8 +23,13 @@ Implementation status (2026-12-15): `src/` is a bare functional placeholder. It 
 
 ---
 
-## 2. Visual direction (options, the builder finalizes)
+## 2. Visual direction (final: "Drum recorder")
 
+### 2.0 Concept statement: "Drum recorder"
+
+Driftwatch is drawn as a **seismograph for documentation, kept in a printed ledger**. The git-log rail (2.2) doubles as the trace of a field seismograph drum: a flat ink line that runs quiet while docs are stable and spikes when a breaking change lands. Severity is magnitude, drawn by shape (2.3) so the trace reads in grayscale. The surface is ruled ledger paper, the accent is a red pencil, and every decorative element either is data (the trace, the rail, the tick marks) or is paper (the rules, the stamp chips). Nothing glows, nothing floats, nothing is a gradient. The first second of the landing screen shows the trace mid-draw over the paper, flowing directly into the live timeline — no hero illustration, no orb, no sparkle.
+
+Chosen on 2026-12-15 from the alternatives researched in [UI_RESEARCH.md](./UI_RESEARCH.md) (seismograph, drifting tide lines, animated diff streams, 8-bit/ledger mix). The rejected candidates and every licence checked are listed there. WebGL "planes" backgrounds were investigated (curtains.js, OGL, Unicorn Studio, Paper shaders) and rejected on perf budget and concept fit; the whole background is one SVG tile plus one SVG path.
 ### 2.1 Hard constraints (not options)
 
 | Constraint | Meaning |
@@ -78,27 +83,27 @@ Every list of changes is drawn like `git log --graph` output turned into a page:
 
 Kind chips are outlined rectangles with square corners (no pills). Severity is the only element allowed a solid fill.
 
-### 2.4 Palette options (flat, all values are suggestions)
+### 2.4 Palette (final)
 
 Contrast ratios below were computed from the hex values with the WCAG 2.x relative luminance formula on 2026-12-15 (they are calculations, not browser measurements).
 
-**Option A: "Paper log" (light, default candidate).** Warm off-white paper, ink text, a red-pencil accent. Feels like a printed change log.
+**Light: "Ledger paper" (default).** Warm off-white paper, near-black ink, a red-pencil accent that carries the seismograph trace and the `high` severity. The unexpected move is that the loudest colour is reserved for evidence (the trace, HIGH), never for decoration.
 
 | Token | Hex | Use | Contrast on `--paper` |
 |---|---|---|---|
 | `--paper` | `#F6F3EC` | page background | n/a |
-| `--ink` | `#1B1B18` | body text | 15.58 |
+| `--ink` | `#1B1B18` | body text, trace line | 15.58 |
 | `--ink-muted` | `#5B5A52` | secondary text, timestamps | 6.26 |
 | `--rule` | `#8C877A` | rail, borders (non-text) | 3.23 (non-text, needs 3.0) |
-| `--rule-soft` | `#D8D3C4` | row separators (decorative only) | not relied on |
+| `--rule-soft` | `#D8D3C4` | ledger ruling, row separators (decorative only) | not relied on |
 | `--add-bg` / `--add-ink` | `#DDF0DC` / `#14401A` | added diff lines | 9.88 on its own bg |
 | `--del-bg` / `--del-ink` | `#F6DADA` / `#6B1414` | removed diff lines | 9.20 on its own bg |
-| `--sev-high` | `#B3261E` | high node, label | 5.90 |
+| `--sev-high` | `#B3261E` | high node, label, trace spike | 5.90 |
 | `--sev-med` | `#8A5A00` | medium node, label | 5.35 |
 | `--sev-low` | `#3D5A80` | low node, label | 6.37 |
 | `--link` / `--focus` | `#1D4F91` | links, focus ring | 7.35 |
 
-**Option B: "Terminal" (dark).** Near-black, off-white text, same semantic hues lightened.
+**Dark: "Night drum" (via `prefers-color-scheme: dark`).** Same hues lightened to keep their contrast.
 
 | Token | Hex | Contrast on `#141413` |
 |---|---|---|
@@ -111,27 +116,56 @@ Contrast ratios below were computed from the hex values with the WCAG 2.x relati
 | `--sev-med` | `#E3B04B` | 9.29 |
 | `--sev-low` | `#8FB4E3` | 8.61 |
 
-**Option C: "Plain tool" (neutral gray, single blue).** The most conventional look: white, gray rules, one accent. Lowest risk, least memorable. Reuse Option A's semantic hues for severity and diffs.
+AA pairs relied on (light theme, all ≥ 4.5:1): `--ink` on `--paper` (15.58), `--ink-muted` on `--paper` (6.26), each severity on `--paper` (5.90 / 5.35 / 6.37), `--link` on `--paper` (7.35), `--add-ink` on `--add-bg` (9.88), `--del-ink` on `--del-bg` (9.20), and white (`#FFFFFF`) text on `--sev-high` (5.26, used only for filled chips). Non-text boundaries use `--rule` (3.23:1 ≥ 3:1).
 
-Recommendation **[D]**: ship A with B available through `prefers-color-scheme` (no manual toggle in MVP; add a toggle only if time remains). Do not mix palettes. Not allowed in any option: purple or violet hues as an accent, any `linear-gradient` or `radial-gradient`, any `box-shadow` with blur greater than 0 and a non-neutral color, any `filter: blur`/`drop-shadow` glow.
+Ship light with dark available through `prefers-color-scheme` (no manual toggle in MVP; add a toggle only if time remains). Do not mix palettes. Not allowed: purple or violet hues as an accent, any `linear-gradient` or `radial-gradient` (hard-stop hairline patterns are drawn as SVG tiles instead, see 2.7), any `box-shadow` with blur greater than 0 and a non-neutral color, any `filter: blur`/`drop-shadow` glow.
 
-### 2.5 Typography options
+### 2.5 Typography (final)
 
-| Role | Option 1 (system, zero download) | Option 2 (self-hosted files) **[U]** licensing and subsetting must be checked before bundling |
-|---|---|---|
-| Mono (data, diff) | `ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace` | a self-hosted open-licensed mono such as JetBrains Mono or IBM Plex Mono |
-| Body | `system-ui, -apple-system, "Segoe UI", Roboto, sans-serif` | a self-hosted open-licensed text face such as IBM Plex Sans or Source Serif 4 (a serif body suits the "printed log" idea) |
-| Sizes | base 16 px, mono 14 px in diffs and 13 px in chips (never below 12 px), line height 1.5 body and 1.45 diff | same |
+All three faces are OFL-1.1, self-hosted through Fontsource npm packages (pinned versions, Latin subset, woff2), so nothing loads from a third-party origin (SECURITY 9). Availability and licences confirmed on Fontsource 2026-12-15; see [UI_RESEARCH.md](./UI_RESEARCH.md).
 
-No web fonts from a third-party origin (SECURITY 9: no third-party fonts). If self-hosting, use `font-display: swap` and subset to Latin to keep the first load small.
+| Role | Face | Package | Why |
+|---|---|---|---|
+| Display (wordmark, hero, screen titles) | **Fraunces** (variable, opsz + WONK axes) | `@fontsource-variable/fraunces` | A characterful old-style serif with a "wonky" axis; at large sizes it reads as letterpress on the ledger, not as a dashboard. Used at 28 px and up only. |
+| Body (copy, UI labels) | **Space Grotesk** (variable) | `@fontsource-variable/space-grotesk` | A techy grotesque with enough quirks (flat-sided rounds, open apertures) to sit between the ledger serif and the mono without being a default sans. |
+| Mono (URLs, ids, timestamps, chips, diff lines) | **Commit Mono** | `@fontsource/commit-mono` | A neutral coding mono whose name is the product pitch ("git log for the web"). Used for everything code-like (2.1). |
+
+Sizes: base 16 px, mono 14 px in diffs and 13 px in chips (never below 12 px), line height 1.5 body and 1.45 diff. `font-display: swap`; fallback stacks are plain system generics (`serif` / `sans-serif` / `monospace`) so text renders before files arrive. Fraunces' WONK axis appears only on the hero masthead, nowhere else.
 
 ### 2.6 Shape, spacing, motion
 
 - Spacing scale (px): 4, 8, 12, 16, 24, 32, 48. Content column max width 880 px on the timeline, 1120 px on settings pages that have two columns.
 - Corners: 0 or 2 px. Borders: 1 px solid `--rule`. No cards-on-cards.
-- Motion: new rows slide in by 8 px and fade over 150 ms, nothing loops. `prefers-reduced-motion: reduce` removes all transforms and keeps only a 1 s background highlight fade on new rows (a static tint, then none). No skeleton shimmer: skeletons are static blocks.
+- Motion rules (final; durations, easings, what animates):
+  - Standard ease `cubic-bezier(0.2, 0, 0, 1)` for entrances, `cubic-bezier(0.4, 0, 0.2, 1)` for state changes; no springs, no bounce, nothing loops.
+  - New timeline rows: slide in 8 px + fade, 150 ms. Diff unified/side-by-side toggle: 120 ms opacity crossfade. Expand/collapse (diff hunks, item cards): 180 ms height/opacity. Hover/focus states: 100 ms colour change only (no movement).
+  - The drum trace (2.7) draws once at 600 ms with the standard ease, then is still. A new `high` change arriving while the timeline is open may redraw the spike once; nothing else touches the trace.
+  - `prefers-reduced-motion: reduce`: all transforms and dash animations removed; new rows keep only a 1 s static background highlight fade; the trace renders fully drawn. Every animated component ships this variant (rule adopted from Smooth UI, see UI_RESEARCH.md). No skeleton shimmer: skeletons are static `--rule-soft` blocks.
 - Icons: a small set of 16 px stroke icons drawn by hand or taken from an MIT-licensed set **[U]** licence check. Icons never carry meaning alone, they sit next to a text label.
-- Logo: wordmark "driftwatch" in the mono face, with a `~` glyph used as the mark (a deliberate nod to drift). Final logo is out of scope.
+- Logo: wordmark "driftwatch" set in Fraunces (the display face), with the `~` glyph in Commit Mono used as the mark (a deliberate nod to drift). Final logo is out of scope.
+
+### 2.7 Background design (final)
+
+Two layers, both static DOM, both cheap:
+
+1. **Ledger ruling.** A hand-drawn 24 px SVG tile (hairline horizontal rules in `--rule-soft`, plus one heavier vertical margin rule at the rail offset) applied as a repeating `background-image` data URI on the page. Flat fills only — the "no gradients" constraint is honoured by using an SVG pattern instead of hard-stop CSS gradients. Technique reference: Hero Patterns (CC BY 4.0, see UI_RESEARCH.md); the tile itself is drawn by us, so no attribution is required.
+2. **The drum trace.** One inline SVG `path` (the seismograph line) spans the masthead band on `/` and reappears as a quiet motif in page footers and empty states. It is drawn once on load (`stroke-dashoffset` animation, 600 ms) and afterwards sits still; the spike amplitudes encode severity, so the decoration doubles as a legend. On `prefers-reduced-motion` the trace renders fully drawn with no animation, and the ledger ruling is unchanged (it is static).
+
+Perf budget: no WebGL, no canvas, no `requestAnimationFrame` loops anywhere in the background. Total added weight target ≤ 8 KB gzipped (one tile + one path, both inline). Animations are `transform`/`opacity`/dash-offset only, so they stay on the compositor at 60 fps. WebGL "planes" were investigated and rejected; the fallback library if a future version wants a live drum is OGL (Unlicense) — see UI_RESEARCH.md.
+
+### 2.8 Screen-by-screen visual notes (how the concept lands per screen)
+
+Structure and behaviour stay fixed by sections 5-16; these notes only pin the look.
+
+- **Landing / hero flowing into the timeline (`/`, first visit and quiet states).** No separate marketing page: the masthead band sits directly above the feed. Left: the wordmark in Fraunces with the `~` mark; right of it, the drum trace draws once across the band, its spikes mirroring the severity shapes used in the rail below. The band ends in a heavier rule that becomes the rail itself, so the hero visibly *turns into* the timeline. The first-run state (12) places "Load demo workspace" and the `UrlForm` on the paper under the trace.
+- **Feed timeline (`/`).** The ledger ruling aligns with the rail; day separators are overprinted rules in `--rule` with the date in Commit Mono, like entries in a logbook. New rows animate per 2.6. `HIGH` rows get their spike drawn into the rail margin, not a coloured card.
+- **Add site with page picker (`/sites/new`, `/sites/:siteId/select`).** The flow steps are presented as ledger entries numbered in Fraunces (`1.` source, `2.` discovery, `3.` pages, `4.` baseline). `PagePicker` rows are ruled lines with square checkboxes; the selected-count footer (6.4) is a stamp chip (square, outlined, Commit Mono).
+- **Site detail (`/sites/:siteId`).** Header block is a ledger heading: site name in Fraunces, `SiteStatusChip` as a stamp, the page list as ruled rows. Credit figures stay in Commit Mono, right-aligned like an account column.
+- **Change detail (`/c/:changeId`).** The unified / side-by-side diff toggle (9.3) is a segmented control of two square buttons; the diff itself is the star — `--add-*` / `--del-*` fills, Commit Mono, no chrome. `ExtractedItems` (9.4) are ledger entries with the evidence quote indented under a thin rule, the model-written fields set in Space Grotesk so the two voices are visually distinct.
+- **Settings / integrations (`/settings`).** Two columns from 1120 px, one below. `ChannelCard`s are flat outlined blocks with a stamp status (`connected`, `attention needed`); no cards-on-cards.
+- **Budget panel (`/settings#budget`, header chip, banners).** `BudgetMeter` (13.2) is a horizontal rule that fills left to right in `--ink`, flipping to `--sev-high` only at `exceeded`; the header chip is Commit Mono `412/850`.
+- **Empty, loading, error states (14).** Empty states reuse the drum trace at low amplitude with one line of Space Grotesk copy. Skeletons are static `--rule-soft` blocks (2.6). Errors get the red pencil only through text and the stamp, never a flood of `--sev-high` fills.
+- **Responsive (16).** The trace and masthead collapse to a 48 px band at 390 px; the rail keeps its nodes but drops the inline `diffPreview` below 520 px; the bottom nav uses the same stamp chips as the header.
 
 ---
 
@@ -1232,7 +1266,7 @@ These are places where the UI needs something the earlier docs do not define, or
 | O-UI-12 | The `/sites/new`, `/sites/:siteId` and `/sites/:siteId/select` routes are not in FR-FEED-3. | Added here. |
 | O-UI-13 | Whether the shared "Shared" sites list may be rescanned by any visitor. BACKEND 3 says system rows are read-only except rescan. | Allowed, subject to cooldown and quota (7.5). |
 
-Unverified external facts this file relies on (all carry **[U]** inline): the router library version, the Convex client connection-state hook name, the exact `withOptimisticUpdate` shape for paginated queries, whether the Composio redirect host is a fixed domain, which Slack target form the send action accepts, icon and font licences, the testing library choices for accessibility. Verified in this pass: Convex pagination statuses and `initialNumItems`, `useQuery` returning `undefined` while loading and accepting `"skip"`, `ConvexError.data` on the client, and the Sentry React `ErrorBoundary` `fallback` function props (`error`, `componentStack`, `resetError`). Sources: https://docs.convex.dev/database/pagination , https://docs.convex.dev/client/react , https://docs.convex.dev/functions/error-handling/application-errors , https://docs.sentry.io/platforms/javascript/guides/react/features/error-boundary/ (read 2026-12-15).
+Unverified external facts this file relies on (all carry **[U]** inline): the router library version, the Convex client connection-state hook name, the exact `withOptimisticUpdate` shape for paginated queries, whether the Composio redirect host is a fixed domain, which Slack target form the send action accepts, icon licences, the testing library choices for accessibility. Font licences are no longer open: Fraunces, Space Grotesk and Commit Mono are OFL-1.1 via Fontsource (2.5, verified 2026-12-15). Verified in this pass: Convex pagination statuses and `initialNumItems`, `useQuery` returning `undefined` while loading and accepting `"skip"`, `ConvexError.data` on the client, and the Sentry React `ErrorBoundary` `fallback` function props (`error`, `componentStack`, `resetError`). Sources: https://docs.convex.dev/database/pagination , https://docs.convex.dev/client/react , https://docs.convex.dev/functions/error-handling/application-errors , https://docs.sentry.io/platforms/javascript/guides/react/features/error-boundary/ (read 2026-12-15).
 
 ## 21. Build order for the UI (4-day plan fit)
 
