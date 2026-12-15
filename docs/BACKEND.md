@@ -451,10 +451,17 @@ getBatch(id): Promise<same shape as getCrawl>
 scrapeJson(url, { schema, prompt }): Promise<{ json: unknown; statusCode?: number }>
 searchGuides(query, { limit, includeDomains? }): Promise<Array<{ url: string; title?: string; description?: string }>>
 
-type PageResult = { url: string; finalUrl?: string; statusCode?: number; title?: string; markdown: string;
-  changeTracking?: { previousScrapeAt: string | null; changeStatus: ChangeStatus; visibility: "visible"|"hidden";
-                     diff?: { text: string; json: unknown } } }
+type PageResult =
+  | { ok: true; url: string; finalUrl?: string; statusCode?: number; title?: string; markdown: string;
+      changeTracking: { previousScrapeAt: string | null; changeStatus: ChangeStatus; visibility: "visible"|"hidden";
+                        diff?: { text: string; json: unknown } } }
+  | { ok: false; url: string; statusCode?: number; error: string }
 ```
+- Implemented in `convex/firecrawlClient.ts` as `createFirecrawlClient({ sdk?, limiter?, sleep?, random? })` plus module-level functions with the names above. Additions: `cancelCrawl(id)`, `cancelBatch(id)`, `startBatchTracking` also returns `invalidUrls?`; `crawlBaseline` and `startBatchTracking` send `maxAge: 0` in their scrape options. `scrapeWithTracking` and `scrapeJson` default `maxAge` to 0.
+- Input guards before any call (no credits spent): http(s) only, `.pdf` URLs refused (`bad_request`), crawl `limit` 1 to `MAX_PAGES_PER_SITE`, batch of 1 to `MAX_PAGES_PER_SITE` unique URLs, `scrapeJson` prompt at most 8,000 characters.
+- Client-side rate limiter (`lib/rateLimiter.ts`, per isolate, sliding 60 s window): scrape 10, map 10, crawl 2, search 10, status 500. It complements `budget.claimSlot`, which counts per team across isolates.
+- Status polling (`getCrawl`, `getBatch`, cancels) does not retry; every other call retries 5, 15, 45 s (`lib/retry.ts`).
+- `convex/tsconfig.json` now lists `node` in `types` so `process.env` type-checks.
 - Constructed once per isolate: `new Firecrawl({ apiKey: process.env.FIRECRAWL_API_KEY })` (the SDK also reads this env name by default [V]). **[U]** v4 export name and options; confirm after install.
 - Runtime shape checks: each wrapper validates the fields it relies on (`changeStatus` in the four-value set, string markdown). A malformed page becomes `{ ok: false, error: "unexpected response shape" }` for that page only (F22).
 - Error mapping: 429 → `rate_limited` (reads `Retry-After` when present), 402 → `payment_required` (maps to budget exhausted, F2), 408 or client abort at 60 s (scrape) or 120 s (crawl poll window) → `timeout` (NFR-5), 5xx → `server`, 4xx other → `bad_request`/`not_found`, fetch failures → `network`.
