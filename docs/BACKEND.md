@@ -719,6 +719,7 @@ Known non-idempotent corner: a crash between the Composio call and `markAlert` (
 | 10 | Discovery retry | `sites.requestRescan` on an `error` site with no pages re-runs `discoverSite` (and re-reserves one credit) | Not specified before. |
 | 11 | Extra functions | `owners.ensure`, `sites.listPages`, `sites.recentRuns`, `changes.unreadCount`, `budget.claimSlot`, `budget.init`, `notify.dispatchAlerts`, `notify.sweepStalled`, `maintenance.prune`, `scan.patchRun`, `scan.getRun`, `seed.getDemoPage`, `changes.beginExtraction`, extra crons (`budget rollup`, `prune old rows`, `sweep stalled work`) | Needed by the UI flows and the recovery design. ARCHITECTURE listed `budget.rollup` and a daily cron already. |
 | 12 | Table changes | See DATA_MODEL section 2 (A-1 to A-8) | n/a |
+| 13 | Pipeline slice as built | `scan.sweepStalled` (not `notify.sweepStalled`) is the cron target until the `notify` module exists. It only recovers stale runs. Extra helpers: `sites.getInternal`, `sites.baselineTargets`, `sites.markPausedBudget`, `changes.getForMigration`, `budget.settleLedger`, `lib/budgetCheck.ts`, `lib/pageResult.ts`, `lib/actionHelpers.ts`. `saveExtraction` schedules only `findMigrationGuides`. Alert dispatch, rollup and prune crons are not built yet. A removed change inserts its own scan snapshot in `insertRemovedChange`. `findMigrationGuides` skips changes that already have links. | Keeps each module testable before `notify` and `maintenance` land. |
 
 ---
 
