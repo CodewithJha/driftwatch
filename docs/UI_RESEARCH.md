@@ -35,3 +35,7 @@ Status: done 2026-12-15. Companion to [UI.md](./UI.md) section 2 (the direction 
 ## 3. The chosen concept
 
 **"Drum recorder" — a seismograph for documentation, drawn as a printed change ledger.** The git-log rail (UI.md 2.2) is read as the trace needle of a field seismograph: quiet when docs are stable, spiking when a breaking change lands. Severity is magnitude. The paper-ledger surface, red-pencil accent and hand-ruled lines come from the editorial-ledger side of the brief. This concept is cheap to build (one SVG tile, one SVG path, flat fills), unmistakable in the first second (a live trace line no generic dashboard has), and it survives grayscale printing, which keeps the severity-by-shape rule (UI.md 2.3) honest. Full spec: UI.md section 2.
+
+## 4. Copied code and attribution
+
+Nothing from the sources above was copied into the add-site flow, site detail, settings or budget screens. The only tiles are hand-drawn: the diagonal hatch for the budget reserve (`src/styles/screens.css`) uses the same inline-SVG-tile technique as the ledger ruling, drawn from scratch, so no CC BY attribution is owed. Every library in `package.json` is MIT, OFL or Apache-2.0.

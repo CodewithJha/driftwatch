@@ -1282,3 +1282,5 @@ Matches PRD section 8. Each item is shippable on its own.
 | 4 (Dec 20) | `BudgetPanel` and banners, `DemoControls`, split diff mode, responsive pass at 360, 768 and 1280 px, accessibility pass, dark palette if time, empty and error states audit against section 14, shortcuts sheet. |
 
 Cut order if time runs out (first to cut first): intra-line highlight, dark palette, split diff mode, keyboard shortcuts beyond `/`, `j`, `k`, summary strip, `[` and `]` navigation, new-rows pill.
+
+Build status (Dec 15): the add-site flow (`/sites/new`, `/sites/:siteId/select`), sites list, site detail (Changes, Pages, Scans, Settings tabs), settings with Composio channel cards and connect polling, and `BudgetPanel` are built against the existing queries and mutations. Known gaps against this spec: no toast system (inline status text is used), no `/stack` screen so the empty-stack warning in 10.6 is not shown, no "added by you" re-validation beyond the client precheck, and the `/sites/:siteId/select` redirect on `needs_selection` after discovery is handled by the route itself rather than a toast.
