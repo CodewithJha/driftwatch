@@ -288,7 +288,7 @@ export function ChangeDetail({ ownerKey }: { ownerKey: string }) {
                           {link.title ?? hostPath(link.url)}
                         </ExternalLink>
                         {link.description ? <p className="muted">{link.description}</p> : null}
-                        <Mono>{hostPath(link.url)}</Mono>
+                        <Mono wrap="anywhere">{hostPath(link.url)}</Mono>
                       </li>
                     ))}
                   </ul>

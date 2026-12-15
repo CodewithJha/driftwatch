@@ -32,6 +32,15 @@ describe("Masthead", () => {
     expect(container.querySelectorAll(".mast-path")).toHaveLength(2);
   });
 
+  it("shows a decorative diff slip and a stamp", () => {
+    const { container } = view();
+    const slip = container.querySelector(".mast-slip");
+    expect(slip).toHaveAttribute("aria-hidden", "true");
+    expect(slip?.querySelectorAll(".mast-ln--add").length).toBeGreaterThan(0);
+    expect(slip?.querySelectorAll(".mast-ln--del").length).toBeGreaterThan(0);
+    expect(container.querySelector(".mast-stamp")).toBeInTheDocument();
+  });
+
   it("makes no claim of safety", () => {
     const { container } = view();
     expect(container.textContent).not.toMatch(/\b(safe|all clear)\b/i);

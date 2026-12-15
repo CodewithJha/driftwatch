@@ -138,6 +138,17 @@
 .guides p {
   margin: 0;
 }
+.guides li > a {
+  display: block;
+  font-weight: 600;
+}
+.guides .mono {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
 .table-scroll {
   overflow-x: auto;
 }
@@ -349,6 +360,7 @@
     align-items: center;
   }
 }
+.page:has(.mast),
 .page:has(.cd) {
   max-width: var(--content-wide);
 }

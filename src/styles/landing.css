@@ -22,12 +22,20 @@
   color: var(--sev-high);
   font-weight: 700;
 }
+.mast-grid {
+  display: grid;
+  gap: var(--space-5);
+  align-items: end;
+}
+.mast-copy {
+  min-width: 0;
+}
 .mast-title {
   margin: 0 0 var(--space-4);
-  font-size: clamp(2.75rem, 11vw, 6.25rem);
-  line-height: 0.92;
+  font-size: clamp(3rem, 12vw, 9.5rem);
+  line-height: 0.88;
   font-weight: 800;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.045em;
   font-variation-settings:
     "opsz" 144,
     "WONK" 1;
@@ -43,7 +51,7 @@
   margin-left: clamp(0rem, 4vw, 3rem);
 }
 .mast-lede {
-  max-width: 34rem;
+  max-width: 38rem;
   margin-bottom: var(--space-4);
   padding: var(--space-1) var(--space-2) var(--space-1) 0;
   background: var(--paper);
@@ -65,7 +73,7 @@
 
 .mast-trace {
   position: relative;
-  height: clamp(72px, 16vw, 160px);
+  height: clamp(110px, 17vw, 230px);
   margin: 0 calc(var(--space-4) * -1);
   color: var(--ink);
 }
@@ -78,7 +86,7 @@
 .mast-path {
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.5;
+  stroke-width: 3;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
   stroke-dasharray: 1;
@@ -86,7 +94,7 @@
 }
 .mast-path--hi {
   stroke: var(--sev-high);
-  stroke-width: 3.5;
+  stroke-width: 5;
 }
 .mast-tag {
   position: absolute;
@@ -113,18 +121,89 @@
 }
 .mast-stamp {
   position: absolute;
-  right: var(--space-4);
-  top: -0.25rem;
-  padding: var(--space-1) var(--space-3);
-  border: 3px solid var(--sev-high);
+  right: 4%;
+  top: 6%;
+  padding: var(--space-2) var(--space-4);
+  border: 4px solid var(--sev-high);
+  outline: 2px solid var(--sev-high);
+  outline-offset: 3px;
   background: var(--paper);
   color: var(--sev-high);
   font-family: var(--font-mono);
-  font-size: var(--text-mono);
+  font-size: var(--text-lg);
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  transform: rotate(-5deg);
+  transform: rotate(-7deg);
+}
+
+.mast-slip {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 25rem);
+  margin: 0 0 var(--space-2);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 8px 8px 0 var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  transform: rotate(2.5deg);
+}
+.mast-slip-head {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 2px dashed var(--ink);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.mast-slip-diff {
+  display: block;
+  margin: 0;
+  font: inherit;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mast-ln {
+  display: block;
+  padding: 0 var(--space-3);
+}
+.mast-ln--add {
+  background: var(--add-bg);
+  color: var(--add-ink);
+}
+.mast-ln--del {
+  background: var(--del-bg);
+  color: var(--del-ink);
+}
+.mast-slip-foot {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-top: 2px solid var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.mast-slip-sev {
+  margin-right: var(--space-1);
+  padding: 0 var(--space-1);
+  background: var(--sev-high);
+  color: var(--on-accent);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+@media (min-width: 960px) {
+  .mast-grid {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-6);
+  }
+  .mast-slip {
+    margin-right: var(--space-5);
+  }
 }
 
 .mast-rule {
@@ -177,7 +256,10 @@
     animation-delay: 700ms;
   }
   .mast-stamp {
-    animation: mast-stamp 220ms var(--ease-out) 1050ms both;
+    animation: mast-stamp 260ms var(--ease-out) 1050ms both;
+  }
+  .mast-slip {
+    animation: mast-slip 380ms var(--ease-out) 300ms both;
   }
   .mast-tag {
     animation: mast-fade 200ms var(--ease-standard) 900ms both;
@@ -202,7 +284,13 @@
 @keyframes mast-stamp {
   from {
     opacity: 0;
-    transform: rotate(-5deg) scale(1.6);
+    transform: rotate(-7deg) scale(1.8);
+  }
+}
+@keyframes mast-slip {
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotate(6deg);
   }
 }
 
@@ -214,8 +302,14 @@
     font-size: var(--text-base);
   }
   .mast-stamp {
-    font-size: var(--text-xs);
-    border-width: 2px;
+    font-size: var(--text-sm);
+    border-width: 3px;
+    outline-offset: 2px;
+  }
+  .mast-slip {
+    box-shadow: 5px 5px 0 var(--ink);
+    transform: rotate(1.5deg);
+    margin-bottom: var(--space-4);
   }
   .mast-stem {
     left: calc(var(--space-4) + var(--rail-w) / 2 - 2px);
