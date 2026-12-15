@@ -388,6 +388,7 @@ export const saveExtraction = internalMutation({
         extractionClaimedAt: undefined,
         searchText: buildSearchText({ title: c.title, summary, items: [], diffText }),
       });
+      await ctx.scheduler.runAfter(0, internal.notify.dispatchAlerts, { changeId: c._id });
       return null;
     }
     await ctx.db.patch(c._id, {
@@ -405,6 +406,8 @@ export const saveExtraction = internalMutation({
       await ctx.scheduler.runAfter(0, internal.extractActions.findMigrationGuides, {
         changeId: c._id,
       });
+    } else {
+      await ctx.scheduler.runAfter(0, internal.notify.dispatchAlerts, { changeId: c._id });
     }
     return null;
   },
@@ -426,6 +429,7 @@ export const markExtractionFailed = internalMutation({
         summary: c.summary === "" ? FALLBACK_SUMMARY : c.summary,
         extractionClaimedAt: undefined,
       });
+      await ctx.scheduler.runAfter(0, internal.notify.dispatchAlerts, { changeId: c._id });
     } else {
       await ctx.db.patch(c._id, { extractionClaimedAt: undefined });
     }
@@ -448,6 +452,7 @@ export const saveMigrationLinks = internalMutation({
     const c = await ctx.db.get(a.changeId);
     if (!c) return null;
     await ctx.db.patch(c._id, { migrationLinks: a.links.slice(0, MAX_MIGRATION_LINKS) });
+    await ctx.scheduler.runAfter(0, internal.notify.dispatchAlerts, { changeId: c._id });
     return null;
   },
 });

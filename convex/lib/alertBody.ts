@@ -1,4 +1,5 @@
 import type { Id } from "../_generated/dataModel";
+import { redactTokens } from "./redact";
 import type { ChangeItem, Severity } from "./validators";
 
 export type AlertChannelType = "github" | "slack";
@@ -76,10 +77,7 @@ export function inertText(s: string): string {
     .replace(/[`*_[\]|]/g, (m) => "\\" + m);
 }
 
-/** Token-shaped strings must never reach a third party (SECURITY). */
-export function redactTokens(s: string): string {
-  return s.replace(/(ghp_|gho_|github_pat_|xox[abprs]-|Bearer\s+)\S+/g, "[redacted]");
-}
+export { redactTokens };
 
 /** http(s) only, and safe to place inside a Markdown link destination. */
 export function safeUrl(raw: string): string | undefined {
@@ -153,8 +151,9 @@ export function githubBody(ctx: AlertContext): string {
     return [`- [${inertText(truncate(oneLine(l.title ?? l.url), LINK_TEXT_MAX))}](${url})`];
   });
   if (links.length > 0) tail.push("**Migration guides**", links.join("\n"));
+  const changeLink = safeUrl(ctx.changeUrl);
   const footer = [
-    `[View in Driftwatch](${safeUrl(ctx.changeUrl) ?? ""})`,
+    ...(changeLink ? [`[View in Driftwatch](${changeLink})`] : []),
     `<!-- driftwatch:${change._id} -->`,
   ].join("\n");
 

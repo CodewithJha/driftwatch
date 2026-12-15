@@ -125,6 +125,27 @@ export async function insertChange(
   );
 }
 
+export async function insertChannel(
+  t: T,
+  patch: Partial<Doc<"alertChannels">> = {},
+): Promise<Id<"alertChannels">> {
+  const ownerKey = patch.ownerKey ?? OWNER;
+  return t.run((ctx) =>
+    ctx.db.insert("alertChannels", {
+      ownerKey,
+      type: "github",
+      target: "acme/repo",
+      composioUserId: "dw_" + ownerKey,
+      connectedAccountId: "ca_test",
+      connection: "active",
+      enabled: true,
+      alertsToday: 0,
+      quotaDay: new Date().toISOString().slice(0, 10),
+      ...patch,
+    }),
+  );
+}
+
 export const scheduledNames = async (t: T): Promise<string[]> =>
   (await t.run((ctx) => ctx.db.system.query("_scheduled_functions").collect())).map((j) => j.name);
 

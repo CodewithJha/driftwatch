@@ -1,4 +1,5 @@
-import { redactTokens, truncate } from "./alertBody";
+import { truncate } from "./alertBody";
+import { redactTokens } from "./redact";
 
 export type ComposioResult = {
   data?: unknown;
@@ -12,6 +13,8 @@ export type Classified =
   | { kind: "retry"; reason: string }
   | { kind: "auth"; reason: string }
   | { kind: "fatal"; reason: string };
+
+export const SLACK_INVITE_REASON = "Invite the connected user to the channel";
 
 const MAX_REASON = 300;
 const clean = (s: string) => truncate(redactTokens(s), MAX_REASON);
@@ -101,7 +104,7 @@ export function extractIssueUrl(res: ComposioResult): string | undefined {
 function classifyText(text: string, raw: string): Classified {
   const lower = text.toLowerCase();
   if (has(lower, SLACK_INVITE)) {
-    return { kind: "fatal", reason: "Invite the connected user to the channel" };
+    return { kind: "fatal", reason: SLACK_INVITE_REASON };
   }
   if (has(lower, AUTH)) return { kind: "auth", reason: clean(raw) };
   if (has(lower, TRANSIENT)) return { kind: "retry", reason: clean(raw) };

@@ -165,6 +165,7 @@ export default defineSchema({
     alertsToday: v.number(),
     quotaDay: v.string(),
     lastError: v.optional(v.string()),
+    patchedAt: v.optional(v.number()),
   }).index("by_owner", ["ownerKey"]),
 
   alerts: defineTable({

@@ -553,33 +553,39 @@ export const enqueueDueSites = internalMutation({
   },
 });
 
-/** Cron target: resumes stale runs and re-queues extractions that never finished. */
+/** Resumes stale runs and re-queues extractions that never finished. */
+export async function sweepStalledWork(
+  ctx: MutationCtx,
+  now: number,
+): Promise<{ runs: number; extractions: number }> {
+  const runs = await recoverStaleRuns(ctx, now);
+  const budget = await budgetNumbers(ctx, now);
+  let extractions = 0;
+  if (budgetState(budget) === "ok") {
+    const stalled = await ctx.db
+      .query("changes")
+      .withIndex("by_extraction", (q) =>
+        q.eq("extractionStatus", "pending").lt("detectedAt", now - STALLED_EXTRACTION_MS),
+      )
+      .take(10);
+    for (const c of stalled) {
+      if (c.extractionAttempts >= 3) continue;
+      await ctx.scheduler.runAfter(
+        extractions * EXTRACT_STAGGER_MS,
+        internal.extractActions.extractChange,
+        {
+          changeId: c._id,
+        },
+      );
+      extractions++;
+    }
+  }
+  return { runs, extractions };
+}
+
+/** Runs and extractions only; `notify.sweepStalled` is the cron target and adds alerts. */
 export const sweepStalled = internalMutation({
   args: {},
-  handler: async (ctx): Promise<{ runs: number; extractions: number }> => {
-    const now = Date.now();
-    const runs = await recoverStaleRuns(ctx, now);
-    const budget = await budgetNumbers(ctx, now);
-    let extractions = 0;
-    if (budgetState(budget) === "ok") {
-      const stalled = await ctx.db
-        .query("changes")
-        .withIndex("by_extraction", (q) =>
-          q.eq("extractionStatus", "pending").lt("detectedAt", now - STALLED_EXTRACTION_MS),
-        )
-        .take(10);
-      for (const c of stalled) {
-        if (c.extractionAttempts >= 3) continue;
-        await ctx.scheduler.runAfter(
-          extractions * EXTRACT_STAGGER_MS,
-          internal.extractActions.extractChange,
-          {
-            changeId: c._id,
-          },
-        );
-        extractions++;
-      }
-    }
-    return { runs, extractions };
-  },
+  handler: async (ctx): Promise<{ runs: number; extractions: number }> =>
+    sweepStalledWork(ctx, Date.now()),
 });
