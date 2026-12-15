@@ -36,7 +36,9 @@ import type * as lib_relevance from "../lib/relevance.js";
 import type * as lib_retry from "../lib/retry.js";
 import type * as lib_rules from "../lib/rules.js";
 import type * as lib_searchText from "../lib/searchText.js";
+import type * as lib_sentryNode from "../lib/sentryNode.js";
 import type * as lib_validators from "../lib/validators.js";
+import type * as lib_withSentry from "../lib/withSentry.js";
 
 import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
 
@@ -69,7 +71,9 @@ declare const fullApi: ApiFromModules<{
   "lib/retry": typeof lib_retry;
   "lib/rules": typeof lib_rules;
   "lib/searchText": typeof lib_searchText;
+  "lib/sentryNode": typeof lib_sentryNode;
   "lib/validators": typeof lib_validators;
+  "lib/withSentry": typeof lib_withSentry;
 }>;
 
 export declare const api: FilterApi<typeof fullApi, FunctionReference<any, "public">>;
