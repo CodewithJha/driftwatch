@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from "react-router";
-import { AppHeader } from "./components/AppHeader";
+import { AppShell } from "./components/AppShell";
 import { OwnerGate } from "./components/OwnerGate";
 import { getOwnerKey } from "./lib/owner";
 import { ChangeDetail } from "./routes/ChangeDetail";
@@ -13,8 +13,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <OwnerGate ownerKey={ownerKey}>
-        <AppHeader ownerKey={ownerKey} />
-        <main>
+        <AppShell ownerKey={ownerKey}>
           <Routes>
             <Route path="/" element={<Feed ownerKey={ownerKey} />} />
             <Route path="/c/:changeId" element={<ChangeDetail ownerKey={ownerKey} />} />
@@ -24,7 +23,7 @@ export default function App() {
             <Route path="/settings" element={<Settings ownerKey={ownerKey} />} />
             <Route path="*" element={<p>Page not found.</p>} />
           </Routes>
-        </main>
+        </AppShell>
       </OwnerGate>
     </BrowserRouter>
   );

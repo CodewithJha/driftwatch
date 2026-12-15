@@ -1,31 +1,46 @@
 import { useQuery } from "convex/react";
-import { Link, NavLink } from "react-router";
+import { Link } from "react-router";
 import { api } from "../../convex/_generated/api";
+import { Banner } from "./ui";
+import { NavList } from "./BottomNav";
 
 export function AppHeader({ ownerKey }: { ownerKey: string }) {
   const unread = useQuery(api.changes.unreadCount, { ownerKey });
   const budget = useQuery(api.budget.status, {});
   return (
-    <header>
-      <nav aria-label="Primary">
-        <Link to="/">
-          <code>~ driftwatch</code>
-        </Link>{" "}
-        <NavLink to="/">Timeline</NavLink> <NavLink to="/sites">Sites</NavLink>{" "}
-        <NavLink to="/settings">Settings</NavLink>{" "}
-        <Link to="/?unread=1" aria-label={`${unread ?? 0} unread relevant changes`}>
-          ⚑ {unread === undefined ? "…" : unread > 99 ? "99+" : unread}
-        </Link>{" "}
-        <Link to="/settings">
-          ● {budget === undefined ? "…" : `${budget.used}/${budget.cap}`}
-          {budget && budget.state !== "ok" ? ` (${budget.state})` : ""}
-        </Link>
-      </nav>
+    <>
+      <header className="app-header">
+        <div className="app-header-inner">
+          <Link to="/" className="wordmark">
+            <span className="wordmark-mark">~</span> driftwatch
+          </Link>
+          <nav aria-label="Primary">
+            <NavList />
+          </nav>
+          <span className="header-spacer" />
+          <div className="header-chips">
+            <Link
+              to="/?unread=1"
+              className="chip"
+              aria-label={`${unread ?? 0} unread relevant changes`}
+            >
+              unread {unread === undefined ? "…" : unread > 99 ? "99+" : unread}
+            </Link>
+            <Link to="/settings" className="chip">
+              {budget === undefined ? "…" : `${budget.used}/${budget.cap}`}
+              {budget && budget.state !== "ok" ? ` ${budget.state}` : ""}
+            </Link>
+          </div>
+        </div>
+      </header>
       {budget && budget.state !== "ok" ? (
-        <p role="status">
-          Budget state: {budget.state}. {budget.state === "exhausted" ? "Scanning is paused." : ""}
-        </p>
+        <Banner
+          tone={budget.state === "exhausted" ? "error" : "warn"}
+          title={`Budget state: ${budget.state}`}
+        >
+          {budget.state === "exhausted" ? "Scanning is paused." : null}
+        </Banner>
       ) : null}
-    </header>
+    </>
   );
 }
