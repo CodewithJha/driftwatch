@@ -1,0 +1,314 @@
+/* Change detail and diff viewer (docs/UI.md 9). Flat fills, hard edges.
+   Added and removed lines carry a marker character as well as a fill, so
+   meaning survives grayscale and colour blindness. */
+
+.cd-head h1 {
+  margin: var(--space-2) 0 var(--space-3);
+  overflow-wrap: anywhere;
+}
+.cd-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+.cd-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+.cd-meta {
+  margin: 0 0 var(--space-3);
+  overflow-wrap: anywhere;
+}
+.cd-summary {
+  max-width: 68ch;
+  margin: 0 0 var(--space-4);
+}
+.cd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.cd-h {
+  margin: var(--space-5) 0 var(--space-3);
+  padding-bottom: var(--space-1);
+  border-bottom: 2px solid var(--ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cd-note {
+  margin: var(--space-2) 0;
+  color: var(--ink-muted);
+  max-width: 62ch;
+}
+.cd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0 var(--space-5);
+}
+/* Narrow screens: conclusion first, evidence after (UI 9.1). */
+.cd-side {
+  min-width: 0;
+}
+.cd-main {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .cd-grid {
+    grid-template-columns: minmax(0, 35fr) minmax(0, 65fr);
+    align-items: start;
+  }
+  .cd-side {
+    order: 2;
+    grid-column: 2;
+  }
+  .cd-main {
+    order: 1;
+    grid-column: 1;
+  }
+}
+
+.items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.item {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border: var(--border);
+  border-left: 4px solid var(--ink);
+}
+.item-top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  margin: 0 0 var(--space-2);
+}
+.item-title {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.item-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+.item-facts dt {
+  color: var(--ink-muted);
+}
+.item-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.item-quote {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  overflow-wrap: anywhere;
+}
+.item-fix {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+}
+.guides {
+  margin: 0;
+  padding-left: var(--space-4);
+}
+.guides li {
+  margin-bottom: var(--space-3);
+  overflow-wrap: anywhere;
+}
+.guides p {
+  margin: 0;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.alert-status {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid currentColor;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+.alert-status--failed {
+  color: var(--sev-high);
+  font-weight: 700;
+}
+.alert-status--sent {
+  color: var(--ink);
+}
+.alert-status--skipped,
+.alert-status--pending {
+  color: var(--ink-muted);
+  border-style: dashed;
+}
+
+/* ---------- Diff ---------- */
+.diff-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.diff-stats {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+.diff-stat--add {
+  color: var(--add-ink);
+  background: var(--add-bg);
+  padding: 0 var(--space-1);
+}
+.diff-stat--del {
+  color: var(--del-ink);
+  background: var(--del-bg);
+  padding: 0 var(--space-1);
+}
+.diff-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.diff-tools .btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.diff-scroll {
+  overflow-x: auto;
+  border: var(--border);
+  background: var(--paper);
+}
+.diff-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: var(--text-mono);
+  line-height: var(--leading-diff);
+}
+.diff-scroll--wrap .diff-table {
+  width: 100%;
+  table-layout: fixed;
+}
+.diff-table td {
+  padding: 0;
+  border: 0;
+  vertical-align: top;
+}
+.dl-no {
+  width: 3.5ch;
+  min-width: 3.5ch;
+  padding: 0 var(--space-2) !important;
+  text-align: right;
+  color: var(--ink-muted);
+  background: var(--rule-soft);
+  user-select: none;
+}
+.dl-no.dl--add {
+  background: var(--add-bg);
+  color: var(--add-ink);
+}
+.dl-no.dl--del {
+  background: var(--del-bg);
+  color: var(--del-ink);
+}
+.dl-no.dl--none,
+.dl-text--empty {
+  background: var(--rule-soft);
+}
+.dl-text {
+  padding: 0 var(--space-2) !important;
+  white-space: pre;
+}
+.dl-text code {
+  font: inherit;
+}
+.diff-scroll--wrap .dl-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.dl-text.dl--add {
+  background: var(--add-bg);
+  color: var(--add-ink);
+}
+.dl-text.dl--del {
+  background: var(--del-bg);
+  color: var(--del-ink);
+}
+.diff-table--unified .dl:has(.dl--add) .dl-no:not(.dl--add),
+.diff-table--unified .dl:has(.dl--add) .dl-no {
+  background: var(--add-bg);
+  color: var(--add-ink);
+}
+.diff-table--unified .dl:has(.dl--del) .dl-no {
+  background: var(--del-bg);
+  color: var(--del-ink);
+}
+.dl-mark {
+  display: inline-block;
+  width: 1.5ch;
+  font-weight: 700;
+  user-select: none;
+}
+.dl-evidence {
+  margin-right: var(--space-1);
+}
+.dl-text:focus-visible {
+  outline-offset: -2px;
+}
+.dl-hunk td {
+  padding: var(--space-1) var(--space-2) !important;
+  color: var(--ink-muted);
+  background: var(--rule-soft);
+  border-top: var(--border-soft);
+}
+.dl-fold td {
+  padding: 0 !important;
+  background: var(--paper);
+  border-top: 1px dashed var(--rule);
+  border-bottom: 1px dashed var(--rule);
+}
+.dl-fold-btn {
+  position: sticky;
+  left: 0;
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--link);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.dl-fold-btn:hover {
+  background: var(--rule-soft);
+}
+.diff-empty {
+  color: var(--ink-muted);
+}
+.diff-more {
+  margin: var(--space-3) 0 0;
+}

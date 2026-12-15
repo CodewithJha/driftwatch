@@ -10,6 +10,7 @@ import "./styles/components.css";
 import "./styles/landing.css";
 import "./styles/feed.css";
 import "./styles/screens.css";
+import "./styles/diff.css";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

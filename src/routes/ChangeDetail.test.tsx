@@ -79,21 +79,22 @@ describe("ChangeDetail", () => {
     spyWrites();
     renderRoute(<ChangeDetail ownerKey={OWNER} />, "/c/:changeId", `/c/${CHANGE_ID}`);
     expect(screen.getByRole("heading", { name: DETAIL.change.title })).toBeInTheDocument();
-    expect(screen.getByTestId("diff-text")).toHaveTextContent("-| argument size | 8 MiB |");
-    expect(screen.getByTestId("diff-text")).toHaveTextContent("+| argument size | 4 MiB |");
+    expect(screen.getByTestId("diff")).toHaveTextContent("| argument size | 8 MiB |");
+    expect(screen.getByTestId("diff")).toHaveTextContent("| argument size | 4 MiB |");
     expect(screen.getByText("Argument size limit lowered")).toBeInTheDocument();
     expect(screen.getByText("Scheduled function argument size | 4 MiB")).toBeInTheDocument();
     expect(screen.getByText(/1 further item/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Migration guide" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^Migration guide/ })).toHaveAttribute(
       "href",
       "https://docs.convex.dev/migration",
     );
     expect(screen.queryByRole("link", { name: "evil" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "link" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^link/ })).toHaveAttribute(
       "href",
       "https://github.com/octo/repo/issues/12",
     );
     expect(screen.getByText("sent")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Breaking changes/ })).toBeInTheDocument();
   });
 
   it("acknowledges the change through the mutation", async () => {
