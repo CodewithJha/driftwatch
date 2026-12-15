@@ -428,7 +428,7 @@ The demo page must be publicly reachable for Firecrawl to scrape it, so it is se
 Assumptions: 5 sites, 12 pages each watched, 12 h cadence, build week of 7 days plus judging window.
 
 - Firecrawl: see the credit budget table below. Rate limit 10 scrapes per minute [V], so 60 pages take at least 6 minutes. Sites are scanned sequentially via the scheduler with a 30 s gap.
-- Convex function calls: cron 2 per day, per scan about 5 sites x (1 action + 60 page mutations + polling about 20) = about 500 per scan, 1,000 per day. Month total about 30k, well under 1M [V]. Reactive subscriptions count as function calls on updates only.
+- Convex function calls: crons about 3,500 a month in total (BACKEND 10.3, four jobs), per scan about 5 sites x (1 action + 60 page mutations + polling about 20) = about 500 per scan, 1,000 per day. Month total about 30k, well under 1M [V]. Reactive subscriptions count as function calls on updates only.
 - Convex action compute: Node action 512 MiB [V]. A 90 s action uses about 0.0125 GB-hours at 512 MiB. 5 sites x 2 scans x 0.0125 = about 0.13 GB-hours per day, about 4 per month, under 20 [V].
 - Database: change rows about 8 KB (diff up to 20 KB worst case), 500 rows = about 4 MB to 10 MB. Far under 0.5 GB [V].
 
@@ -445,7 +445,7 @@ Assumptions: 5 sites, 12 pages each watched, 12 h cadence, build week of 7 days 
 | Smoke tests and retries buffer | n/a | 40 |
 | **Total** | | **about 727** |
 
-This is above the PRD target of 600 (NFR-1) if all 60 pages are rescanned twice daily. The guard therefore sets defaults to lower the load: 8 pages per site in presets (40 pages), 12 h cadence only until day 3 and 24 h afterwards, the demo site manual-only. With 40 pages: baseline 40, rescans 40 x 2 x 4 = 320, total about 570. The hard stop at 850 and reserve of 150 stay as in PRD FR-BUDGET. The research note's earlier total (about 520) assumed 30 pages and 2 scans per day for 4 days.
+This is above the PRD target of 600 (NFR-1) if all 60 pages are rescanned twice daily. The plan therefore sets defaults to lower the load: 8 pages per site in presets (40 pages), 12 h cadence until the end of Dec 18 and 24 h afterwards (a dashboard edit of `scanIntervalHours`, DEPLOYMENT 8), the demo site manual-only. This section is the upper bound: 40 pages at 12 h for four days is about 570 credits. The planned spend is the day-by-day table in CREDIT_BUDGET 8, **412 credits** (6 scans over 4 days, not 8). CREDIT_BUDGET wins. The hard stop at 850 and reserve of 150 stay as in PRD FR-BUDGET. The research note's earlier total (about 520) assumed 30 pages and 2 scans per day for 4 days.
 
 ## 7. Failure modes and handling
 

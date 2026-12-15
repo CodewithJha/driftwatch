@@ -295,9 +295,12 @@ Judges and agents look at the live app and repo after submission (research note)
 | `DEMO_ENABLED` | `true` | Judges need "Load demo workspace" and "Simulate" (US-16) |
 | `ALLOW_PUBLIC_ADDS` | `false` | Stops strangers spending credits (SECURITY H-1, H-4) |
 | `settings.paused` | `false` | Crons keep scanning presets |
-| Cron cadence | 24 h | CREDIT_BUDGET 8 |
+| Cron cadence | `sites.scanIntervalHours` = 72 on non-demo sites (edit in the dashboard Data tab; the app has no UI for it) | 24 h costs about 1,200 credits a month for 40 pages, more than the allotment (CREDIT_BUDGET 8.2) |
+| `settings.dailyCapOverride` | `30` | Bounds a runaway day during judging without the stretch pacing code (BUILD_PLAN 9.1) |
 | Firecrawl balance | at least 400 credits left | CREDIT_BUDGET 8.2 |
 | Sentry alert | email on new issue **[U]** | Know about a break during judging |
+
+The build-week step down from 12 h to 24 h is the same kind of edit: set `scanIntervalHours` to 24 on non-demo sites at the start of Dec 19 (CREDIT_BUDGET 8 assumes it).
 
 After judging ends, set `DEMO_ENABLED=false` (SECURITY section on demo guard).
 
@@ -380,7 +383,7 @@ If prod is broken at 9 PM PT and a fix is not obvious: pause scans, flip `ALLOW_
 | Convex | Free | 1M function calls, 20 GB-hours action compute, 0.5 GB database, 1 GB egress per month, hard caps (research note) | ARCHITECTURE 6.1 estimates about 30k calls and 4 GB-hours a month |
 | Netlify | Free | Build minutes and bandwidth, limits not read **[U]** | A Vite build is about 1 minute; pushes are few |
 | Firecrawl | Free | 1,000 credits, 402 when empty | `budget.status`, CREDIT_BUDGET |
-| Composio | Free | Plan figures were not on the fetched page **[U]** | Alerts are few |
+| Composio | Free | 3 members, 10,000 tool calls per month, no card [V composio.dev/pricing, 2026-12-15] | Alerts are few |
 | Sentry | Developer, free | 5,000 errors per month **[U]** | Sample rates in API 6.1 |
 
 No paid tier, no card. A hard stop on any service is handled by the failure behaviour in CREDIT_BUDGET 9 and FLOWS.
@@ -396,7 +399,7 @@ No paid tier, no card. A hard stop on any service is handled by the failure beha
 5. `@sentry/vite-plugin` option names for org and project.
 6. Whether Convex offers a one-click deploy revert, and env var history.
 7. The advice text after "To keep secrets out of your shell history" on the env CLI page was cut off in my fetch. The interactive prompt (`env set NAME` without a value) is documented on the same page.
-8. Free-plan limits for Netlify, Composio and Sentry.
+8. Free-plan limits for Netlify and Sentry (Composio is verified: 10,000 tool calls per month).
 9. Exact dashboard page names for URLs and deploy keys.
 
 ## 13. Amendments to other files **[P]**

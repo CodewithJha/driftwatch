@@ -2,7 +2,7 @@
 
 Status: design, 2026-12-15. This file plans `hackathon.md` at the repository root. It does not create that file: a partner can only be listed once its checked-in proof exists, so the file starts on the day the first proof lands (BUILD_PLAN 0.3).
 
-Format source: `log-format.md` in the Build Break skill, https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/references/log-format.md, fetched 2026-12-15 **[V]**. Rules from `idea-research.md` (partner detection signals, accepted proof) and PRD 9 and SECURITY 11 are applied on top. `references/partners.md` itself was **not** fetched; partner ids and their order come from the research note's table **[U]** (see section 3).
+Format source: `log-format.md` in the Build Break skill, https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/references/log-format.md, fetched 2026-12-15 **[V]**. Rules from `idea-research.md` (partner detection signals, accepted proof) and PRD 9 and SECURITY 11 are applied on top. `references/partners.md` was fetched on 2026-12-15 **[V]**: ids, spelling and order match section 3. Re-fetch it before submitting, because the list is generated from the site.
 
 Notation: **[V]** verified, **[U]** unverified, **[D]** design decision, **[P]** proposed amendment.
 
@@ -79,7 +79,7 @@ The research note's detection list says a dependency alone is **not** proof; acc
 - **Sentry:** error capture in the browser and in Node actions (`src/sentry.ts`, `src/main.tsx`, `convex/lib/sentryNode.ts`, `convex/lib/withSentry.ts`)
 ```
 
-The names of the partners in bold must match `partners.md` ("Convex", "Firecrawl", "Composio", "Sentry" in the research note's partner table). If `partners.md` writes any of them differently, use its spelling **[U]**.
+The names of the partners in bold match `partners.md` ("Convex", "Firecrawl", "Composio", "Sentry") **[V]**.
 
 ### 2.2 Per-partner proof table (what must be true in the file)
 
@@ -100,7 +100,7 @@ The names of the partners in bold must match `partners.md` ("Convex", "Firecrawl
 | `sentry` | `convex/lib/sentryNode.ts` | `from "@sentry/node"`, `Sentry.init(`, `flush` | ARCHITECTURE 2.2 |
 | `sentry` | `convex/lib/withSentry.ts` | wraps every action handler | BACKEND layout |
 
-Package-name note: the Firecrawl package name is `@mendable/firecrawl-js`, which is the detection signal in the research note, so that is the one the import must use (PRD 9.1: "Do not install both" `firecrawl` and `@mendable/firecrawl-js`).
+Package-name note: `partners.md` lists both `firecrawl` and `@mendable/firecrawl-js` as Firecrawl packages [V]. This plan imports `@mendable/firecrawl-js` (PRD 9.1: do not install both).
 
 ### 2.3 What is deliberately not claimed
 
@@ -115,11 +115,11 @@ Package-name note: the Firecrawl package name is `@mendable/firecrawl-js`, which
 
 ## 3. Partner ids and order
 
-From the research note's table (the site's partner list) **[U]**, since `partners.md` was not fetched:
+From `references/partners.md` **[V]** (fetched 2026-12-15, generated from buildbreak.sh):
 
 `convex`, `workos`, `firecrawl`, `daytona`, `treg`, `photon`, `composio`, `mastra`, `assemblyai`, `revyl`, `supermemory`, `entire`, `sentry`
 
-Keep only ours, in that order: `convex, firecrawl, composio, sentry`. This is the same string as in PRD 9.2. Before submitting, re-fetch `references/partners.md` and compare the order and the ids. These ids are what the Build Break submit form asks for.
+Keep only ours, in that order: `convex, firecrawl, composio, sentry`. This is the same string as in PRD 9.2. Before submitting, re-fetch `references/partners.md` and compare the order and the ids once more. These ids are what the Build Break submit form asks for.
 
 ---
 
@@ -265,8 +265,8 @@ A check you can run by hand (no tool is added to the repo, TESTING 9.3 already h
 
 ## 8. Open items
 
-1. `partners.md` was not fetched: confirm partner spelling and order (section 3) **[U]**.
+1. Re-check `partners.md` spelling and order on submission day (section 3). Verified once on 2026-12-15.
 2. Whether "Started" counts planning commits (section 1) **[D]**.
 3. Whether a stub import counts as Firecrawl proof. This plan lists a partner only after a real call exists **[D]**.
-4. Whether `Frontend` accepts a free-text host other than the listed values: not needed, `Netlify` is listed.
+4. `Frontend` accepts `Netlify` as written in `log-format.md` [V]. No free text needed.
 5. The submit form asks for partner ids; the form fields themselves are not visible without a login **[U]**.

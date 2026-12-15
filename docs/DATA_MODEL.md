@@ -546,6 +546,10 @@ settings: defineTable({
   creditsUsed: v.number(),
   searchesToday: v.number(),
   searchDay: v.string(),
+  dayKey: v.string(),                  // UTC day the daily counters belong to (CREDIT_BUDGET 6)
+  creditsToday: v.number(),            // estimates reserved today, net of same-day refunds
+  extractsToday: v.number(),           // jsonExtract reservations today (cap MAX_EXTRACTS_PER_DAY)
+  dailyCapOverride: v.optional(v.number()), // operator edit in the dashboard; unset means DAILY_CREDIT_CAP
   paused: v.boolean(),                 // operator kill switch
   scrapeWindowStart: v.number(),       // A-7
   scrapeWindowCount: v.number(),       // A-7
@@ -554,7 +558,7 @@ settings: defineTable({
 ```
 - Exactly one row. Created by `budget.init` (internal mutation run once with `npx convex run budget:init`) and lazily by `getOrCreateSettings(ctx)` inside any mutation that needs it. Queries never create it and fall back to the constants.
 - Hot row: every Firecrawl call reads and patches it. Volume is under 200 writes per day, so optimistic-concurrency conflicts are rare, and Convex retries a conflicting mutation automatically **[U]** retry count. Do not store anything high-frequency here.
-- Example: `{ "key": "global", "creditCap": 1000, "creditReserve": 150, "creditsUsed": 312, "searchesToday": 2, "searchDay": "2026-12-17", "paused": false, "scrapeWindowStart": 1797408100000, "scrapeWindowCount": 6 }`.
+- Example: `{ "key": "global", "creditCap": 1000, "creditReserve": 150, "creditsUsed": 312, "searchesToday": 2, "searchDay": "2026-12-17", "dayKey": "2026-12-17", "creditsToday": 105, "extractsToday": 3, "paused": false, "scrapeWindowStart": 1797408100000, "scrapeWindowCount": 6 }`.
 
 ### 4.14 `demoPages`
 

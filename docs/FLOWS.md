@@ -31,7 +31,7 @@ Arrows from `Act` to the database always go through `ctx.runQuery` or `ctx.runMu
 - A mutation that schedules work does so atomically with its own writes [V\*]. Locks, run rows and ledger reservations are created in the same transaction that schedules the action.
 - The browser never learns about progress by polling. It subscribes to `sites.list`, `sites.get`, `changes.list` and `budget.status`, and Convex pushes updates when the underlying rows change. The only polling in the product is `notifyActions.refreshConnection` during the OAuth connect step (flow 12).
 - Every public function takes `ownerKey` explicitly (no auth provider in MVP, FR-AUTH-1). The diagrams leave it out of the arrows to stay readable.
-- Time constants come from `convex/lib/constants.ts` (BACKEND section 1.3). The ones used most: `SITE_STAGGER_MS = 30_000`, `POLL_INTERVAL_MS = 10_000`, `POLL_WINDOW_MS = 240_000`, `POLL_RESCHEDULE_MS = 60_000`, `RUN_DEADLINE_MS = 1_800_000`, `SCAN_LOCK_TTL_MS = 900_000`, `RUN_STALE_MS = 1_200_000`, `EXTRACT_STAGGER_MS = 7_000`, `CREDIT_CAP = 1000`, `CREDIT_RESERVE = 150`.
+- Time constants come from `convex/lib/constants.ts` (BACKEND section 1.3). The ones used most: `SITE_STAGGER_MS = 35_000`, `POLL_INTERVAL_MS = 10_000`, `POLL_WINDOW_MS = 240_000`, `POLL_RESCHEDULE_MS = 60_000`, `RUN_DEADLINE_MS = 1_800_000`, `SCAN_LOCK_TTL_MS = 900_000`, `RUN_STALE_MS = 1_200_000`, `EXTRACT_STAGGER_MS = 7_000`, `CREDIT_CAP = 1000`, `CREDIT_RESERVE = 150`.
 - Credit costs: map 1, scrape 1 per page, batch scrape 1 per page, crawl 1 per page, JSON scrape 5 (1 + 4), search 2 per 10 results rounded up per 10 [V\*]. Change tracking in `git-diff` mode costs nothing extra [V\*].
 - Firecrawl Free plan limits [V, https://docs.firecrawl.dev/rate-limits, read 2026-12-15]: `/scrape` 10 per minute, `/map` 10, `/crawl` 2, `/search` 10, `/crawl/status` 500; 2 concurrent browsers; up to 50,000 queued jobs; queue time counts against the request `timeout`; limits are per team, so all keys of the team share the counters.
 
@@ -776,7 +776,7 @@ sequenceDiagram
         Act->>Sched: runAfter(0, dispatchAlerts) only
     else
         Act->>Bud: reserve(op search, estimate 2)
-        alt search_cap (6 per UTC day), exhausted or paused
+        alt search_cap (6 per UTC day), daily_cap, extract_cap, exhausted or paused
             Bud-->>Act: ok false
             Act->>Save: saveMigrationLinks(changeId, empty)
         else reserved

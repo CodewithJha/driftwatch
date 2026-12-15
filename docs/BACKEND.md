@@ -43,11 +43,14 @@ export const POLL_INTERVAL_MS = 10_000;
 export const POLL_WINDOW_MS = 4 * 60_000;      // one action invocation, under the 10 minute ceiling
 export const POLL_RESCHEDULE_MS = 60_000;
 export const RUN_DEADLINE_MS = 30 * 60_000;    // batch results expire 24 h after completion [V]; this is our own give-up
-export const SITE_STAGGER_MS = 30_000;
+export const SITE_STAGGER_MS = 35_000;        // crawl starts are limited to 2 per minute on Free [V]
 export const EXTRACT_STAGGER_MS = 7_000;       // 10 scrapes per minute on Free [V]
 export const CREDIT_CAP = 1_000;
 export const CREDIT_RESERVE = 150;
 export const SOFT_TARGET = 600;                // NFR-1, informational
+export const DAILY_CREDIT_CAP = 180;           // UTC day, CREDIT_BUDGET 6
+export const MAX_EXTRACTS_PER_DAY = 15;        // 75 credits
+export const PRIORITY_SHARE = { essential: 1.0, standard: 0.8, optional: 0.5 } as const;
 export const SCRAPES_PER_MINUTE = 10;          // Firecrawl Free rate limit [V per ARCHITECTURE section 3.3 and rate-limits page]
 export const MAX_ITEMS_PER_CHANGE = 20;
 export const MAX_MIGRATION_LINKS = 3;
@@ -525,7 +528,7 @@ type PageResult = { url: string; finalUrl?: string; statusCode?: number; title?:
 - Steps:
   1. `internal.notify.beginAlertAttempt({ alertId })` (one mutation): returns `{ proceed: false }` when status is not `pending`, the channel is disabled (also writes `skipped / channel_disabled`), or `claimedAt` is set and younger than 2 minutes (another attempt is running). Otherwise sets `claimedAt = now`, `lastAttemptAt = now`, `attempts += 1`, and returns the context `{ attempt, change, items, diffPreview, migrationLinks, channel: { type, target, composioUserId, connectedAccountId }, changeUrl }`.
   2. Build content (`lib/alertBody.ts`): GitHub title `[Driftwatch] <siteName>: <top item title>` (max 120 chars); body per FR-ALERT-4 (severity, page URL, detected time, summary, first 40 lines of diff in a fenced block, evidence quote, suggested fix, migration links, footer with change URL and `dedupeKey` marker `<!-- driftwatch:<changeId> -->`). Sanitization (ARCHITECTURE section 8): strip control characters (keep `\n` and `\t`), cap body at 6,000 chars, fence longer than the longest backtick run in content, no HTML pass-through of scraped text outside the fence. Slack text uses a short variant (title, severity, page URL, summary, link) under 2,000 chars.
-  3. Execute through `@composio/core` with a 15 s `AbortSignal`: GitHub create-issue tool with `{ owner, repo, title, body, labels: ["driftwatch", "breaking-change"] }`, Slack send-message tool with `{ channel, text }` **[U]** slugs (`GITHUB_CREATE_AN_ISSUE`, `SLACK_SEND_MESSAGE` expected) and parameter names. Direct execution requires a toolkit version: calling execute without one raises `ToolVersionRequiredError`, `"latest"` alone is rejected, and the two options are a pinned dated `version` (recommended because this code parses the output) or `dangerouslySkipVersionCheck: true` [V]. Decision: pin a dated version per toolkit in env (`COMPOSIO_GITHUB_TOOL_VERSION`, `COMPOSIO_SLACK_TOOL_VERSION`), read from the Composio toolkit pages on day 3. Pass `connectedAccountId` and `userId` explicitly [V: user id is checked on projects with 2FA enabled]. **[U]** whether `tools.execute` takes `userId` and `connectedAccountId` at the top level or inside an options object in `@composio/core` v0.35.0.
+  3. Execute through `@composio/core` with a 15 s `AbortSignal`: GitHub create-issue tool with `{ owner, repo, title, body, labels: ["driftwatch", "breaking-change"] }`, Slack send-message tool with `{ channel, markdown_text }` (API 5.6; `text` is not the parameter name [V]), slugs `GITHUB_CREATE_AN_ISSUE` and `SLACK_SEND_MESSAGE`; re-check slugs and parameter names on Day 0 (API 8). Direct execution requires a toolkit version: calling execute without one raises `ToolVersionRequiredError`, `"latest"` alone is rejected, and the two options are a pinned dated `version` (recommended because this code parses the output) or `dangerouslySkipVersionCheck: true` [V]. Decision: pin a dated version per toolkit in env (`COMPOSIO_GITHUB_TOOL_VERSION`, `COMPOSIO_SLACK_TOOL_VERSION`), read from the Composio toolkit pages on day 3. Pass `connectedAccountId` and `userId` explicitly [V: user id is checked on projects with 2FA enabled]. **[U]** whether `tools.execute` takes `userId` and `connectedAccountId` at the top level or inside an options object in `@composio/core` v0.35.0.
   4. Result handling (`successful` flag **[U]** exact field name):
      - Success: parse issue URL (`data.html_url` or equivalent **[U]**) → `notify.markAlert({ alertId, status: "sent", externalUrl, sentAt })`, clear `claimedAt`.
      - Label failure (GitHub 422 on labels, F13): retry the same call once without `labels` inside the same attempt, then continue as above.
@@ -547,8 +550,8 @@ Every branch is idempotent. At most 60 scheduled calls per tick.
 ## 9. Budget (`budget.ts`)
 
 ### 9.1 `budget.reserve` (internalMutation)
-- Args: `{ op, estimate: number, siteId?, runId?, ref? }`. Returns `{ ok: true, ledgerId } | { ok: false, reason: "paused" | "exhausted" | "search_cap" }`.
-- Steps: `getOrCreateSettings`; day rollover for `searchesToday`; `paused` → refuse. Guard (FR-BUDGET-2): `creditsUsed + estimate + creditReserve <= creditCap`, else `exhausted`. For `op === "search"` also `searchesToday < MAX_SEARCHES_PER_DAY`, else `search_cap`. On success insert `creditLedger { state: "reserved", credits: estimate }`, increment `creditsUsed` by `estimate`, increment `searchesToday` for searches.
+- Args: `{ op, estimate: number, priority: "essential" | "standard" | "optional", siteId?, runId?, ref? }`. Returns `{ ok: true, ledgerId } | { ok: false, reason: "paused" | "exhausted" | "search_cap" | "daily_cap" | "extract_cap", retryAfterMs? }`. Priority classes and the daily check are specified in CREDIT_BUDGET 6.3 and 6.4 (without the `operator` class, which is stretch).
+- Steps: `getOrCreateSettings`; day rollover for `searchesToday`; `paused` → refuse. Guard (FR-BUDGET-2): `creditsUsed + estimate + creditReserve <= creditCap`, else `exhausted`. Daily check: `creditsToday + estimate <= floor(dailyCap * PRIORITY_SHARE[priority])` where `dailyCap = settings.dailyCapOverride ?? DAILY_CREDIT_CAP`, else `daily_cap`. For `op === "search"` also `searchesToday < MAX_SEARCHES_PER_DAY`, else `search_cap`; for `op === "jsonExtract"` `extractsToday < MAX_EXTRACTS_PER_DAY`, else `extract_cap`. On success insert `creditLedger { state: "reserved", credits: estimate }`, increment `creditsUsed` and `creditsToday` by `estimate`, increment `searchesToday` or `extractsToday` for those ops. When `settings.dayKey !== utcDay(now)` the day counters reset first, inside this same mutation.
 - Atomic: check and increment are in one transaction, so two concurrent reserves cannot both squeeze through the last credits [V mutations are serializable].
 - Estimates (FR-BUDGET-3): map 1; scrape 1 per page; batchScrape 1 per page; crawl 1 per page up to `limit`; jsonExtract 5; search 2.
 
@@ -561,10 +564,10 @@ Every branch is idempotent. At most 60 scheduled calls per tick.
 - Best effort: batch pages drain over a minute after the claim, so concurrent single scrapes can still produce a Firecrawl 429. That is what the backoff in section 11.1 is for. The limit value is **[V]** per ARCHITECTURE section 3.3 and 6.1 (Free: 10 scrapes per minute); re-read the rate-limits page on day 1.
 
 ### 9.4 Public `budget.status` (query)
-- Args: `{}`. Returns `{ cap, reserve, used, spendable, state: "ok"|"slow"|"manual_only"|"exhausted"|"paused", softTarget: 600, overSoftTarget: boolean, searchesToday, searchCap: 6, lastRollupAt? }`. No ownerKey required (it exposes no private data). Reactive; drives the settings meter and the banner.
+- Args: `{}`. Returns `{ cap, reserve, used, spendable, state: "ok"|"slow"|"manual_only"|"exhausted"|"paused", softTarget: 600, overSoftTarget: boolean, searchesToday, searchCap: 6, dailyCap, creditsToday, dayKey, dailyRemaining, extractsToday, lastRollupAt? }`. No ownerKey required (it exposes no private data). Reactive; drives the settings meter and the banner.
 
 ### 9.5 `budget.rollup` (internalMutation, daily cron)
-- Recomputes `creditsUsed = sum(reportedCredits ?? credits)` over `creditLedger.by_at` in pages of 500 (the ledger is bounded by the cap, so one or two pages), writes it if different and logs the drift. Settles `reserved` rows older than 2 hours at their estimate. Resets `searchesToday` when the UTC day changed. Reactivates `paused_budget` sites when `state` is `ok` or `slow` again, resetting their `nextScanAt` to `now + 1 min`. Sets `lastRollupAt`.
+- Recomputes `creditsUsed = sum(reportedCredits ?? credits)` over `creditLedger.by_at` in pages of 500 (the ledger is bounded by the cap, so one or two pages), writes it if different and logs the drift. Settles `reserved` rows older than 2 hours at their estimate. Resets `searchesToday`, `creditsToday` and `extractsToday` and sets `dayKey` when the UTC day changed. Reactivates `paused_budget` sites when `state` is `ok` or `slow` again, resetting their `nextScanAt` to `now + 1 min`. Sets `lastRollupAt`.
 - If the ledger exceeds 500 rows it reschedules itself with a cursor argument `{ cursor?: string, runningSum?: number }`.
 
 ### 9.6 `budget.init` (internalMutation): inserts the settings row if absent, returns `{ created }`.

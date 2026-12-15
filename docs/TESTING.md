@@ -214,9 +214,9 @@ Action tests call the real action (for example `t.action(internal.scanActions.ru
 ### 4.2 Testing `firecrawlClient.ts` itself (`firecrawlClient.node.test.ts`)
 This is the one file that names the SDK, so its error mapping and shape checks need their own tests with the SDK mocked at the package boundary:
 ```ts
-vi.mock("firecrawl", () => ({ Firecrawl: vi.fn(() => sdkStub), SdkError: class extends Error { status?: number } }));
+vi.mock("@mendable/firecrawl-js", () => ({ Firecrawl: vi.fn(() => sdkStub), SdkError: class extends Error { status?: number } }));
 ```
-The package name is **[U]**: the Firecrawl Node SDK page now shows `npm install firecrawl` and `import { Firecrawl, SdkError } from 'firecrawl'` [V docs.firecrawl.dev/sdks/node], while BACKEND pins `@mendable/firecrawl-js`, which the same page still mentions for `jobId` on errors from 4.56.0. Use whichever the day-1 install resolves, and change the `vi.mock` path to match. Cases:
+The Firecrawl Node SDK page shows `npm install firecrawl` and `import { Firecrawl, SdkError } from 'firecrawl'` [V docs.firecrawl.dev/sdks/node]. BACKEND pins `@mendable/firecrawl-js` (same project, same version). `partners.md` lists both names as Firecrawl signals [V], so either is valid proof; this plan uses `@mendable/firecrawl-js` everywhere. If the day-1 install shows a different export shape, change the `vi.mock` path and import together. Cases:
 
 | Input from SDK | Expected wrapper result |
 |---|---|
@@ -331,12 +331,12 @@ Busy lock (`BUSY`), expired lock (`SCAN_LOCK_TTL_MS` 15 min) is taken over, `ext
 | Search cap | 6 searches pass, 7th refused `search_cap`; day change resets |
 | `claimSlot` | 10 in a window pass; the 11th refused with `retryAfterMs`; after 60 s the window resets; `n` of 8 then `n` of 3 refused |
 | `rollup` | recomputes `creditsUsed` from the ledger, drift corrected; `reserved` rows older than 2 h settled at estimate; reactivates `paused_budget` sites when state is `ok` or `slow`; paging over 500 rows reschedules with a cursor |
-| Daily guard **[P]** | `creditsToday` rolls at UTC midnight inside `reserve` (set the clock 23:59:59 then 00:00:01); `standard` refused above 144, `essential` allowed to 180, `optional` refused above 90; `operator` ignores the daily cap but not the total ceiling (`cap - 20`); `extract_cap` at the 16th `jsonExtract`; refund of yesterday's reservation does not lower today's counter; `dailyCapOverride` honoured; after `BUILD_PHASE_ENDS_AT` the cap is `min(30, ceil(spendable / daysLeft))`; the heaviest planned day (127 credits) passes without refusal |
+| Daily guard | `creditsToday` rolls at UTC midnight inside `reserve` (set the clock 23:59:59 then 00:00:01); `standard` refused above 144, `essential` allowed to 180, `optional` refused above 90; `extract_cap` at the 16th `jsonExtract`; refund of yesterday's reservation does not lower today's counter; `dailyCapOverride` honoured; the heaviest planned day (127 credits) passes without refusal |
 | Kill switch | `paused` refuses `reserve`; alerts still send (SECURITY 13) |
-| Balance sync **[P]** | `applyBalance` sets `effectiveUsed = max(creditsUsed, plan - remaining)`; stale sync (older than 36 h) ignored; `externalUsed` above 25 logs a breadcrumb; sync skipped when a run is `running` |
+| Balance sync **(stretch, BUILD_PLAN 9.1)** | `applyBalance` sets `effectiveUsed = max(creditsUsed, plan - remaining)`; stale sync (older than 36 h) ignored; `externalUsed` above 25 logs a breadcrumb; sync skipped when a run is `running` |
 
 ### 6.4 Alerts (BACKEND 8, SECURITY)
-Eligibility matrix: only `severity === "high"` and `origin` `scan` or `demo`; seed origin never alerts; relevant to stack or `alertAll`; owner of the site; channel enabled and `connection: "active"`. Dedupe: `createAlertIfNeeded` twice creates one `alerts` row (unique index). Rate limit: 10 per owner per day (`MAX_ALERTS_PER_DAY`), the 11th is `skipped`. Retry ladder: attempt 1 now, 1 minute, 5 minutes, then `failed` (`MAX_ALERT_ATTEMPTS` 3). `sent` never regresses to `failed` or `pending` on a late replay. `sweepStalled` picks up stuck `pending` rows. `markAlert` redacts `ghp_`, `xoxb-`, `Bearer`.
+Eligibility matrix: only `severity === "high"` and `origin` `scan` or `demo`; seed origin never alerts; relevant to stack or `alertAll`; owner of the site; channel enabled and `connection: "active"`. Dedupe: `createAlertIfNeeded` twice creates one `alerts` row (unique index). Rate limit: 10 per channel per UTC day (`MAX_ALERTS_PER_DAY`, counted in `alertChannels.alertsToday`), the 11th is `skipped`. Retry ladder: attempt 1 now, 1 minute, 5 minutes, then `failed` (`MAX_ALERT_ATTEMPTS` 3). `sent` never regresses to `failed` or `pending` on a late replay. `sweepStalled` picks up stuck `pending` rows. `markAlert` redacts `ghp_`, `xoxb-`, `Bearer`.
 
 ### 6.5 Extraction (FLOWS 7)
 Evidence quotes that are not substrings of the diff are dropped; `docs_only` forced to `low`; zero valid items falls back to `mergeSeverity(classify(diffText), "low")` with `extractionStatus: "failed"` and a fixed summary; severity is the max of items; `kind` of the top item with tie break `breaking`, `deprecation`, `behavior_change`, `new_api`, `docs_only`; `saveExtraction` replay is a no-op; items over `MAX_ITEMS_PER_CHANGE` truncated; a budget refusal leaves `pending` and the rules severity.

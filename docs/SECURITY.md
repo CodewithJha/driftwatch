@@ -485,7 +485,7 @@ Leak response, in order: (1) rotate the key, (2) set `settings.paused = true` if
 | Control | Detail |
 |---|---|
 | Exact pins | `@mendable/firecrawl-js@4.60.0`, `@composio/core@0.35.0`, `@sentry/react@11.27.0`, `@sentry/node@11.27.0` with no caret (API 1.2). Pin by lockfile and install with `npm ci` |
-| One Firecrawl package | Install `@mendable/firecrawl-js` only. The `firecrawl` package is published by the same project at the same version but must not be installed alongside it (PRD 9.1) |
+| One Firecrawl package | Install `@mendable/firecrawl-js` only. The `firecrawl` package is published by the same project at the same version. Both names count as Firecrawl signals in `partners.md`; install only one, never both (PRD 9.1) |
 | Runtime | `convex.json` `node.nodeVersion: "24"`, which satisfies the Composio engine requirement of Node 22.22.3 or newer [V\*] |
 | Audit | `npm audit` before submission. A finding in a dev-only dependency does not block. A finding in a runtime dependency of the Convex Node actions does |
 | Minimal surface | No analytics, no tracking scripts, no third-party fonts or widgets loaded from other origins. Fewer origins make a strict CSP possible |

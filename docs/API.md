@@ -171,7 +171,7 @@ type ApplyOutcome = "baseline" | "same" | "changed" | "removed" | "hidden" | "su
 
 | Function | Kind | Args | Returns | Sched |
 |---|---|---|---|---|
-| `scan.enqueueDueSites` | internalMutation (cron) | `{}` | `{ enqueued: number; skipped: number }` | `scanActions.runSite` at `i * SITE_STAGGER_MS` (30 s) |
+| `scan.enqueueDueSites` | internalMutation (cron) | `{}` | `{ enqueued: number; skipped: number }` | `scanActions.runSite` at `i * SITE_STAGGER_MS` (35 s) |
 | `scan.getRun` | internalQuery | `{ runId }` | `Doc<"scanRuns"> \| null` | none |
 | `scan.patchRun` | internalMutation | `{ runId; patch: { batchId?: string; jobKind?: "batch" \| "crawl" \| "single"; pagesTotal?: number; creditsEstimated?: number; ledgerId?: Id<"creditLedger">; pollDeadline?: EpochMs; nextPollAt?: EpochMs } }` | `null` | none (ignored when the run is not `running`) |
 | `scan.applyPageResult` | internalMutation | `{ runId; pageId: Id<"pages">; mode: "scan" \| "baseline"; result: PageResultInput }` | `{ outcome: ApplyOutcome; changeId?: Id<"changes">; needsExtraction: boolean }` | none (caller schedules) |
@@ -266,7 +266,8 @@ type AlertContext = {
 ```ts
 type BudgetState = "ok" | "slow" | "manual_only" | "exhausted" | "paused";
 type BudgetStatus = { cap: number; reserve: number; used: number; spendable: number; state: BudgetState;
-                      softTarget: 600; overSoftTarget: boolean; searchesToday: number; searchCap: 6; lastRollupAt?: EpochMs };
+                      softTarget: 600; overSoftTarget: boolean; searchesToday: number; searchCap: 6;
+                      dailyCap: number; creditsToday: number; dayKey: string; dailyRemaining: number; extractsToday: number; lastRollupAt?: EpochMs };
 type LedgerOp = "map" | "crawl" | "scrape" | "batchScrape" | "jsonExtract" | "search";
 ```
 
@@ -274,7 +275,7 @@ type LedgerOp = "map" | "crawl" | "scrape" | "batchScrape" | "jsonExtract" | "se
 |---|---|---|---|
 | `budget.status` | query | `{}` | `BudgetStatus` |
 | `budget.init` | internalMutation | `{}` | `{ created: boolean }` |
-| `budget.reserve` | internalMutation | `{ op: LedgerOp; estimate: number; siteId?: Id<"sites">; runId?: Id<"scanRuns">; ref?: string }` | `{ ok: true; ledgerId: Id<"creditLedger"> } \| { ok: false; reason: "paused" \| "exhausted" \| "search_cap" }` |
+| `budget.reserve` | internalMutation | `{ op: LedgerOp; estimate: number; priority: "essential" \| "standard" \| "optional"; siteId?: Id<"sites">; runId?: Id<"scanRuns">; ref?: string }` | `{ ok: true; ledgerId: Id<"creditLedger"> } \| { ok: false; reason: "paused" \| "exhausted" \| "search_cap" \| "daily_cap" \| "extract_cap"; retryAfterMs?: number }` |
 | `budget.record` | internalMutation | `{ ledgerId; reportedCredits?: number }` | `null` (`0` is a refund; settled rows ignored) |
 | `budget.claimSlot` | internalMutation | `{ n: number }` (1 to 10) | `{ ok: true } \| { ok: false; retryAfterMs: number }` |
 | `budget.rollup` | internalMutation (cron daily 06:17 UTC) | `{ cursor?: string; runningSum?: number }` | `null` |
@@ -608,7 +609,7 @@ A scrape that returned a document with `metadata.statusCode >= 400` is not an AP
 | Migration lookup | 1 search, no scrape | 2 |
 | Worked example (5 sites x 8 pages, 12 h cadence, 7 days, 10 changes) | 5 + 40 baseline, 14 rescans x 40, 10 x 5, 4 x 2 | about 663 |
 
-The worked example matches ARCHITECTURE 3.3 within rounding and sits above `SOFT_TARGET = 600`, which is why adaptive cadence exists (BACKEND 11.2).
+The worked example is a one-week upper bound at constant 12 h cadence. It sits above `SOFT_TARGET = 600`, which is why adaptive cadence exists (BACKEND 11.2). The build-week plan is CREDIT_BUDGET 8 (412 credits); that table wins.
 
 ---
 
@@ -894,6 +895,7 @@ export async function flush(timeoutMs = 2000): Promise<void> {
 | `SENTRY_DSN`, `SENTRY_ENVIRONMENT` | Convex env | `lib/sentryNode.ts` | |
 | `VITE_SENTRY_DSN`, `VITE_CONVEX_URL` | `.env.local` | `src/` | Public values only |
 | `SENTRY_AUTH_TOKEN` | build env only | source map upload | Optional; never in the bundle |
+| `ALLOW_PUBLIC_ADDS` | Convex env | `sites.add` | `true` while building, `false` for judging (SECURITY H-1, DEPLOYMENT 3.1). Unset is treated as `false` |
 
 `.env.example` carries placeholders only; `.env.local` is gitignored.
 

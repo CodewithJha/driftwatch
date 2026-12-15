@@ -7,9 +7,10 @@ Names here match the other files: table `creditLedger`, table `settings` (one ro
 Tags used below:
 - **[V]** verified on 2026-12-15 against the official page named in the line.
 - **[U]** not verified. Each [U] has a day-1 check in section 12.
-- **[P]** a proposal in this file that amends an existing spec. Section 11 lists every amendment so the owner of the other files can merge them.
+- **[P]** a proposal in this file that amends an existing spec. Section 11 lists each amendment and whether it is applied.
+- **[S]** stretch: designed here, not planned for the 4-day build (BUILD_PLAN 9.1). Skip it unless a day finishes early.
 
-The goal in one sentence: spend the Firecrawl Free plan's 1,000 credits so the demo always works, never hit an HTTP 402 in front of a judge, and stay at or under about 420 credits for the build week.
+The goal in one sentence: spend the Firecrawl Free plan's 1,000 credits so the demo keeps credits to run on, make an HTTP 402 in front of a judge unlikely, and stay at about 412 credits (plan, section 8) and under the 600 soft target for the build week.
 
 ---
 
@@ -92,7 +93,7 @@ Edge cases: `n` is the page count for `scrape`, `batchScrape`, `crawl` (use `min
 | Limit (Free) | Where it bites | Design response |
 |---|---|---|
 | `/scrape` 10 per minute | Single scrapes (baseline of 1 to 3 pages, extraction, manual checks) and batch starts | `budget.claimSlot` (fixed 60 s window in `settings`, BACKEND 9.3). Constant `SCRAPES_PER_MINUTE = 10`. Extraction jobs are spaced by `EXTRACT_STAGGER_MS = 7_000` (about 8.5 per minute) |
-| `/crawl` 2 per minute | Baseline of sites with more than 3 pages | The 30 s `SITE_STAGGER_MS` between sites is exactly 2 per minute, with zero margin. **[P]** raise the stagger used for `baseline` crawl starts to 35 s, or add jitter of 0 to 10 s. Crawl status polling uses the separate 500 per minute bucket; polling every 10 s is far inside it |
+| `/crawl` 2 per minute | Baseline of sites with more than 3 pages | The 30 s `SITE_STAGGER_MS` between sites is exactly 2 per minute, with zero margin. `SITE_STAGGER_MS` is now 35 s (applied, BACKEND 1.3). Crawl status polling uses the separate 500 per minute bucket; polling every 10 s is far inside it |
 | `/map` 10 per minute | `discoverSite` (one call per site) | Discovery is user-initiated and the add quota is 5 per owner per day, so more than a few per minute cannot happen. No limiter needed; the shared backoff handles an occasional 429 |
 | `/search` 10 per minute | `findMigrationGuides` | Daily cap `MAX_SEARCHES_PER_DAY = 6` is far below the minute limit |
 | 2 concurrent browsers | Batch jobs and extraction running at the same time | Batch starts pass `maxConcurrency: 2`. Excess work queues at Firecrawl instead of failing, but queue time counts against the scrape `timeout` (60 s). A manual single-scrape started while a large batch runs can time out: it is retried by `withBackoff` (timeout is retryable) |
@@ -167,7 +168,7 @@ ok        otherwise
 ```
 `reserve` refuses when `creditsUsed + estimate + creditReserve > creditCap`; the hard stop is 850. `SOFT_TARGET = 600` is informational (NFR-1); `budget.status.overSoftTarget` drives the amber meter.
 
-What the 150 credit reserve is for: it is what stays when the app is "exhausted". It pays for the operator's own checks (a live demo re-run, a final smoke test) after the guard has stopped automatic work. **[P]** an operator override: `budget.reserve` accepts `priority: "operator"` from the manual demo rescan path, allowed to dip into the reserve down to `creditCap - 20`. Without it the reserve is dead weight, because nothing else may use it. The demo site rescan and extraction (at most 6 credits per run) are the only callers.
+What the 150 credit reserve is for: it is what stays when the app is "exhausted". It covers Firecrawl-side drift (cache hits billed, credits spent in the playground) and a final hand-run check. **[S]** an operator override: `budget.reserve` accepts `priority: "operator"` from the manual demo rescan path, allowed to dip into the reserve down to `creditCap - 20`. Not planned: demo rescans use `essential`, and the plan never gets near 850 (section 8).
 
 ---
 
@@ -177,29 +178,32 @@ What the 150 credit reserve is for: it is what stays when the app is "exhausted"
 The total guard protects the month. It does not protect a day: a bug that loops (a stale run recovered over and over, a rediscovery loop, a site with 12 changed pages every scan) can burn 300 credits in one hour and the total guard only trips at 850, leaving nothing for the demo days. The daily guard bounds the blast radius of any single day.
 
 ### 6.2 Data
-**[P]** Amend `settings` (DATA_MODEL 4.13):
+Applied to `settings` (DATA_MODEL 4.13). The first four rows are planned; the rest are **[S]**:
 
 | Field | Type | Meaning |
 |---|---|---|
 | `dayKey` | `v.string()` | UTC day `YYYY-MM-DD` the daily counters belong to. Replaces the role of `searchDay`; keep `searchDay` for compatibility and set both on rollover |
 | `creditsToday` | `v.number()` | Sum of estimates reserved today (UTC), net of refunds recorded today |
 | `extractsToday` | `v.number()` | Count of `jsonExtract` reservations today |
-| `dailyCapOverride` | `v.optional(v.number())` | Operator override of the daily cap, for the demo day |
+| `dailyCapOverride` | `v.optional(v.number())` | Operator override of the daily cap (for example 30 after submission, DEPLOYMENT 8) |
 | `firecrawlRemaining` | `v.optional(v.number())` | Last `remainingCredits` from the credit-usage endpoint |
 | `firecrawlPlanCredits` | `v.optional(v.number())` | Last `planCredits` |
 | `cycleStartsAt` | `v.optional(v.number())` | `billingPeriodStart` as epoch ms |
 | `cycleEndsAt` | `v.optional(v.number())` | `billingPeriodEnd` as epoch ms |
 | `firecrawlSyncedAt` | `v.optional(v.number())` | When the balance was last read |
 
+Fields marked **[S]**: `firecrawlRemaining`, `firecrawlPlanCredits`, `cycleStartsAt`, `cycleEndsAt`, `firecrawlSyncedAt`. They are not in DATA_MODEL until the stretch is built.
+
 All new fields are optional or defaulted by `getOrCreateSettings`, so the existing row stays valid (a schema push with a required new field would fail validation against the existing document).
 
-Constants **[P]** in `convex/lib/constants.ts`:
+Constants in `convex/lib/constants.ts` (applied, BACKEND 1.3):
 ```ts
-export const DAILY_CREDIT_CAP = 180;          // build phase, UTC day
-export const POST_EVENT_DAILY_CAP = 30;       // judging window
-export const BUILD_PHASE_ENDS_AT = Date.UTC(2026, 11, 21, 7, 59);   // Dec 20 11:59 PM PT = Dec 21 07:59 UTC [PT is UTC-8 in December]
+export const DAILY_CREDIT_CAP = 180;          // UTC day
 export const MAX_EXTRACTS_PER_DAY = 15;       // 75 credits
 export const PRIORITY_SHARE = { essential: 1.0, standard: 0.8, optional: 0.5 } as const;
+// [S] post-event pacing, section 6.5
+export const POST_EVENT_DAILY_CAP = 30;       // judging window
+export const BUILD_PHASE_ENDS_AT = Date.UTC(2026, 11, 21, 7, 59);   // Dec 20 11:59 PM PT = Dec 21 07:59 UTC [PT is UTC-8 in December]
 ```
 `DAILY_CREDIT_CAP = 180` comes from the plan in section 8: the heaviest planned day is 127, so 180 leaves 40% headroom for retries without letting a runaway day exceed 18% of the month.
 
@@ -209,9 +213,7 @@ export const PRIORITY_SHARE = { essential: 1.0, standard: 0.8, optional: 0.5 } a
 | `essential` | 100% (180) | Baseline of a site the user just added (`map`, `scrape`, `crawl`), extraction of a change whose rules severity is `high` |
 | `standard` | 80% (144) | Cron and manual rescans (`batchScrape`, `scrape`), other extractions |
 | `optional` | 50% (90) | `search`, re-discovery `map`, any retry after the first |
-| `operator` | until `creditCap - 20` (total guard only; daily guard ignored) | Demo rehearsal and live demo rescan on the `preset:demo` site (section 5) |
-
-`operator` spend still adds to `creditsToday`; it only skips the daily check.
+| `operator` **[S]** | until `creditCap - 20` (total guard only; daily guard ignored) | Not planned. Demo rehearsal and the live demo rescan use `essential` |
 
 Order of defence becomes: owner quota, `budgetAllows` precheck, **daily guard + total guard inside `budget.reserve`**, `claimSlot`, request with backoff, `record`.
 
@@ -219,7 +221,7 @@ Order of defence becomes: owner quota, `budgetAllows` precheck, **daily guard + 
 Replaces the guard step in BACKEND 9.1. Return type gains `"daily_cap"` and `"extract_cap"`.
 
 ```ts
-type Priority = "essential" | "standard" | "optional" | "operator";
+type Priority = "essential" | "standard" | "optional";   // "operator" is stretch
 args: { op, estimate: number, priority: Priority, siteId?, runId?, ref? }
 returns: { ok: true, ledgerId } | { ok: false, reason: "paused" | "exhausted" | "search_cap" | "daily_cap" | "extract_cap", retryAfterMs?: number }
 
@@ -230,13 +232,10 @@ async function reserve(ctx, a) {
   if (s.dayKey !== today) await ctx.db.patch(s._id, { dayKey: today, searchDay: today, creditsToday: 0, extractsToday: 0, searchesToday: 0 });
   // re-read the patched values, then:
   if (s.paused) return refuse("paused");
-  const hardCeiling = a.priority === "operator" ? s.creditCap - 20 : s.creditCap - s.creditReserve;
-  if (s.creditsUsed + a.estimate > hardCeiling) return refuse("exhausted");
-  if (a.priority !== "operator") {
-    const cap = dailyCap(s, now);                                   // section 6.5
-    if (s.creditsToday + a.estimate > Math.floor(cap * PRIORITY_SHARE[a.priority]))
-      return refuse("daily_cap", msUntilNextUtcDay(now));
-  }
+  if (s.creditsUsed + a.estimate > s.creditCap - s.creditReserve) return refuse("exhausted");
+  const cap = s.dailyCapOverride ?? DAILY_CREDIT_CAP;              // [S] dailyCap(s, now), section 6.5
+  if (s.creditsToday + a.estimate > Math.floor(cap * PRIORITY_SHARE[a.priority]))
+    return refuse("daily_cap", msUntilNextUtcDay(now));
   if (a.op === "search" && s.searchesToday >= MAX_SEARCHES_PER_DAY) return refuse("search_cap");
   if (a.op === "jsonExtract" && s.extractsToday >= MAX_EXTRACTS_PER_DAY) return refuse("extract_cap");
   // insert creditLedger { state: "reserved", credits: estimate }, then one patch:
@@ -249,7 +248,8 @@ async function reserve(ctx, a) {
 - A batch of 8 pages is one `reserve` of 8. A batch that would cross the line is not split: it is refused as a whole (`daily_cap`), and the run ends `failed` with `error: "daily cap"`, `nextScanAt` set to the next UTC midnight plus `SITE_STAGGER_MS x index`. The site stays `watching`, not `paused_budget`.
 - A refused extraction leaves the change on rules severity with `extractionStatus: "pending"`; the sweeper retries it after midnight UTC (it is already idempotent, BACKEND 8.3 and 7.1).
 
-### 6.5 Daily cap function
+### 6.5 Daily cap function **[S]**
+Planned form: `dailyCapOverride ?? DAILY_CREDIT_CAP`, with the override set by hand to 30 after submission (DEPLOYMENT 8). The paced function below is stretch.
 ```ts
 function dailyCap(s: Settings, now: number): number {
   if (s.dailyCapOverride !== undefined) return s.dailyCapOverride;
@@ -275,16 +275,18 @@ function dailyCap(s: Settings, now: number): number {
 | Kill switch | `settings.paused = true`, edit the row in the Convex dashboard Data tab. Alerts for existing changes still send (they cost no Firecrawl credits) |
 | Raise today's cap for the demo | Set `dailyCapOverride` in the dashboard. Clear it afterwards |
 | Read state | `npx convex run budget:status '{}'` (public query) |
-| Force a balance read | `npx convex run budget:syncFirecrawl '{}'` **[P]**, section 7 |
-| Reset after the Firecrawl cycle rolls | `syncFirecrawl` sees a new `billingPeriodStart`, stores it, and `rollup` sums only ledger rows with `at >= cycleStartsAt` **[P]** |
+| Force a balance read | Read the Firecrawl dashboard by hand. `budget:syncFirecrawl` is **[S]**, section 7 |
+| Reset after the Firecrawl cycle rolls | **[S]** `syncFirecrawl` sees a new `billingPeriodStart`. By hand: clear `creditsUsed` through the dashboard only after the Firecrawl dashboard shows the new cycle |
 
 ---
 
-## 7. Reconciliation against Firecrawl's own balance (new)
+## 7. Reconciliation against Firecrawl's own balance **[S]**
+
+Planned substitute: compare `budget.status` with the Firecrawl dashboard balance at the end of each day (about 2 minutes) and note the drift in the day summary. The automated sync below is stretch.
 
 The ledger is an estimate. Three things make it drift: a scrape that returns no document (billed 0, estimated 1), single-scrape and search responses with no credits field **[U]**, and credits spent outside the app (playground, a second tool on the same key, the day-1 smoke test run by hand).
 
-**[P]** `budget.syncFirecrawl` (internalAction, `withSentry`), called by `budget.rollup`'s scheduler hook once a day and on demand:
+**[S]** `budget.syncFirecrawl` (internalAction, `withSentry`), called by `budget.rollup`'s scheduler hook once a day and on demand:
 1. Skip when any `scanRuns` row is `running` (batch and crawl credits are billed asynchronously, so the balance lags).
 2. `GET /v2/team/credit-usage` (through `firecrawlClient.getCreditUsage()`, a new wrapper, the only file that calls the SDK). Validate `remainingCredits`, `planCredits` as numbers.
 3. `runMutation(internal.budget.applyBalance, { remaining, plan, periodStart, periodEnd })` which stores them on `settings` and computes `externalUsed = (plan - remaining) - ledgerSum(since cycleStartsAt)`.
@@ -293,7 +295,7 @@ The ledger is an estimate. Three things make it drift: a scrape that returns no 
 
 Failure of the sync is never fatal: it is skipped with a breadcrumb and the ledger value stands. Cost of the sync: assumed 0 credits **[U]**. The sync is read-only, so it cannot lower the guard's protection.
 
-The existing `budget.rollup` (recompute `creditsUsed` from the ledger, settle stale reservations at 2 hours, reset day counters, reactivate `paused_budget` sites) stays as written, with one change: the ledger sum is restricted to `at >= cycleStartsAt` when it is set **[P]**, so a new Firecrawl cycle starts the app's counter at zero.
+`budget.rollup` (recompute `creditsUsed` from the ledger, settle stale reservations at 2 hours, reset day counters, reactivate `paused_budget` sites) is planned as in BACKEND 9.5. Restricting its ledger sum to `at >= cycleStartsAt` is **[S]**.
 
 ---
 
@@ -335,7 +337,7 @@ Checks against the gates:
 | NFR-1 soft target | 600 | 412 | 188 credits of headroom |
 | Hard stop | 850 | 412 | 438 credits of headroom |
 | Daily cap (build phase) | 180 | worst day 127 (Dec 18) | 53 of headroom (29%) |
-| `standard` share on the worst day | 144 | 127 (operator spend counts toward `creditsToday` too) | under, 17 of headroom |
+| `standard` share on the worst day | 144 | 127 (all spend counts toward `creditsToday`) | under, 17 of headroom |
 | ARCHITECTURE 6.2 plan with 40 pages | about 570 | 412 | lower because cadence drops to 24 h on Dec 19, rescans total 240 not 320 |
 
 Why ARCHITECTURE shows 570 and this table 412: ARCHITECTURE counted 2 scans a day for 4 days (320 credits of rescans). This table counts 6 scans over 4 days (one on Dec 17, two on Dec 18, one on each of Dec 19 and Dec 20), which is 240 credits. If a 12-hour cadence is wanted until the deadline, add 2 x 40 more on Dec 19 and 20, giving about 572, still under 600.
@@ -351,10 +353,10 @@ Why ARCHITECTURE shows 570 and this table 412: ARCHITECTURE counted 2 scans a da
 
 ### 8.2 Judging window, Dec 21 to about Jan 22
 A 40-page 24-hour cadence costs 40 x 30 = 1,200 per month, which is more than the whole allotment. After Dec 20 the cadence must drop:
-- Set non-demo sites to a 72-hour interval (`scanIntervalHours = 72`): 40 / 3 = 13.3 credits per day, about 400 per month, plus extraction.
-- `POST_EVENT_DAILY_CAP = 30` and the pacing formula in 6.5 enforce this even if someone forgets.
+- Set non-demo sites to a 72-hour interval (`scanIntervalHours = 72`, a dashboard edit, DEPLOYMENT 8): 40 / 3 = 13.3 credits per day, about 400 per month, plus extraction.
+- Set `settings.dailyCapOverride = 30` so a forgotten edit cannot spend more than 30 a day. The paced `POST_EVENT_DAILY_CAP` formula in 6.5 is the stretch version of the same guard.
 - Judges who press "Rescan" on the demo site spend 1 to 6 credits each; the 20 rescans per owner per day limit and the daily cap bound that.
-- The cycle reset date is unknown **[U]** until the balance endpoint is read. If the cycle rolls in the window, the new allotment is picked up automatically (section 7).
+- The cycle reset date is unknown **[U]** until the credit-usage endpoint or the dashboard is read on Day 0. If the cycle rolls in the window, the new allotment is only picked up by the stretch sync (section 7); without it the app keeps believing the old `creditsUsed`, so `creditsUsed` has to be corrected by hand.
 - When the spendable total is low, the site list shows the "paused: budget" state and the feed keeps showing stored changes (reads cost nothing). The seeded demo data keeps the app presentable at 0 credits.
 
 ---
@@ -387,24 +389,26 @@ Row count: about 100 to 150 for the build week (per scan one batch row, plus per
 
 ---
 
-## 11. Amendments to other files (all [P])
+## 11. Amendments to other files
+
+Status on 2026-12-15: rows marked **applied** are merged into the other file; rows marked **[S]** are stretch and not merged.
 
 | File | Change |
 |---|---|
-| DATA_MODEL 4.13 `settings` | Add `dayKey`, `creditsToday`, `extractsToday`, `dailyCapOverride?`, `firecrawlRemaining?`, `firecrawlPlanCredits?`, `cycleStartsAt?`, `cycleEndsAt?`, `firecrawlSyncedAt?` (section 6.2) |
+| DATA_MODEL 4.13 `settings` | **applied:** `dayKey`, `creditsToday`, `extractsToday`, `dailyCapOverride?`. **[S]:** `firecrawlRemaining?`, `firecrawlPlanCredits?`, `cycleStartsAt?`, `cycleEndsAt?`, `firecrawlSyncedAt?` |
 | DATA_MODEL 4.12 `creditLedger` | No change. Priority is not stored; `ref` and `op` suffice |
-| BACKEND 1.3 constants | Add `DAILY_CREDIT_CAP`, `POST_EVENT_DAILY_CAP`, `BUILD_PHASE_ENDS_AT`, `MAX_EXTRACTS_PER_DAY`, `PRIORITY_SHARE` |
-| BACKEND 9.1 `budget.reserve` | `priority` argument, daily and extract checks, new refusal reasons `daily_cap` and `extract_cap` |
-| BACKEND 9.4 `budget.status` | Return `dailyCap`, `creditsToday`, `dayKey`, `dailyRemaining`, `extractsToday`, `resetsAt` |
-| BACKEND 9.5 `budget.rollup` | Sum only rows since `cycleStartsAt`; set `dayKey` |
-| BACKEND 9 (new) | `budget.syncFirecrawl` (internalAction) and `budget.applyBalance` (internalMutation); `firecrawlClient.getCreditUsage()` |
+| BACKEND 1.3 constants | **applied:** `DAILY_CREDIT_CAP`, `MAX_EXTRACTS_PER_DAY`, `PRIORITY_SHARE`, `SITE_STAGGER_MS` 35 s. **[S]:** `POST_EVENT_DAILY_CAP`, `BUILD_PHASE_ENDS_AT` |
+| BACKEND 9.1 `budget.reserve` | **applied** (without `operator`): `priority` argument, daily and extract checks, refusal reasons `daily_cap` and `extract_cap` |
+| BACKEND 9.4 `budget.status` | **applied:** `dailyCap`, `creditsToday`, `dayKey`, `dailyRemaining`, `extractsToday` (`resetsAt` is derived in the client) |
+| BACKEND 9.5 `budget.rollup` | **applied:** set `dayKey`, reset day counters. **[S]:** sum only rows since `cycleStartsAt` |
+| BACKEND 9 (new) | **[S]** `budget.syncFirecrawl` (internalAction) and `budget.applyBalance` (internalMutation); `firecrawlClient.getCreditUsage()` |
 | BACKEND 6 | `maxAge: 0` default for tracked calls; no `scrapeOptions` on search |
 | BACKEND 5.2 | `enqueueDueSites` honours `creditsToday` |
 | BACKEND 11.2 | Add the daily gate to the order of defence |
-| BACKEND 1.3 `SITE_STAGGER_MS` | 35 s for crawl baselines (2 per minute limit) |
-| PRD FR-BUDGET-5 | Replace "one-time pool" by "monthly, treat conservatively during the event" |
-| `lib/creditCosts.ts` (new) | Section 2.2 |
-| Operator access | `budget.setPaused` and `budget.setDailyCap` internal mutations are not in the spec; today the dashboard Data tab is the only way to edit `settings` |
+| BACKEND 1.3 `SITE_STAGGER_MS` | **applied:** 35 s (2 crawl starts per minute limit, with margin) |
+| PRD FR-BUDGET-5 | **applied** |
+| `lib/creditCosts.ts` (new) | Section 2.2, planned (BUILD_PLAN 0.4) |
+| Operator access | `budget.setPaused` and `budget.setDailyCap` are **[S]**; the dashboard Data tab edits `settings` |
 
 ---
 
@@ -421,6 +425,6 @@ Row count: about 100 to 150 for the build week (per scan one batch row, plus per
 | 7 | Rapid-fire 12 scrapes of the demo page (costs 12; do it once, optional) | Real 429 shape and `Retry-After` |
 | 8 | Crawl of a 4-page demo path with `scrapeOptions.changeTracking` | `crawl` option names in the SDK, credits per page |
 
-Unverified in this file (all marked **[U]**): whether cache hits are billed; whether the credit-usage endpoint costs credits or has its own rate bucket; whether single-scrape and search responses report credits; whether a batch counts as one or N requests; this account's billing cycle date; whether the tracking scrape populates the cache read by the JSON scrape; SDK package and option names (the Node SDK page now shows `npm install firecrawl` with `import { Firecrawl } from 'firecrawl'`, while the other files pin `@mendable/firecrawl-js`; confirm which is current on day 1 and keep `firecrawlClient.ts` as the only file that names it).
+Unverified in this file (all marked **[U]**): whether cache hits are billed; whether the credit-usage endpoint costs credits or has its own rate bucket; whether single-scrape and search responses report credits; whether a batch counts as one or N requests; this account's billing cycle date; whether the tracking scrape populates the cache read by the JSON scrape; SDK option names. The package name is settled: the Node SDK page shows `firecrawl`, the other files pin `@mendable/firecrawl-js` (same project, same version), and `partners.md` accepts both. `firecrawlClient.ts` stays the only file that names it.
 
 Sources read on 2026-12-15: docs.firecrawl.dev/billing, /rate-limits, /advanced-scraping-guide, /features/change-tracking, /features/map, /features/search, /features/batch-scrape, /api-reference/errors, /api-reference/endpoint/credit-usage, /sdks/node.

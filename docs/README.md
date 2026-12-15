@@ -58,11 +58,15 @@ When two files disagree, the owner wins, and the other file gets fixed.
 ## Facts to keep in mind
 
 - **Deadline:** Sun 2026-12-20, 11:59 PM PT (2026-12-21 07:59 UTC). Submission target: 6:00 PM PT.
-- **Partners claimed:** `convex`, `firecrawl`, `composio`, `sentry`.
-- **Budget:** Firecrawl free plan, 1,000 credits. Soft target 600, hard stop 850.
+- **Partners claimed:** `convex`, `firecrawl`, `composio`, `sentry` (ids and order checked against the Build Break `partners.md`; each needs checked-in source as proof, HACKATHON_LOG_PLAN 2).
+- **Budget:** Firecrawl free plan, 1,000 credits per month. Planned build-week spend 412 (CREDIT_BUDGET 8), soft target 600, hard stop 850.
 - **Never:** call `/extract`, commit a secret, add a git remote, push or deploy from the documentation work, or open a payment page.
 - **Not done yet:** no code exists. These files describe the plan. No account has been created and nothing has been deployed.
 
+## Scope and stretch list
+
+The plan fits four build days (Dec 17 to 20) plus a lighter Dec 16 setup day. Items that do not fit are in the stretch list, BUILD_PLAN 9.1, and are marked **[S]** where a file describes them (for example CREDIT_BUDGET 7: automatic balance sync). They are not required for submission.
+
 ## Cross-file amendments still open
 
-Marked **[P]** in the files that propose them: `ALLOW_PUBLIC_ADDS` and `CONVEX_DEPLOYMENT` rows in API 7, a frontend host decision (Netlify) in ARCHITECTURE 6, a `budget.setPaused` mutation and `seed.resetDemoPage` in BACKEND and API, the demo page copy in `lib/demoTemplates.ts` (DEMO_PLAN 2.2), and an optional "send test error" control in UI. DEPLOYMENT 13, DEMO_PLAN 10 and HACKATHON_LOG_PLAN 8 list them with their reasons.
+The daily credit guard from CREDIT_BUDGET 6 (fields `dayKey`, `creditsToday`, `extractsToday`, `dailyCapOverride`, constants `DAILY_CREDIT_CAP`, `MAX_EXTRACTS_PER_DAY`, `PRIORITY_SHARE`, `SITE_STAGGER_MS` 35 s) is now merged into DATA_MODEL and BACKEND. Still marked **[P]** in the files that propose them: the `CONVEX_DEPLOYMENT` row in API 7 (`ALLOW_PUBLIC_ADDS` is now there), a frontend host decision (Netlify) in ARCHITECTURE 6, a `budget.setPaused` mutation and `seed.resetDemoPage` in BACKEND and API, the demo page copy in `lib/demoTemplates.ts` (DEMO_PLAN 2.2), and an optional "send test error" control in UI. DEPLOYMENT 13, DEMO_PLAN 10 and HACKATHON_LOG_PLAN 8 list them with their reasons.

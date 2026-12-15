@@ -15,7 +15,7 @@ Read with: PRD 8 (release plan, which this file refines), TESTING 13.1 (order of
 - Commit message style: lowercase type prefix like the existing history (`docs: ...`), so `feat:`, `fix:`, `test:`, `chore:`. Commit titles are given per increment. No secrets, no co-author trailers, no mention of tooling.
 - Log entries (`hackathon.md`) are written at the end of a work session from the commits made, not per commit (HACKATHON_LOG_PLAN 5). Docs-only commits are skipped.
 - Credits: each increment states the Firecrawl credits it spends. Running total at the end of each day must stay at or under the line in CREDIT_BUDGET 8 (20, 125, 252, 342 or less, 412 total; hard stop 850).
-- Hours are my estimates **[U]**: no velocity data exists yet. Day totals aim at 9 to 10 productive hours. Re-estimate at each checkpoint (section 8).
+- Hours are my estimates **[U]**; the plan is about 38 hours of increments for one person over Day 1 to Day 4 plus Day 0, so expect to need the cut list (section 9). Nothing in the stretch list (9.1) is counted in those hours: no velocity data exists yet. Day totals aim at 9 to 10 productive hours. Re-estimate at each checkpoint (section 8).
 
 ---
 
@@ -28,6 +28,8 @@ Read with: PRD 8 (release plan, which this file refines), TESTING 13.1 (order of
 | 2 | Thu Dec 18 | Scan loop, changes, feed, extraction, demo page, **first prod deploy** | The demo change goes through the whole pipeline on **prod** |
 | 3 | Fri Dec 19 | Severity, stack, Composio alerts, search, Sentry in actions, rehearsal and recording | Two timed demo runs under 3:00 and a saved recording |
 | 4 | Sat Dec 20 | Fixes only, polish, final checks, submit | Submitted by 6:00 PM PT |
+
+About four days: Dec 17 to 20 are the four build days. Day 0 (Dec 16) is a fifth, lighter block for accounts, scaffold and the contract smoke. If Dec 16 is not available, move 0.2 to 0.5 into the first half of Day 1 and cut by the stretch list (section 9.1) first. **[D]**
 
 Dec 15 (today) is documentation. PRD 8 numbers the build days 1 to 4 as Dec 17 to 20 and uses Dec 15 and 16 for docs, scaffolding and account setup; this plan keeps that and calls the Dec 16 block Day 0.
 
@@ -79,7 +81,7 @@ DEPLOYMENT 5 steps 1 to 7 and 11 (only the account and key parts).
 `/extract` is removed for everyone today (Dec 17 15:00 UTC) [V CREDIT_BUDGET 1]. We never call it, and `check-no-extract.sh` enforces it.
 
 ### 1.1 Budget guard (1.5 h) | `feat: add credit budget guard, ledger and status query`
-- `convex/budget.ts`: `reserve` (mutation, daily check and priority classes, CREDIT_BUDGET 6.4), `record`, `status`, `claimSlot` (scrape per minute window), `init`. `settings` singleton.
+- `convex/budget.ts`: `reserve` (mutation, daily check, extract cap and the `essential`, `standard`, `optional` priority classes, CREDIT_BUDGET 6), `record`, `status`, `claimSlot` (scrape per minute window), `init`, `rollup`. `settings` singleton. The `operator` priority, `syncFirecrawl` and post-event pacing are stretch (section 9.1).
 - Accept: the table tests of TESTING 6.3 pass, including boundaries (`used + estimate + reserve == cap` allowed, `+1` refused), `paused` refuses, search cap 6 per day, daily rollover.
 - Credits: 0.
 
@@ -131,8 +133,8 @@ Slack for the day: about 1 hour. Day total about 10 h; if over, push 1.6 polish 
 - Credits: about 8. Cumulative about 41 for the day so far.
 
 ### 2.3 Crons (30 min) | `feat: schedule scans and daily budget rollup`
-- `convex/crons.ts`: `crons.interval("scan watched sites", { hours: 12 }, internal.scan.enqueueDueSites)` and the daily `budget.rollup` at a non-top-of-hour minute (ARCHITECTURE 2.2). Cron functions are mutations or actions [V].
-- Accept: `crons.test.ts` asserts both names and intervals; the dashboard Crons page shows two jobs after `convex dev --once`; `enqueueDueSites` skips `isDemo` sites, paused settings and sites with a live lock.
+- `convex/crons.ts`: four jobs as in BACKEND 10.3: `crons.interval("scan watched sites", { hours: 12 }, internal.scan.enqueueDueSites)`, `crons.daily("budget rollup", { hourUTC: 6, minuteUTC: 17 })`, `crons.daily("prune old rows", { hourUTC: 7, minuteUTC: 43 })` and `crons.interval("sweep stalled work", { minutes: 15 }, internal.notify.sweepStalled)`. The last two can land with their functions (`maintenance.prune` Day 2, `notify.sweepStalled` Day 3); the file ends the week with all four. Cron functions are mutations or actions [V].
+- Accept: `crons.test.ts` asserts the job names and intervals present at that point (final form: TESTING 6.6, four jobs); the dashboard Crons page lists them after `convex dev --once`; `enqueueDueSites` skips `isDemo` sites, paused settings and sites with a live lock.
 - Credits: 0.
 
 ### 2.4 Feed and change detail (2 h) | `feat: add reactive change feed and diff detail view`
@@ -160,7 +162,7 @@ Slack for the day: about 1 hour. Day total about 10 h; if over, push 1.6 polish 
 - Accept: prod demo run creates a `changes` row with an extracted item in under 90 s; the Netlify URL loads, deep links reload; `npx convex env list --names-only --prod` shows 13 names; `check-secrets.sh dist` passes. `hackathon.md` Live app, Repo, Frontend, Convex deployment filled in.
 - Credits: about 10 (demo baseline 1, rescan 1, extraction 5, buffer). The day's total stays under 127.
 
-**Day 2 gate.** Demo change goes through the full path on prod (without alerts yet). If not by 9 PM PT, cut order: (1) `rename`, `new_api` scenarios (keep `deprecation`, `removal`, `noise`), (2) seed breadth to 2 sites, (3) cron cadence logic (fixed 12 h). Never cut the first prod deploy.
+**Day 2 gate.** Demo change goes through the full path on prod (without alerts yet). If not by 9 PM PT, cut order: (1) `rename`, `new_api` scenarios (keep `deprecation`, `removal`, `noise`), (2) seed breadth to 2 sites, (3) any cadence logic beyond the `slow` doubling (the 24 h and 72 h steps are manual edits, DEPLOYMENT 8). Never cut the first prod deploy.
 
 ---
 
@@ -266,6 +268,23 @@ Cut in this order when time runs out:
 5. Migration search live links (show seeded ones, DEMO_PLAN 10 item 3).
 6. URL-based add (presets only).
 7. Stack relevance toggle (keep the ranking).
+
+### 9.1 Stretch list (not planned, do only if a day finishes early)
+
+Everything here is outside the 4-day scope. The docs describe some of it so that the design stays coherent. None of it is a Must.
+
+| Stretch item | Where it is described | Why it is out |
+|---|---|---|
+| `budget.syncFirecrawl`, `budget.applyBalance`, `settings.firecrawl*`, `cycleStartsAt`, `cycleEndsAt` | CREDIT_BUDGET 7 | The ledger plus the daily cap already protect the balance. Read the balance by hand on the dashboard instead |
+| `operator` priority and the reserve override | CREDIT_BUDGET 5, 6.3 | Demo rescans use `essential`. The 150 reserve stays unused on purpose |
+| Post-event pacing (`POST_EVENT_DAILY_CAP`, `BUILD_PHASE_ENDS_AT`) | CREDIT_BUDGET 6.5, 8.2 | Replaced by manual dashboard edits: `sites.scanIntervalHours` to 24 on Dec 19 and to 72 after submission, and `settings.dailyCapOverride` to 30 after submission (DEPLOYMENT 8). No code |
+| Firecrawl Monitor (hosted scheduled checks) | PRD non-goals | Convex crons are the required scheduler. Monitor is on the free plan per the billing page, but costs 1 credit per URL per check and adds a second scheduler |
+| Slack alerts | PRD US-9 | GitHub is the floor (cut list item 1) |
+| Mute page, stack relevance toggle, keyboard cursor `j`/`k`, `/` and `[` shortcuts beyond focus search | UI 11, 15 | Polish. Only the shortcuts in the Day 4 accessibility pass are planned |
+| Source map upload to Sentry | DEPLOYMENT 3.3 | Optional |
+| `seed.resetDemoPage`, `budget.setPaused`, `budget.setDailyCap` | BACKEND, DEMO_PLAN 10 | The dashboard Data tab edits the same rows |
+| `crawl` baselines for sites above 3 pages | API 4.4 | Presets use 8 pages through batch scrape. Keep crawl only if 0.5 shows it is cheap to wire |
+| Axe accessibility run, by-hand mutation check of the budget constants | TESTING 13.2, 12 | Manual keyboard pass is enough for the week |
 
 Never cut: Firecrawl change tracking and the JSON extraction on changed pages only, the reactive feed, the GitHub alert, Sentry in actions and the browser (partner proof), the budget guard, the demo page, `hackathon.md`, the public repo and live URL.
 

@@ -85,7 +85,7 @@ G6. Make the demo deterministic despite a quiet week: a controllable page and se
 ## 5. Non-goals
 
 - **No use of the Firecrawl `/extract` endpoint.** It is deprecated: removed for free plans on 2026-12-10 and permanently on 2026-12-17 15:00 UTC [V]. Structured data comes from `json` format on `/v2/scrape` and `/v2/batch/scrape` only. (`/agent` is the documented successor for multi-page extraction. We do not use it either, because of its separate rate limit of 2 per minute on Free [V] and unpredictable cost.)
-- No Firecrawl Monitor feature (hosted scheduled checks). Free-plan availability is unverified [U], and scheduling in Convex is part of the required stack. We use Convex crons.
+- No Firecrawl Monitor feature (hosted scheduled checks). The billing page says Monitor works on the free plan [V] and bills 1 credit per page per check, but a second scheduler adds scope, and scheduling in Convex is part of the required stack. We use Convex crons. Monitor is on the stretch list (BUILD_PLAN 9.1).
 - No multi-tenant billing, teams, roles or SSO in MVP. (Auth: see FR-AUTH below.)
 - No crawling of pages behind a login, no CAPTCHA bypass, no scraping of sites whose robots or terms forbid it. Presets are public docs sites only.
 - No mobile app. No browser extension.
@@ -209,7 +209,7 @@ Naming convention: Convex table names are lowerCamel plural (`sites`), fields ar
 - **FR-BUDGET-2.** Settings hold `creditCap = 1000`, `creditReserve = 150`, `creditsUsed` (derived by summing the ledger). Before each Firecrawl call, `budget.reserve` (mutation) checks `used + estimate + reserve <= cap`. If false, the call is refused with `BUDGET_EXCEEDED`, the site shows "Paused: budget" and a Sentry breadcrumb is added.
 - **FR-BUDGET-3.** Estimates: map 1; scrape or batch item 1; json 5; search 2 per 10 results; crawl 1 per page up to `limit`. Reported credits from the API response (`creditsUsed` on batch status [V]) replace estimates when available.
 - **FR-BUDGET-4.** Adaptive cadence: when remaining credits fall below 300, the cron interval for non-demo sites doubles (24 h); below 150, only manual rescans are allowed.
-- **FR-BUDGET-5.** **[U]** Whether the 1,000 free credits refresh monthly. Treat as a one-time pool.
+- **FR-BUDGET-5.** **[V]** The 1,000 free credits are a monthly allotment with no rollover (docs.firecrawl.dev/billing, 2026-12-15). The next reset date is read on Day 0. Treat the 1,000 as one pool for the event and the judging window (CREDIT_BUDGET 1.1).
 
 #### FR-AUTH: Identity
 - **FR-AUTH-1.** MVP has no accounts. The first visit creates an anonymous `ownerKey` (random UUID stored in `localStorage` and in the `owners` table). All user data (`stacks`, `alertChannels`, acknowledgements) is keyed by `ownerKey`. The public timeline of preset sites is readable by everyone.
@@ -299,7 +299,7 @@ Source: `idea-research.md` (research notes gathered Dec 15) plus Build Break sit
 | `composio` | `@composio/core` | Files a GitHub issue and posts a Slack message for high severity changes | `convex/notifyActions.ts` |
 | `sentry` | `@sentry/*` | Error capture in browser and Node actions | `src/sentry.ts`, `convex/lib/sentryNode.ts` |
 
-Package name note [V]: npm shows `@mendable/firecrawl-js` and `firecrawl` both at 4.60.0 on 2026-12-15, and the current docs import from `firecrawl` (`import { Firecrawl } from 'firecrawl'`). The Build Break detection list names `@mendable/firecrawl-js`, so use that package to be safely detectable. Its class export is still `Firecrawl` on v4 **[U]**: check the package README after install. Do not install both.
+Package name note [V]: npm shows `@mendable/firecrawl-js` and `firecrawl` both at 4.60.0 on 2026-12-15, and the current docs import from `firecrawl` (`import { Firecrawl } from 'firecrawl'`). `partners.md` in the Build Break skill lists both `firecrawl` and `@mendable/firecrawl-js` as signals [V], so either is detectable. This plan uses `@mendable/firecrawl-js`. Its class export is still `Firecrawl` on v4 **[U]**: check the package README after install. Do not install both.
 
 ### 9.2 `hackathon.md` plan
 - Project: Driftwatch. Event: `Build Break`. Partner stack (lowercase ids in list order): `convex, firecrawl, composio, sentry`.
