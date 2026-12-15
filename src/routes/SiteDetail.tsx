@@ -1,242 +1,340 @@
-import { useMutation, useQuery } from "convex/react";
-import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { usePaginatedQuery, useQuery } from "convex/react";
+import { Link, useParams, useSearchParams } from "react-router";
 import { api } from "../../convex/_generated/api";
 import type { Id } from "../../convex/_generated/dataModel";
-import { readError, retryAfterSeconds } from "../lib/errors";
+import { ChangeRow, ChangeRowSkeleton } from "../components/ChangeRow";
+import { DiscoveryFailed, DiscoveryProgress } from "../components/DiscoveryProgress";
+import { PagesPanel } from "../components/PagesPanel";
+import { RescanButton } from "../components/RescanButton";
+import { RunHistory, type RunRow } from "../components/RunHistory";
+import { ScanProgress } from "../components/ScanProgress";
+import { SiteStatusChip } from "../components/SiteStatusChip";
+import {
+  Banner,
+  Button,
+  DemoChip,
+  EmptyState,
+  Mono,
+  RelativeTime,
+  Skeleton,
+  UrlText,
+} from "../components/ui";
+
+const TABS = [
+  { id: "changes", label: "Changes" },
+  { id: "pages", label: "Pages" },
+  { id: "scans", label: "Scans" },
+  { id: "settings", label: "Settings" },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
+
+const isTab = (v: string | null): v is TabId => TABS.some((t) => t.id === v);
 
 export function SiteDetail({ ownerKey }: { ownerKey: string }) {
   const params = useParams<{ siteId: string }>();
+  const [search] = useSearchParams();
   const siteId = params.siteId as Id<"sites"> | undefined;
   const site = useQuery(api.sites.get, siteId ? { ownerKey, siteId } : "skip");
   const pages = useQuery(api.sites.listPages, siteId ? { ownerKey, siteId } : "skip");
   const runs = useQuery(api.sites.recentRuns, siteId ? { ownerKey, siteId } : "skip");
+  const budget = useQuery(api.budget.status, {});
 
-  if (!siteId) return <p>Missing site id.</p>;
-  if (site === undefined || pages === undefined) return <p>Loading site…</p>;
-  if (site === null) return <p>Site not found.</p>;
+  const requested = search.get("tab");
+  const tab: TabId = isTab(requested) ? requested : "changes";
+
+  if (!siteId) return <EmptyState glyph="site" title="Missing site address." />;
+  if (site === undefined || pages === undefined) {
+    return (
+      <div aria-busy="true" aria-label="Loading site">
+        <Skeleton lines={4} height={40} />
+      </div>
+    );
+  }
+  if (site === null) {
+    return (
+      <EmptyState
+        glyph="site"
+        title="Site not found."
+        body="It may have been removed, or the address is wrong."
+        actions={
+          <Link to="/sites" className="btn">
+            Back to sites
+          </Link>
+        }
+      />
+    );
+  }
+
+  const shared = site.isDemo || Boolean(site.presetId);
+  const run = site.activeRun?.status === "running" ? site.activeRun : undefined;
+  const running =
+    Boolean(run) || (site.scanLockUntil !== undefined && site.status === "baselining");
+  const automaticStopped =
+    budget?.state === "manual_only" || budget?.state === "exhausted" || budget?.state === "paused";
 
   return (
-    <article>
-      <p>
+    <article className="site-detail">
+      <p className="crumb">
         <Link to="/sites">← Sites</Link>
       </p>
-      <h1>{site.name}</h1>
-      <p>
-        <code>{site.rootUrl}</code> · status: {site.status} · credits spent: {site.creditsSpent} ·
-        interval: every {site.scanIntervalHours}h{site.isDemo ? " · demo" : ""}
+      <header className="detail-head">
+        <h1>{site.name}</h1>
+        <div className="detail-chips">
+          {site.isDemo ? <DemoChip /> : null}
+          <SiteStatusChip status={site.status} />
+        </div>
+      </header>
+      <p className="detail-sub">
+        <UrlText url={site.rootUrl} showHost />
+        <span aria-hidden="true"> · </span>
+        <span>every {site.scanIntervalHours} h</span>
+        <span aria-hidden="true"> · </span>
+        <span>alert on all changes: {site.alertAll ? "on" : "off"}</span>
       </p>
-      {site.lastError ? <p role="alert">Last error: {site.lastError}</p> : null}
-      {site.activeRun ? (
-        <p role="status">
-          Scan running: {site.activeRun.pagesTotal} pages, {site.activeRun.appliedCount} applied.
-        </p>
-      ) : null}
-      <RescanButton ownerKey={ownerKey} siteId={siteId} status={site.status} />
-      <PageSelection ownerKey={ownerKey} siteId={siteId} pages={pages} status={site.status} />
+      <p className="detail-sub">
+        <StatusDetail
+          status={site.status}
+          nextScanAt={site.nextScanAt}
+          lastScanAt={site.lastScanAt}
+          lastScanStatus={site.lastScanStatus}
+          automaticStopped={automaticStopped}
+        />
+      </p>
 
-      <section aria-label="Recent runs">
-        <h2>Recent runs</h2>
-        {runs === undefined ? (
-          <p>Loading runs…</p>
-        ) : runs.length === 0 ? (
-          <p>No runs yet.</p>
-        ) : (
-          <table>
-            <thead>
-              <tr>
-                <th>Started</th>
-                <th>Trigger</th>
-                <th>Status</th>
-                <th>Counts</th>
-                <th>Credits (est.)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {runs.map((r) => (
-                <tr key={r._id}>
-                  <td>{new Date(r.startedAt).toLocaleString()}</td>
-                  <td>{r.trigger}</td>
-                  <td>{r.status}</td>
-                  <td>
-                    new {r.counts.new}, same {r.counts.same}, changed {r.counts.changed}, removed{" "}
-                    {r.counts.removed}, error {r.counts.error}
-                  </td>
-                  <td>{r.creditsEstimated}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      {site.status === "needs_selection" && !shared ? (
+        <Banner tone="info" title="Pick the pages to watch.">
+          <Link to={`/sites/${siteId}/select`} className="btn btn--primary">
+            Choose pages
+          </Link>
+        </Banner>
+      ) : null}
+      {site.status === "discovering" ? <DiscoveryProgress host={site.host} /> : null}
+      {site.status === "error" && pages.length === 0 ? (
+        <DiscoveryFailed ownerKey={ownerKey} siteId={siteId} reason={site.lastError} />
+      ) : site.lastError ? (
+        <Banner tone="warn" title="We couldn't finish the last scan.">
+          {site.lastError}
+        </Banner>
+      ) : null}
+      {site.status === "paused_budget" ? (
+        <Banner tone="warn" title="Paused: credits.">
+          Credits are used up. Scans resume when credits recover.
+        </Banner>
+      ) : null}
+      {run ? (
+        <ScanProgress
+          trigger={site.status === "baselining" ? "baseline" : "scan"}
+          total={run.pagesTotal}
+          applied={run.appliedCount}
+          startedAt={run.startedAt}
+        />
+      ) : null}
+
+      <div className="detail-actions">
+        <RescanButton
+          ownerKey={ownerKey}
+          siteId={siteId}
+          status={site.status}
+          selectedCount={site.selectedCount}
+          running={running}
+        />
+        <dl className="detail-figures">
+          <div>
+            <dt>Credits spent</dt>
+            <dd className="mono">{site.creditsSpent}</dd>
+          </div>
+          <div>
+            <dt>Watched</dt>
+            <dd className="mono">
+              {site.selectedCount} of {site.pageCount}
+            </dd>
+          </div>
+        </dl>
+      </div>
+
+      <nav className="tabs" aria-label="Site sections">
+        <ul>
+          {TABS.map((t) => (
+            <li key={t.id}>
+              <Link
+                to={t.id === "changes" ? `/sites/${siteId}` : `/sites/${siteId}?tab=${t.id}`}
+                replace
+                aria-current={t.id === tab ? "page" : undefined}
+              >
+                {t.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <div className="tab-panel">
+        {tab === "changes" ? (
+          <SiteChanges ownerKey={ownerKey} siteId={siteId} status={site.status} />
+        ) : null}
+        {tab === "pages" ? (
+          <PagesPanel ownerKey={ownerKey} siteId={siteId} pages={pages} readOnly={shared} />
+        ) : null}
+        {tab === "scans" ? <ScansTab runs={runs} /> : null}
+        {tab === "settings" ? (
+          <SettingsTab
+            interval={site.scanIntervalHours}
+            patterns={site.ignorePatterns}
+            alertAll={site.alertAll}
+            note={site.discoveryNote}
+          />
+        ) : null}
+      </div>
     </article>
   );
 }
 
-function RescanButton({
-  ownerKey,
-  siteId,
+function StatusDetail({
   status,
+  nextScanAt,
+  lastScanAt,
+  lastScanStatus,
+  automaticStopped,
 }: {
-  ownerKey: string;
-  siteId: Id<"sites">;
   status: string;
+  nextScanAt: number;
+  lastScanAt?: number | undefined;
+  lastScanStatus?: string | undefined;
+  automaticStopped: boolean;
 }) {
-  const rescan = useMutation(api.sites.requestRescan);
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const onRescan = () => {
-    setMessage(null);
-    setError(null);
-    rescan({ ownerKey, siteId })
-      .then(() => setMessage("Scan scheduled."))
-      .catch((e: unknown) => {
-        const err = readError(e);
-        const wait = retryAfterSeconds(err.retryAfterMs);
-        setError(wait ? `${err.message} Try again in ${wait}s.` : err.message);
-      });
-  };
+  if (status !== "watching") return <span className="muted">{STATUS_LINES[status] ?? ""}</span>;
   return (
-    <p>
-      <button
-        type="button"
-        onClick={onRescan}
-        disabled={status !== "watching" && status !== "error"}
-      >
-        Rescan now
-      </button>{" "}
-      costs 1 credit per watched page
-      {message ? <span role="status"> {message}</span> : null}
-      {error ? <span role="alert"> {error}</span> : null}
-    </p>
+    <>
+      {automaticStopped ? (
+        <span>Automatic scans stopped</span>
+      ) : (
+        <span>
+          Next scan <RelativeTime at={nextScanAt} />
+        </span>
+      )}
+      <span aria-hidden="true"> · </span>
+      <span>
+        last scan {lastScanAt ? <RelativeTime at={lastScanAt} /> : "never"}
+        {lastScanStatus === "partial"
+          ? ", incomplete"
+          : lastScanStatus === "failed"
+            ? ", failed"
+            : lastScanStatus
+              ? `, ${lastScanStatus}`
+              : ""}
+      </span>
+    </>
   );
 }
 
-type PageRow = {
-  _id: Id<"pages">;
-  url: string;
-  title?: string;
-  source: string;
-  rankScore: number;
-  selected: boolean;
-  muted: boolean;
-  pageStatus: string;
-  lastChangedAt?: number;
-  suppressedChanges: number;
-  lastError?: string;
+const STATUS_LINES: Record<string, string> = {
+  discovering: "Looking for changelog and migration pages.",
+  needs_selection: "Choose what to watch.",
+  baselining: "Taking the first snapshot.",
+  paused_budget: "Credits are used up. Scans resume when credits recover.",
+  error: "Something needs attention.",
 };
 
-function PageSelection({
+function SiteChanges({
   ownerKey,
   siteId,
-  pages,
   status,
 }: {
   ownerKey: string;
   siteId: Id<"sites">;
-  pages: PageRow[];
   status: string;
 }) {
-  const selectPages = useMutation(api.sites.selectPages);
-  const setPageMuted = useMutation(api.sites.setPageMuted);
-  // Until the user first edits a checkbox, the selection mirrors the server.
-  const [edited, setEdited] = useState<Record<string, boolean> | null>(null);
-  const [extraUrls, setExtraUrls] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  const selected = edited ?? Object.fromEntries(pages.map((p) => [p._id, p.selected]));
-  const onSave = () => {
-    setMessage(null);
-    setError(null);
-    const extras = extraUrls
-      .split(/\r?\n/)
-      .map((u) => u.trim())
-      .filter((u) => u.length > 0);
-    selectPages({
-      ownerKey,
-      siteId,
-      pageIds: Object.entries(selected)
-        .filter(([, v]) => v)
-        .map(([k]) => k as Id<"pages">),
-      ...(extras.length > 0 ? { extraUrls: extras } : {}),
-    })
-      .then((r) =>
-        setMessage(
-          `Selection saved: ${r.selectedCount} page(s).` +
-            (r.newBaselines > 0 ? ` Baselining ${r.newBaselines} new page(s) now.` : ""),
-        ),
-      )
-      .catch((e: unknown) => setError(readError(e).message));
-  };
-  const onMute = (pageId: Id<"pages">, muted: boolean) => {
-    setPageMuted({ ownerKey, pageId, muted }).catch((e: unknown) => setError(readError(e).message));
-  };
-
+  const {
+    results,
+    status: loadStatus,
+    loadMore,
+  } = usePaginatedQuery(api.changes.list, { ownerKey, siteId }, { initialNumItems: 20 });
+  if (loadStatus === "LoadingFirstPage") {
+    return (
+      <ol className="log" aria-busy="true" aria-label="Loading changes">
+        {Array.from({ length: 3 }, (_, i) => (
+          <ChangeRowSkeleton key={i} />
+        ))}
+      </ol>
+    );
+  }
+  if (results.length === 0) {
+    return (
+      <EmptyState
+        glyph="log"
+        title="No changes logged for this site."
+        body={
+          status === "watching" || status === "baselining"
+            ? "The first snapshot does not create entries. The log starts when a watched page changes."
+            : "Changes show up here once pages are being watched."
+        }
+      />
+    );
+  }
   return (
-    <section aria-label="Pages">
-      <h2>Pages</h2>
-      {status === "discovering" ? <p role="status">Discovering pages with Firecrawl map…</p> : null}
-      {pages.length === 0 ? (
-        <p>No pages discovered yet.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Watch</th>
-              <th>URL</th>
-              <th>Source</th>
-              <th>Rank</th>
-              <th>Status</th>
-              <th>Muted</th>
-            </tr>
-          </thead>
-          <tbody>
-            {pages.map((p) => (
-              <tr key={p._id}>
-                <td>
-                  <input
-                    type="checkbox"
-                    aria-label={`watch ${p.url}`}
-                    checked={selected[p._id] ?? false}
-                    onChange={(e) => setEdited({ ...selected, [p._id]: e.target.checked })}
-                  />
-                </td>
-                <td>
-                  <code>{p.url}</code>
-                  {p.title ? ` — ${p.title}` : ""}
-                  {p.lastError ? <span role="alert"> {p.lastError}</span> : null}
-                </td>
-                <td>{p.source}</td>
-                <td>{p.rankScore}</td>
-                <td>{p.pageStatus}</td>
-                <td>
-                  <button type="button" onClick={() => onMute(p._id, !p.muted)}>
-                    {p.muted ? "Unmute" : "Mute"}
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      <label>
-        Extra URLs (one per line)
-        <br />
-        <textarea
-          rows={3}
-          cols={60}
-          value={extraUrls}
-          onChange={(e) => setExtraUrls(e.target.value)}
-        />
-      </label>
-      <br />
-      <button type="button" onClick={onSave}>
-        Save selection
-      </button>{" "}
-      baselining a newly selected page costs 1 credit each
-      {message ? <p role="status">{message}</p> : null}
-      {error ? <p role="alert">{error}</p> : null}
-    </section>
+    <>
+      <ol className="log">
+        {results.map((r) => (
+          <ChangeRow key={r._id} item={r} compact />
+        ))}
+      </ol>
+      {loadStatus === "CanLoadMore" ? (
+        <div className="log-more">
+          <Button onClick={() => loadMore(20)}>Load more</Button>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
+function ScansTab({ runs }: { runs: RunRow[] | undefined }) {
+  if (runs === undefined) return <Skeleton lines={3} height={40} />;
+  if (runs.length === 0) {
+    return <EmptyState glyph="log" title="No runs yet." body="Scan runs are listed here." />;
+  }
+  return <RunHistory runs={runs} />;
+}
+
+function SettingsTab({
+  interval,
+  patterns,
+  alertAll,
+  note,
+}: {
+  interval: number;
+  patterns: string[];
+  alertAll: boolean;
+  note?: string | undefined;
+}) {
+  return (
+    <div className="settings-read">
+      <p className="muted">These are set when the site is added.</p>
+      <dl className="kv">
+        <dt>Scan interval</dt>
+        <dd>every {interval} hours</dd>
+        <dt>Alert on all changes</dt>
+        <dd>{alertAll ? "on" : "off"}</dd>
+        {note ? (
+          <>
+            <dt>Discovery note</dt>
+            <dd>{note}</dd>
+          </>
+        ) : null}
+        <dt>Ignored text patterns</dt>
+        <dd>
+          {patterns.length === 0 ? (
+            "none"
+          ) : (
+            <ul className="pattern-list">
+              {patterns.map((p) => (
+                <li key={p}>
+                  <Mono wrap="anywhere">{p}</Mono>
+                </li>
+              ))}
+            </ul>
+          )}
+        </dd>
+      </dl>
+    </div>
   );
 }
