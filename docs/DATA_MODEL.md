@@ -57,6 +57,7 @@ These are additive unless marked "changed". ARCHITECTURE.md should be updated to
 | A-6 | `alerts` | New fields `lastAttemptAt`, `claimedAt`. New index `by_status_next`. | Retry sweeper and crash detection. |
 | A-7 | `settings` | New fields `scrapeWindowStart`, `scrapeWindowCount`, `lastRollupAt`. | Shared Firecrawl rate-limit window (10 scrapes per minute on Free [V]). |
 | A-9 | `owners` | New field `lastSeenAt`. | Idle-owner retention. |
+| A-10 | `alertChannels` | New field `patchedAt`. | `channelForConnect.patchedAt` backs the `startConnect` 30 second guard (API 3.7). |
 | A-8 | `creditLedger` | New fields `state` and `ref`. New index `by_run`. | Reserve then settle accounting. |
 
 ---
@@ -431,6 +432,7 @@ alertChannels: defineTable({
   alertsToday: v.number(),
   quotaDay: v.string(),
   lastError: v.optional(v.string()),     // max 300 chars, never contains tokens
+  patchedAt: v.optional(v.number()),     // A-10, last connection or enabled change; `startConnect` 30 s guard, falls back to _creationTime
 }).index("by_owner", ["ownerKey"]),
 ```
 - Uniqueness: one row per `(ownerKey, type, target)`, enforced in `notify.saveChannel`. Max 4 rows per owner.

@@ -251,11 +251,11 @@ type AlertContext = {
 | `notify.setEnabled` | mutation | `{ ownerKey; channelId; enabled: boolean }` | `null` | `STATE_CONFLICT` when enabling a channel that is not `active`. |
 | `notifyActions.startConnect` | action (public) | `{ ownerKey; channelId }` | `{ redirectUrl: string }` | `NOT_FOUND`, `FORBIDDEN`, `STATE_CONFLICT` (pending and patched under 30 s ago), `UPSTREAM_FAILED`. Calls B.2.3. |
 | `notifyActions.refreshConnection` | action (public) | `{ ownerKey; channelId }` | `{ connection: "none" \| "pending" \| "active" \| "error" }` | `NOT_FOUND`, `FORBIDDEN`, `UPSTREAM_FAILED`. Calls B.2.4. |
-| `notify.channelForConnect` | internalQuery | `{ ownerKey; channelId }` | `{ type: "github" \| "slack"; composioUserId: string; connection: ChannelRow["connection"]; patchedAt: EpochMs; connectedAccountId?: string }` | Throws `NOT_FOUND` / `FORBIDDEN`. |
+| `notify.channelForConnect` | internalQuery | `{ ownerKey; channelId }` (`patchedAt` is `alertChannels.patchedAt`, else the creation time) | `{ type: "github" \| "slack"; composioUserId: string; connection: ChannelRow["connection"]; patchedAt: EpochMs; connectedAccountId?: string }` | Throws `NOT_FOUND` / `FORBIDDEN`. |
 | `notify.setConnection` | internalMutation | `{ channelId; connection: ChannelRow["connection"]; connectedAccountId?: string; lastError?: string }` | `null` | `lastError` truncated to 300, token patterns redacted. |
 | `notify.dispatchAlerts` | internalMutation | `{ changeId }` | `{ created: number; skipped: number }` | Sched `notifyActions.sendAlert` (0) per new `pending` row. |
 | `notify.createAlertIfNeeded` | internalMutation | `{ changeId; channelId }` | `{ alertId: Id<"alerts">; created: boolean }` | Same helper, one channel. |
-| `notify.beginAlertAttempt` | internalMutation | `{ alertId }` | `{ proceed: false; reason: "not_pending" \| "channel_disabled" \| "in_flight" } \| ({ proceed: true } & AlertContext)` | Writes `skipped / channel_disabled` when the channel was disabled. |
+| `notify.beginAlertAttempt` | internalMutation | `{ alertId }` | `{ proceed: false; reason: "not_pending" \| "channel_disabled" \| "in_flight" } \| ({ proceed: true; channelId: Id<"alertChannels"> } & AlertContext)` | Writes `skipped / channel_disabled` when the channel was disabled. |
 | `notify.getAlertContext` | internalQuery | `{ alertId }` | `AlertContext \| null` | Read-only twin of `beginAlertAttempt` (tests, sweeper). |
 | `notify.markAlert` | internalMutation | `{ alertId; status: "pending" \| "sent" \| "failed" \| "skipped"; attempts?: number; nextAttemptAt?: EpochMs; externalUrl?: string; error?: string; sentAt?: EpochMs; skipReason?: "rate_limited" \| "channel_disabled" \| "not_connected" \| "not_relevant" }` | `null` | Never regresses `sent` or `skipped`. Clears `claimedAt`. |
 | `notify.sweepStalled` | internalMutation (cron, 15 min) | `{}` | `{ extractions: number; alerts: number; runs: number }` | Up to 60 scheduled calls per tick. |
@@ -637,7 +637,7 @@ export const composio = new Composio({
 - ESM only, Node 22.22.3 or newer [V]; see 1.2 for `convex.json`.
 - A toolkit version is mandatory for direct execution. `tools.execute()` without a version throws `ComposioToolVersionRequiredError`; `"latest"` alone is rejected. Allowed: a dated version (recommended, because Driftwatch parses the output) or `dangerouslySkipVersionCheck: true` [V].
 - Free plan: 10,000 tool calls per month, up to 3 members [V pricing page]. Rate limit: Hobby 2,000 requests per minute per organization, headers `X-RateLimit`, `X-RateLimit-Remaining`, `X-RateLimit-Window-Size`, and `Retry-After` on 429 [V]. Neither is a practical limit at 10 alerts per owner per day.
-- Cancellation: SDK methods accept an `AbortSignal` in trailing request options; aborts throw `ComposioRequestCancelledError` [V for the pattern, shown on `toolkits.get`]. Whether the third argument of `tools.execute` is that options slot **[U]**; if not, wrap with `Promise.race` and a 15 s timer.
+- Cancellation: SDK methods accept an `AbortSignal` in trailing request options; aborts throw `ComposioRequestCancelledError` [V for the pattern, shown on `toolkits.get`]. Checked against the 0.35.0 type declarations: the third argument of `tools.execute` is `ExecuteToolModifiers & { signal?: AbortSignal }`, and `link` and `connectedAccounts.list` take `{ signal }` as their last argument. `composioClient.ts` passes `AbortSignal.timeout(15_000)` to all three. Not yet confirmed against the live service.
 
 ### 5.2 Concepts used
 
@@ -794,7 +794,7 @@ Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN,          // public DSN, safe in the bundle; empty disables the SDK
   environment: import.meta.env.MODE,
   release: import.meta.env.VITE_RELEASE,         // optional, matches uploaded source maps
-  sendDefaultPii: false,                         // [V option]
+  dataCollection: { userInfo: false, cookies: false, urlQueryParams: false },   // v11 replaced `sendDefaultPii`; the option is gone from the types
   tracesSampleRate: 0.2,                         // [V option] matches ARCHITECTURE 5
   integrations: [
     Sentry.browserTracingIntegration(),          // [V]
@@ -833,7 +833,7 @@ export function initSentry(): void {
     Sentry.init({
       dsn: process.env.SENTRY_DSN,
       environment: process.env.SENTRY_ENVIRONMENT ?? "production",
-      sendDefaultPii: false,
+      dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [] },   // v11 replaced `sendDefaultPii`
       tracesSampleRate: 0,                        // no tracing; Node auto-instrumentation needs --import preloading, impossible in Convex
     });
     ready = true;

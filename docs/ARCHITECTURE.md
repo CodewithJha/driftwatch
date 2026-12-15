@@ -27,7 +27,7 @@ Convex deployment ── database (tables) ── scheduler ── crons ── 
 | File | Role |
 |---|---|
 | `src/main.tsx` | Imports `./sentry` first, then creates `ConvexReactClient(import.meta.env.VITE_CONVEX_URL)`, wraps `<ConvexProvider>` and the Sentry error boundary. |
-| `src/sentry.ts` | `Sentry.init` with `@sentry/react` (DSN from `VITE_SENTRY_DSN`, `sendDefaultPii: false`, replay masking all text, `tracesSampleRate` 0.2). Setup matches the current React guide: init in a file imported before other code [V]. |
+| `src/sentry.ts` | `Sentry.init` with `@sentry/react` (DSN from `VITE_SENTRY_DSN`, `dataCollection` off for user info, cookies and query params, replay masking all text, `tracesSampleRate` 0.2). Setup matches the current React guide: init in a file imported before other code [V]. |
 | `src/routes/Feed.tsx` | Timeline, filters, search box, "Only my stack" toggle. Uses `usePaginatedQuery(api.changes.list, ...)` and `useQuery(api.changes.search, ...)`. |
 | `src/routes/ChangeDetail.tsx` | Diff viewer, evidence, migration links, alert history, acknowledge, mute. |
 | `src/routes/Sites.tsx` | Add site (URL or preset), discovery candidates, page selection, rescan, status, credits. |
@@ -482,7 +482,7 @@ This is above the PRD target of 600 (NFR-1) if all 60 pages are rescanned twice 
 - All Firecrawl and Composio calls are in actions. No public function returns tokens.
 - Output sanitation before GitHub or Slack: strip control characters, cap 6,000 chars for body, wrap diff in a fenced block with a fence longer than any backtick run in the content.
 - Content from scraped pages is never executed or rendered as HTML.
-- Sentry: `sendDefaultPii: false`, no request bodies, scrub query params.
+- Sentry: `dataCollection` off for user info, cookies and query params, no request bodies, scrub query params.
 
 ## 9. Testing and verification plan
 | Layer | Tests |

@@ -1201,7 +1201,7 @@ Microcopy reference (final strings, for translation-free MVP):
 | Links | `ExternalLink` only for `http(s)`, with `rel="noopener noreferrer nofollow"`. Migration URLs and issue URLs go through it. Other schemes render as plain text. |
 | Bidi and control characters | Neutralized in the diff viewer and extracted fields (section 9.3). |
 | Owner key | In `localStorage` only. Never in URLs, logs, toasts or Sentry. `beforeSend` in `src/sentry.ts` strips it if it appears in a breadcrumb **[D]**. |
-| Sentry | `sendDefaultPii: false`, replay masks all text and inputs (NFR-11), so diffs and quotes never leave the browser in replays. `Sentry.ErrorBoundary` fallbacks show the event id only. |
+| Sentry | `dataCollection` off for user info, cookies and query params, replay masks all text and inputs (NFR-11), so diffs and quotes never leave the browser in replays. `Sentry.ErrorBoundary` fallbacks show the event id only. |
 | CSP | `default-src 'self'` baseline from SECURITY 9. The UI uses no inline scripts, no remote fonts, no remote images (`img-src 'self' data:`). Site favicons or vendor logos are NOT fetched from third parties (FR-FEED-1 mentions a library logo: use a local monogram, first letter of `siteName` in a square, instead). |
 | Composio redirect | `startConnect` returns a URL on Composio's domain **[U]** exact host. The UI opens it only if it is `https:` and refuses anything else. No `postMessage` listening. |
 | Clipboard | Writes only. Never reads. |

@@ -139,7 +139,7 @@ ALLOW_PUBLIC_ADDS=true
 
 - Convex function logs are readable by anyone with dashboard access. Never log `process.env`, Firecrawl or Composio client objects, request headers, or full `ownerKey` values. Log a short hash (first 8 hex of `sha256(ownerKey)`) when a user dimension is needed.
 - `notify.markAlert` truncates `error` to 300 characters and replaces anything resembling a token (`/(ghp_|xox[abp]-|Bearer\s+)\S+/`) with `[redacted]` before storing (BACKEND 8.2). The same sanitizer is applied to `alertChannels.lastError`, `sites.lastError` and `scanRuns.error` **[P]**, because those also receive provider error text.
-- Sentry: `sendDefaultPii: false` on both sides, `tracesSampleRate: 0` on the server, replay masks all text and blocks media (`maskAllText: true`, `blockAllMedia: true`), `replaysSessionSampleRate: 0` [V\*]. The `ownerKey` is never set as a user, tag or breadcrumb, and query parameters are scrubbed in `beforeBreadcrumb` (API 6.1). Source: API.md section 6.
+- Sentry: `dataCollection` off for user info, cookies and query params on both sides, `tracesSampleRate: 0` on the server, replay masks all text and blocks media (`maskAllText: true`, `blockAllMedia: true`), `replaysSessionSampleRate: 0` [V\*]. The `ownerKey` is never set as a user, tag or breadcrumb, and query parameters are scrubbed in `beforeBreadcrumb` (API 6.1). Source: API.md section 6.
 - Production Convex errors that are not `ConvexError` reach the browser as the function name and a generic `"Server Error"` [V\*], so server stack traces and provider messages never reach the client. Expected failures use `ConvexError` with a short typed payload and no provider text.
 
 ---

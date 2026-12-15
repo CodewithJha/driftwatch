@@ -234,7 +234,7 @@ Naming convention: Convex table names are lowerCamel plural (`sites`), fields ar
 | NFR-8 | Security | No secret in the repo. Keys live in Convex environment variables (server side) and `.env.local` (gitignored) for local dev. `.env.example` lists placeholders only. Client bundle contains only the Convex URL and the public Sentry DSN. |
 | NFR-9 | Security | SSRF guard: user-supplied URLs must be http(s), not an IP literal, not `localhost`, `*.local`, `*.internal`, or private ranges. Firecrawl performs the fetch, but the guard still prevents wasted credits and abuse. |
 | NFR-10 | Security | Diff text and extracted fields are untrusted. Render as text, never as HTML. Strip control characters. Truncate before putting into GitHub issues or Slack to avoid prompt-like content being interpreted by tools. |
-| NFR-11 | Privacy | No personal data collected beyond the anonymous `ownerKey`. Sentry: `sendDefaultPii: false`, replay masks all text and inputs. |
+| NFR-11 | Privacy | No personal data collected beyond the anonymous `ownerKey`. Sentry: `dataCollection` off for user info, cookies and query params, replay masks all text and inputs. |
 | NFR-12 | Observability | Sentry in client and Node actions. Each scan emits structured logs (`runId`, `siteId`, counts). Tags: `siteId`, `runId`, `op`. |
 | NFR-13 | Quality | TypeScript `strict: true`. Convex argument and return validators on every function. Unit tests for URL normalization, diff noise filter, rules classifier, severity merge, dedupe key, budget guard. |
 | NFR-14 | Usability | A new user reaches the first visible diff in under 2 minutes using the demo workspace. |
