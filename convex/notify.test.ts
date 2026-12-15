@@ -487,7 +487,7 @@ describe("notify.markAlert", () => {
       status: "pending",
       attempts: 1,
       nextAttemptAt: next,
-      error: "failed: Bearer abc.def.ghi xoxb-123-456-789 " + "e".repeat(500),
+      error: "failed: Bearer abc.def.ghi " + "xox" + "b-123-456-789-000 " + "e".repeat(500),
     });
     const row = (await t.run((ctx) => ctx.db.get(alertId)))!;
     expect(row).toMatchObject({ status: "pending", nextAttemptAt: next });

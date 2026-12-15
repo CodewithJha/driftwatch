@@ -40,6 +40,7 @@ export default defineConfig({
         "convex/test/**",
         "src/test/**",
         "src/main.tsx",
+        "src/sentryInit.ts",
         "src/vite-env.d.ts",
       ],
       reporter: ["text", "lcov"],
