@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useSearchParams } from "react-router";
 import { api } from "../../convex/_generated/api";
+import { BudgetPanel } from "../components/BudgetPanel";
 import { ChannelCard } from "../components/ChannelCard";
 import { ListBoundary } from "../components/ListBoundary";
 import { Banner, Button, EmptyState, Skeleton, TextInput } from "../components/ui";
@@ -9,7 +10,6 @@ import { readError } from "../lib/errors";
 import { isStorageBlocked } from "../lib/owner";
 
 export function Settings({ ownerKey }: { ownerKey: string }) {
-  const budget = useQuery(api.budget.status, {});
   return (
     <section>
       <h1>Settings</h1>
@@ -40,24 +40,9 @@ export function Settings({ ownerKey }: { ownerKey: string }) {
           <h2 id="budget-h" className="section-title">
             Budget and usage
           </h2>
-          {budget === undefined ? (
-            <Skeleton lines={4} />
-          ) : (
-            <dl className="kv">
-              <dt>Credits used</dt>
-              <dd>
-                {budget.used} / {budget.cap} (reserve {budget.reserve}, spendable {budget.spendable}
-                )
-              </dd>
-              <dt>State</dt>
-              <dd>{budget.state}</dd>
-              <dt>Today ({budget.dayKey})</dt>
-              <dd>
-                {budget.creditsToday} credits, {budget.dailyRemaining} of {budget.dailyCap} daily
-                remaining
-              </dd>
-            </dl>
-          )}
+          <ListBoundary what="credit usage">
+            <BudgetPanel ownerKey={ownerKey} />
+          </ListBoundary>
         </section>
       </div>
     </section>

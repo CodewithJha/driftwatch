@@ -1,6 +1,7 @@
 import { useQuery } from "convex/react";
 import { Link } from "react-router";
 import { api } from "../../convex/_generated/api";
+import { BUDGET_STATE_COPY, BUDGET_STATE_TITLE, budgetTone } from "../lib/budgetGate";
 import { Banner } from "./ui";
 import { NavList } from "./BottomNav";
 
@@ -34,11 +35,8 @@ export function AppHeader({ ownerKey }: { ownerKey: string }) {
         </div>
       </header>
       {budget && budget.state !== "ok" ? (
-        <Banner
-          tone={budget.state === "exhausted" ? "error" : "warn"}
-          title={`Budget state: ${budget.state}`}
-        >
-          {budget.state === "exhausted" ? "Scanning is paused." : null}
+        <Banner tone={budgetTone(budget.state)} title={BUDGET_STATE_TITLE[budget.state]}>
+          {BUDGET_STATE_COPY[budget.state]}
         </Banner>
       ) : null}
     </>

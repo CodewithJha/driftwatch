@@ -689,3 +689,100 @@ a.btn {
     grid-template-columns: 9rem 1fr auto;
   }
 }
+
+/* ---------- Budget ---------- */
+.budget {
+  display: grid;
+  gap: var(--space-3);
+}
+.meter {
+  padding-bottom: var(--space-5);
+}
+.meter-bar {
+  position: relative;
+  display: flex;
+  height: 28px;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+}
+.meter-used {
+  flex: none;
+  background: var(--ink);
+}
+.meter--exhausted .meter-used {
+  background: var(--sev-high);
+}
+.meter-reserve {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  border-left: 1px solid var(--ink);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M-1 1l2-2M0 8l8-8M7 9l2-2' stroke='%238c877a' stroke-width='1'/%3E%3C/svg%3E");
+}
+.meter-tick {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--sev-high);
+}
+.meter-labels {
+  position: relative;
+  height: 1.25rem;
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-muted);
+}
+.meter-labels li {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.meter-labels li[data-end] {
+  transform: translateX(-100%);
+}
+@media (max-width: 639px) {
+  .meter-labels {
+    height: 2.5rem;
+  }
+  .meter-labels li:nth-child(2) {
+    top: 1.25rem;
+  }
+}
+.budget-sub {
+  margin: var(--space-3) 0 0;
+  padding-bottom: var(--space-1);
+  border-bottom: var(--border-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.by-site {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.by-site li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-soft);
+}
+.budget-notes {
+  font-size: var(--text-sm);
+}
+.state-line {
+  margin: 0;
+}
+.state-line--exhausted {
+  color: var(--sev-high);
+  font-weight: 600;
+}

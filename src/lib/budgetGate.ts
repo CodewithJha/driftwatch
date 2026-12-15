@@ -19,3 +19,25 @@ export function spendBlockedReason(budget: BudgetStatus | undefined): string | n
 export function scanCadenceHours(base: number, budget: BudgetStatus | undefined): number {
   return budget && budget.state !== "ok" ? Math.max(base, 24) : base;
 }
+
+export const BUDGET_STATE_COPY: Record<BudgetStatus["state"], string> = {
+  ok: "Everything is on. Scans run on their normal schedule.",
+  slow: "Credits are getting low. Scans run every 24 hours instead of 12.",
+  manual_only:
+    "Credits are running low. Automatic scans have stopped. You can still rescan a site yourself.",
+  exhausted:
+    "Credits are used up. Driftwatch has stopped scanning. You can still read everything, and alerts for existing changes still work.",
+  paused: "Scanning is paused by the operator. Reading still works.",
+};
+
+export const BUDGET_STATE_TITLE: Record<BudgetStatus["state"], string> = {
+  ok: "Credits are fine",
+  slow: "Credits are getting low",
+  manual_only: "Automatic scans stopped",
+  exhausted: "Credits are used up",
+  paused: "Scanning is paused",
+};
+
+export function budgetTone(state: BudgetStatus["state"]): "info" | "warn" | "error" {
+  return state === "exhausted" ? "error" : state === "slow" ? "info" : "warn";
+}

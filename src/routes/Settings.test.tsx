@@ -37,6 +37,7 @@ function route(channels: unknown[] | "loading" = [CHANNEL]) {
   routeQueries({
     "notify:channels": () => (channels === "loading" ? undefined : channels),
     "budget:status": () => BUDGET,
+    "sites:list": () => [],
   });
   return spyWrites();
 }
@@ -74,6 +75,7 @@ describe("Settings channels", () => {
         throw new Error("boom");
       },
       "budget:status": () => BUDGET,
+      "sites:list": () => [],
     });
     spyWrites();
     renderRoute(<Settings ownerKey={OWNER} />, "/settings", "/settings");
