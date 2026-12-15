@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { internalMutation, query, type MutationCtx } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import {
   CREDIT_CAP,
   CREDIT_RESERVE,
@@ -111,23 +111,31 @@ export const reserve = internalMutation({
   },
 });
 
+/** Settles a reservation. A refund of yesterday's reservation must not hand credits back to today. */
+export async function settleLedger(
+  ctx: MutationCtx,
+  ledgerId: Id<"creditLedger">,
+  reportedCredits?: number,
+): Promise<void> {
+  const row = await ctx.db.get(ledgerId);
+  if (!row || row.state === "settled") return;
+  const now = Date.now();
+  const s = await rolledSettings(ctx, now);
+  const reported = reportedCredits ?? row.credits;
+  const delta = reported - row.credits;
+  await ctx.db.patch(ledgerId, { reportedCredits: reported, state: "settled" });
+  const sameDay = utcDay(row.at) === s.dayKey;
+  await ctx.db.patch(s._id, {
+    creditsUsed: Math.max(0, s.creditsUsed + delta),
+    ...(sameDay ? { creditsToday: Math.max(0, s.creditsToday + delta) } : {}),
+  });
+  if (row.runId) await ctx.db.patch(row.runId, { settled: true });
+}
+
 export const record = internalMutation({
   args: { ledgerId: v.id("creditLedger"), reportedCredits: v.optional(v.number()) },
   handler: async (ctx, { ledgerId, reportedCredits }) => {
-    const row = await ctx.db.get(ledgerId);
-    if (!row || row.state === "settled") return null;
-    const now = Date.now();
-    const s = await rolledSettings(ctx, now);
-    const reported = reportedCredits ?? row.credits;
-    const delta = reported - row.credits;
-    await ctx.db.patch(ledgerId, { reportedCredits: reported, state: "settled" });
-    // A refund of yesterday's reservation must not hand credits back to today.
-    const sameDay = utcDay(row.at) === s.dayKey;
-    await ctx.db.patch(s._id, {
-      creditsUsed: Math.max(0, s.creditsUsed + delta),
-      ...(sameDay ? { creditsToday: Math.max(0, s.creditsToday + delta) } : {}),
-    });
-    if (row.runId) await ctx.db.patch(row.runId, { settled: true });
+    await settleLedger(ctx, ledgerId, reportedCredits);
     return null;
   },
 });
