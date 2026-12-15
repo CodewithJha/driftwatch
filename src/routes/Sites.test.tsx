@@ -22,68 +22,67 @@ const SITE = {
   lastScanAt: 1_734_299_000_000,
   lastScanStatus: "done",
 };
+const OK_BUDGET = { state: "ok", used: 1, cap: 1000 };
+
+function route(sites: unknown[], budget: unknown = OK_BUDGET) {
+  routeQueries({ "sites:list": () => sites, "budget:status": () => budget });
+}
 
 describe("Sites", () => {
   it("lists sites and links to the detail", () => {
-    routeQueries({ "sites:list": () => [SITE] });
+    route([SITE]);
     spyWrites();
     renderRoute(<Sites ownerKey={OWNER} />, "/sites", "/sites");
     expect(screen.getByRole("link", { name: "Convex" })).toHaveAttribute("href", "/sites/site1");
-    expect(screen.getByText("watching")).toBeInTheDocument();
+    expect(screen.getByText("Watching")).toBeInTheDocument();
     expect(screen.getByText("12")).toBeInTheDocument();
-    expect(screen.getByText("4")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "4 unread changes" })).toHaveAttribute(
+      "href",
+      "/?site=site1",
+    );
+    expect(screen.getByRole("link", { name: "Add a site" })).toHaveAttribute("href", "/sites/new");
+  });
+
+  it("splits yours from shared and sorts by unread", () => {
+    route([
+      { ...SITE, _id: "a", name: "Quiet", unreadChanges: 0 },
+      { ...SITE, _id: "b", name: "Loud", unreadChanges: 9 },
+      { ...SITE, _id: "c", name: "Preset", presetId: "convex" },
+    ]);
+    spyWrites();
+    renderRoute(<Sites ownerKey={OWNER} />, "/sites", "/sites");
+    const yours = screen.getByRole("region", { name: "Yours" });
+    const names = [...yours.querySelectorAll(".site-name")].map((n) => n.textContent);
+    expect(names).toEqual(["Loud", "Quiet"]);
+    expect(screen.getByRole("region", { name: "Shared" })).toHaveTextContent("Preset");
+  });
+
+  it("shows the loading state", () => {
+    routeQueries({ "sites:list": () => undefined, "budget:status": () => OK_BUDGET });
+    spyWrites();
+    renderRoute(<Sites ownerKey={OWNER} />, "/sites", "/sites");
+    expect(screen.getByLabelText("Loading sites")).toHaveAttribute("aria-busy", "true");
   });
 
   it("shows the empty state", () => {
-    routeQueries({ "sites:list": () => [] });
+    route([]);
     spyWrites();
     renderRoute(<Sites ownerKey={OWNER} />, "/sites", "/sites");
     expect(screen.getByText(/No sites yet/)).toBeInTheDocument();
   });
 
-  it("adds a site by URL", async () => {
-    routeQueries({ "sites:list": () => [SITE] });
-    const spies = spyWrites({ "sites:add": { siteId: "site2", existing: false } });
+  it("offers page picking for a site that needs selection", () => {
+    route([{ ...SITE, status: "needs_selection" }]);
+    spyWrites();
     renderRoute(<Sites ownerKey={OWNER} />, "/sites", "/sites");
-    await userEvent.type(screen.getByLabelText(/Site URL/), "https://docs.example.com/");
-    await userEvent.click(screen.getByRole("button", { name: "Add site" }));
-    await waitFor(() =>
-      expect(spies.mutations.get("sites:add")).toHaveBeenCalledWith({
-        ownerKey: OWNER,
-        url: "https://docs.example.com/",
-      }),
+    expect(screen.getByRole("link", { name: "Pick pages" })).toHaveAttribute(
+      "href",
+      "/sites/site1/select",
     );
-    expect(await screen.findByRole("status")).toHaveTextContent("Site added");
-  });
-
-  it("adds a preset site", async () => {
-    routeQueries({ "sites:list": () => [SITE] });
-    const spies = spyWrites({ "sites:add": { siteId: "site3", existing: false } });
-    renderRoute(<Sites ownerKey={OWNER} />, "/sites", "/sites");
-    await userEvent.click(screen.getByRole("radio", { name: /Preset/ }));
-    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Preset" }), "firecrawl");
-    await userEvent.click(screen.getByRole("button", { name: "Add site" }));
-    await waitFor(() =>
-      expect(spies.mutations.get("sites:add")).toHaveBeenCalledWith({
-        ownerKey: OWNER,
-        presetId: "firecrawl",
-      }),
-    );
-  });
-
-  it("surfaces a mutation error", async () => {
-    routeQueries({ "sites:list": () => [SITE] });
-    const spies = spyWrites();
-    renderRoute(<Sites ownerKey={OWNER} />, "/sites", "/sites");
-    await userEvent.type(screen.getByLabelText(/Site URL/), "https://invalid.example/");
-    const spy = spies.mutations.get("sites:add");
-    spy?.mockRejectedValueOnce(new ConvexError({ code: "INVALID_URL", message: "Bad URL" }));
-    await userEvent.click(screen.getByRole("button", { name: "Add site" }));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Bad URL");
   });
 
   it("requests a rescan from the row", async () => {
-    routeQueries({ "sites:list": () => [SITE] });
+    route([SITE]);
     const spies = spyWrites({ "sites:requestRescan": { runId: "run1" } });
     renderRoute(<Sites ownerKey={OWNER} />, "/sites", "/sites");
     await userEvent.click(screen.getByRole("button", { name: "Rescan now" }));
@@ -94,5 +93,27 @@ describe("Sites", () => {
       }),
     );
     expect(await screen.findByText("scan scheduled")).toBeInTheDocument();
+  });
+
+  it("disables rescan with a reason when credits are used up", () => {
+    route([SITE], { state: "exhausted", used: 850, cap: 1000 });
+    spyWrites();
+    renderRoute(<Sites ownerKey={OWNER} />, "/sites", "/sites");
+    expect(screen.getByRole("button", { name: "Rescan now" })).toBeDisabled();
+    expect(screen.getByText("Credits are used up for now.")).toBeInTheDocument();
+  });
+
+  it("shows a cooldown after a refused rescan", async () => {
+    route([SITE]);
+    const spies = spyWrites();
+    renderRoute(<Sites ownerKey={OWNER} />, "/sites", "/sites");
+    spies.mutations
+      .get("sites:requestRescan")
+      ?.mockRejectedValueOnce(
+        new ConvexError({ code: "COOLDOWN", message: "Wait", retryAfterMs: 42_000 }),
+      );
+    await userEvent.click(screen.getByRole("button", { name: "Rescan now" }));
+    expect(await screen.findByText("Rescan available in 42 s")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Rescan now" })).toBeDisabled();
   });
 });
