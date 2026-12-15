@@ -1,7 +1,4 @@
-/* Global styles — paper surface, ledger ruling, base type, focus.
-   The ledger ruling is a hand-drawn SVG tile (technique in the spirit of
-   Hero Patterns, CC BY 4.0 — see docs/UI_RESEARCH.md); flat fills keep the
-   "no gradients" rule honest. */
+/* Global styles: ink surface, base type, focus, hazard tape utility. */
 
 *,
 *::before,
@@ -12,6 +9,7 @@
 html {
   font-size: 100%;
   -webkit-text-size-adjust: 100%;
+  background: var(--bg);
 }
 
 body {
@@ -20,49 +18,29 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-base);
   line-height: var(--leading-body);
-  color: var(--ink);
-  background-color: var(--paper);
-  /* Two SVG tiles: horizontal ledger hairlines everywhere, one heavier
-     vertical margin rule repeated down the rail offset. */
-  background-image:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='24'%3E%3Cpath d='M0 23.5h8' stroke='%23D8D3C4' stroke-width='1'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='8'%3E%3Cpath d='M1 0v8' stroke='%23CFC9B8' stroke-width='2'/%3E%3C/svg%3E");
-  background-repeat: repeat, repeat-y;
-  background-position:
-    0 0,
-    var(--margin-x) 0;
-}
-
-@media (prefers-color-scheme: dark) {
-  body {
-    background-image:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='24'%3E%3Cpath d='M0 23.5h8' stroke='%2326251F' stroke-width='1'/%3E%3C/svg%3E"),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='8'%3E%3Cpath d='M1 0v8' stroke='%23353329' stroke-width='2'/%3E%3C/svg%3E");
-  }
+  color: var(--fg);
+  background-color: var(--bg);
 }
 
 ::selection {
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--signal);
+  color: var(--bg);
 }
 
-/* Base type. The display face is reserved for 28px and up (docs/UI.md §2.5). */
 h1,
 h2,
 h3,
 h4 {
   margin: 0 0 var(--space-3);
-  line-height: 1.2;
-  font-weight: 600;
+  line-height: 1.15;
+  font-weight: 700;
 }
 
 h1 {
   font-family: var(--font-display);
   font-size: var(--text-2xl);
-  font-variation-settings:
-    "opsz" 100,
-    "WONK" 0;
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 h2 {
@@ -80,7 +58,7 @@ p {
 a {
   color: var(--link);
   text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
   transition: color var(--dur-hover) var(--ease-standard);
 }
 
@@ -100,7 +78,6 @@ small {
   font-size: var(--text-xs);
 }
 
-/* Forms inherit the body face, never the UA default. */
 button,
 input,
 select,
@@ -109,9 +86,9 @@ textarea {
   color: inherit;
 }
 
-/* Focus: a visible 2px ring on every interactive element, never removed. */
+/* Focus: a 3px acid ring on every interactive element, never removed. */
 :focus-visible {
-  outline: 2px solid var(--focus);
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
   border-radius: var(--radius-sm);
 }
@@ -120,7 +97,6 @@ textarea {
   outline: none;
 }
 
-/* Ruled table defaults so placeholder screens sit on the ledger. */
 table {
   border-collapse: collapse;
   width: 100%;
@@ -138,11 +114,10 @@ td {
 th {
   font-size: var(--text-sm);
   font-weight: 600;
-  color: var(--ink-muted);
+  color: var(--fg-muted);
   border-bottom: var(--border);
 }
 
-/* Utility: visible to assistive tech only. */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -156,9 +131,13 @@ th {
   border: 0;
 }
 
-/* Motion discipline (docs/UI.md §2.6): reduced motion removes transforms and
-   dash animations; animated states jump straight to their end, so the drum
-   trace renders fully drawn. */
+/* Hazard tape: a diagonal signal/ink stripe used as a divider. */
+.tape {
+  height: 14px;
+  background: repeating-linear-gradient(-45deg, var(--signal) 0 14px, var(--bg) 14px 28px);
+}
+
+/* Reduced motion: transitions and animations jump to their end state. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -170,8 +149,6 @@ th {
   }
 }
 
-/* Windows high contrast: shapes and text carry meaning, borders follow the
-   system palette. */
 @media (forced-colors: active) {
   :focus-visible {
     outline-color: Highlight;

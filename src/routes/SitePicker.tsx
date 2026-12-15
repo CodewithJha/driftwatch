@@ -183,7 +183,7 @@ function PagePicker({
             ? "No candidate pages were found."
             : `We found ${pages.length} likely page${pages.length === 1 ? "" : "s"}. Pick up to ${MAX_PAGES_PER_SITE}.`}
         </p>
-        <p className="stamp" aria-live="polite">
+        <p className="id-tag" aria-live="polite">
           Selected {count} / {MAX_PAGES_PER_SITE}
         </p>
       </div>

@@ -1,9 +1,7 @@
-import { Suspense, lazy, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AppHeader } from "./AppHeader";
 import { BottomNav } from "./BottomNav";
-
-// The trace is decoration: it loads after first paint and never blocks content.
-const DrumTrace = lazy(() => import("./DrumTrace"));
+import { ShaderBackdrop } from "./fx/ShaderBackdrop";
 
 export function AppShell({ ownerKey, children }: { ownerKey: string; children: ReactNode }) {
   return (
@@ -11,9 +9,7 @@ export function AppShell({ ownerKey, children }: { ownerKey: string; children: R
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
-      <Suspense fallback={null}>
-        <DrumTrace />
-      </Suspense>
+      <ShaderBackdrop />
       <AppHeader ownerKey={ownerKey} />
       <main id="main" className="page" tabIndex={-1}>
         {children}

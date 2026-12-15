@@ -102,7 +102,7 @@ export function PagesPanel({
 
   return (
     <div className="pages-panel">
-      <p className="stamp" aria-live="polite">
+      <p className="id-tag" aria-live="polite">
         Watching {watched} of {pages.length}
       </p>
       {reason ? <p className="muted">{reason}</p> : null}

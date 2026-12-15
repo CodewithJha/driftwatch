@@ -1,317 +1,65 @@
-/* Landing masthead (docs/UI.md 2.8). Flat fills, hard edges, transforms and
-   dash offsets only. The heavy rule ends in a stem that lines up with the
-   timeline rail, so the hero visibly turns into the log. */
+/* Landing masthead (foundation version; the 3D hero lands in the next step). */
 
 .mast {
   position: relative;
-  margin: 0 calc(var(--space-4) * -1) var(--space-5);
-  padding: var(--space-6) var(--space-4) 0;
+  z-index: 1;
+  padding: var(--space-7) 0 var(--space-6);
 }
 .mast-kicker {
   display: inline-block;
-  margin: 0 0 var(--space-3);
-  padding: 1px var(--space-2);
-  border: 1px solid var(--ink);
-  background: var(--paper);
-  font-family: var(--font-mono);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-1) var(--space-3);
+  background: var(--acid);
+  color: var(--bg);
+  font-family: var(--font-pixel);
   font-size: var(--text-sm);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-.mast-kicker span {
-  color: var(--sev-high);
-  font-weight: 700;
-}
-.mast-grid {
-  display: grid;
-  gap: var(--space-5);
-  align-items: end;
-}
-.mast-copy {
-  min-width: 0;
 }
 .mast-title {
   margin: 0 0 var(--space-4);
-  font-size: clamp(3rem, 12vw, 9.5rem);
-  line-height: 0.88;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  font-variation-settings:
-    "opsz" 144,
-    "WONK" 1;
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
 }
 .mast-line {
   display: block;
-  background: var(--paper);
-  width: fit-content;
 }
-.mast-line--red {
-  color: var(--sev-high);
-  font-style: italic;
-  margin-left: clamp(0rem, 4vw, 3rem);
+.mast-line--signal {
+  color: var(--signal);
 }
 .mast-lede {
   max-width: 38rem;
-  margin-bottom: var(--space-4);
-  padding: var(--space-1) var(--space-2) var(--space-1) 0;
-  background: var(--paper);
+  margin: 0 0 var(--space-5);
   font-size: var(--text-lg);
-  line-height: 1.4;
+  color: var(--fg-muted);
 }
 .mast-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-bottom: var(--space-5);
 }
 .mast-actions .btn {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  text-decoration: none;
+  min-height: 48px;
 }
-
-.mast-trace {
-  position: relative;
-  height: clamp(110px, 17vw, 230px);
-  margin: 0 calc(var(--space-4) * -1);
-  color: var(--ink);
-}
-.mast-trace svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.mast-path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 3;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 0;
-}
-.mast-path--hi {
-  stroke: var(--sev-high);
-  stroke-width: 5;
-}
-.mast-tag {
-  position: absolute;
-  top: 100%;
-  padding: 0 var(--space-1);
-  background: var(--paper);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  transform: translateX(-50%);
-}
-.mast-tag--low {
-  left: 26%;
-  color: var(--sev-low);
-}
-.mast-tag--med {
-  left: 51%;
-  color: var(--sev-med);
-}
-.mast-tag--high {
-  left: 76.5%;
-  color: var(--sev-high);
-}
-.mast-stamp {
-  position: absolute;
-  right: 4%;
-  top: 6%;
-  padding: var(--space-2) var(--space-4);
-  border: 4px solid var(--sev-high);
-  outline: 2px solid var(--sev-high);
-  outline-offset: 3px;
-  background: var(--paper);
-  color: var(--sev-high);
-  font-family: var(--font-mono);
-  font-size: var(--text-lg);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transform: rotate(-7deg);
-}
-
-.mast-slip {
-  position: relative;
-  z-index: 1;
-  width: min(100%, 25rem);
-  margin: 0 0 var(--space-2);
-  border: 2px solid var(--ink);
-  background: var(--paper);
-  box-shadow: 8px 8px 0 var(--ink);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono);
-  transform: rotate(2.5deg);
-}
-.mast-slip-head {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 2px dashed var(--ink);
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
-}
-.mast-slip-diff {
-  display: block;
-  margin: 0;
-  font: inherit;
-  line-height: 1.5;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.mast-ln {
-  display: block;
-  padding: 0 var(--space-3);
-}
-.mast-ln--add {
-  background: var(--add-bg);
-  color: var(--add-ink);
-}
-.mast-ln--del {
-  background: var(--del-bg);
-  color: var(--del-ink);
-}
-.mast-slip-foot {
-  margin: 0;
-  padding: var(--space-2) var(--space-3);
-  border-top: 2px solid var(--ink);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.mast-slip-sev {
-  margin-right: var(--space-1);
-  padding: 0 var(--space-1);
-  background: var(--sev-high);
-  color: var(--on-accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-@media (min-width: 960px) {
-  .mast-grid {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-6);
-  }
-  .mast-slip {
-    margin-right: var(--space-5);
-  }
-}
-
-.mast-rule {
-  position: relative;
-  height: 24px;
-  margin: var(--space-4) calc(var(--space-4) * -1) 0;
-  border-bottom: 4px solid var(--ink);
-  /* tick marks along the rule, drawn as a flat SVG tile */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0.5 0v10M12.5 4v6' stroke='%238C877A' stroke-width='1'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-  background-position: 0 100%;
-}
-.mast-stem {
-  position: absolute;
-  left: calc(var(--space-4) + var(--rail-w) / 2 - 2px);
-  bottom: -4px;
-  width: 4px;
-  height: calc(var(--space-5) + 4px);
-  background: var(--ink);
-}
-
-@media (prefers-color-scheme: dark) {
-  .mast-rule {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0.5 0v10M12.5 4v6' stroke='%237A7668' stroke-width='1'/%3E%3C/svg%3E");
-  }
+.mast .tape {
+  margin-top: var(--space-6);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .mast-kicker,
-  .mast-title .mast-line,
-  .mast-lede,
-  .mast-actions {
-    animation: mast-rise 320ms var(--ease-out) both;
+  .mast-line {
+    animation: mast-rise var(--dur-story) var(--ease-out) both;
   }
-  .mast-title .mast-line:nth-child(2) {
-    animation-delay: 80ms;
-  }
-  .mast-lede {
-    animation-delay: 160ms;
-  }
-  .mast-actions {
-    animation-delay: 220ms;
-  }
-  .mast-path {
-    stroke-dashoffset: 1;
-    animation: mast-draw 900ms var(--ease-out) 150ms forwards;
-  }
-  .mast-path--hi {
-    animation-duration: 450ms;
-    animation-delay: 700ms;
-  }
-  .mast-stamp {
-    animation: mast-stamp 260ms var(--ease-out) 1050ms both;
-  }
-  .mast-slip {
-    animation: mast-slip 380ms var(--ease-out) 300ms both;
-  }
-  .mast-tag {
-    animation: mast-fade 200ms var(--ease-standard) 900ms both;
-  }
-}
-@keyframes mast-draw {
-  to {
-    stroke-dashoffset: 0;
+  .mast-line:nth-child(2) {
+    animation-delay: 120ms;
   }
 }
 @keyframes mast-rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
-  }
-}
-@keyframes mast-fade {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes mast-stamp {
-  from {
-    opacity: 0;
-    transform: rotate(-7deg) scale(1.8);
-  }
-}
-@keyframes mast-slip {
-  from {
-    opacity: 0;
-    transform: translateY(24px) rotate(6deg);
-  }
-}
-
-@media (max-width: 639px) {
-  .mast {
-    padding-top: var(--space-5);
-  }
-  .mast-lede {
-    font-size: var(--text-base);
-  }
-  .mast-stamp {
-    font-size: var(--text-sm);
-    border-width: 3px;
-    outline-offset: 2px;
-  }
-  .mast-slip {
-    box-shadow: 5px 5px 0 var(--ink);
-    transform: rotate(1.5deg);
-    margin-bottom: var(--space-4);
-  }
-  .mast-stem {
-    left: calc(var(--space-4) + var(--rail-w) / 2 - 2px);
+    transform: translateY(28px) skewY(3deg);
   }
 }

@@ -1,0 +1,26 @@
+/* Foundation for the Fault tape effects layer (docs/UI.md 2.5, 2.9). */
+
+.shell {
+  isolation: isolate;
+}
+
+/* Fixed backdrop: static SVG dot grid first, shader fades in above it. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Crect x='11' y='11' width='2' height='2' fill='%2333332E'/%3E%3C/svg%3E");
+}
+.backdrop-canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: backdrop-in 900ms var(--ease-out) 150ms forwards;
+}
+@keyframes backdrop-in {
+  to {
+    opacity: 1;
+  }
+}

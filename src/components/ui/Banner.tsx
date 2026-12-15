@@ -31,7 +31,7 @@ export function Banner({
   if (dismissed) return null;
   return (
     <div className={`banner banner--${tone}`} role={tone === "error" ? "alert" : "status"}>
-      <span className="banner-stamp" aria-hidden="true">
+      <span className="banner-icon" aria-hidden="true">
         {tone === "error" ? "!!" : tone === "warn" ? "!" : "i"}
       </span>
       <div className="banner-body">

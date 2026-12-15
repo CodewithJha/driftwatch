@@ -24,47 +24,6 @@
   padding-bottom: var(--bottom-nav-h);
 }
 
-.drum {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 112px;
-  overflow: hidden;
-  pointer-events: none;
-  color: var(--ink);
-  z-index: 0;
-}
-.drum svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.drum-path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  opacity: 0.55;
-}
-.drum-path--hi {
-  stroke: var(--sev-high);
-  opacity: 0.9;
-  stroke-width: 2;
-}
-.drum--draw .drum-path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: drum-draw var(--dur-trace) var(--ease-out) forwards;
-}
-.drum--draw .drum-path--hi {
-  animation-delay: 120ms;
-}
-@keyframes drum-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 .app-header {
   position: relative;
   z-index: 1;
@@ -85,9 +44,8 @@
   align-items: baseline;
   gap: var(--space-1);
   font-family: var(--font-display);
-  font-variation-settings:
-    "opsz" 144,
-    "WONK" 1;
+  font-weight: 900;
+  letter-spacing: -0.03em;
   font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -430,7 +388,7 @@ a.chip:hover {
 .banner--error {
   border-color: var(--sev-high);
 }
-.banner-stamp {
+.banner-icon {
   display: inline-grid;
   place-items: center;
   min-width: 1.75rem;
@@ -439,10 +397,10 @@ a.chip:hover {
   font-family: var(--font-mono);
   font-weight: 700;
 }
-.banner--warn .banner-stamp {
+.banner--warn .banner-icon {
   color: var(--sev-med);
 }
-.banner--error .banner-stamp {
+.banner--error .banner-icon {
   color: var(--sev-high);
 }
 .banner-body {

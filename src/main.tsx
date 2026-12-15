@@ -1,6 +1,8 @@
 import "./sentryInit";
-import "@fontsource-variable/fraunces/full.css";
-import "@fontsource-variable/space-grotesk/index.css";
+import "@fontsource-variable/unbounded/wght.css";
+import "@fontsource-variable/instrument-sans/wght.css";
+import "@fontsource/silkscreen/400.css";
+import "@fontsource/silkscreen/700.css";
 import "@fontsource/commit-mono/400.css";
 import "@fontsource/commit-mono/500.css";
 import "@fontsource/commit-mono/700.css";
@@ -11,6 +13,7 @@ import "./styles/landing.css";
 import "./styles/feed.css";
 import "./styles/screens.css";
 import "./styles/diff.css";
+import "./styles/fx.css";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

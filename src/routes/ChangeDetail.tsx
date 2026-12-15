@@ -131,7 +131,7 @@ export function ChangeDetail({ ownerKey }: { ownerKey: string }) {
       </p>
       <header className="cd-head">
         <p className="cd-id">
-          <span className="stamp">change {shortId}</span>{" "}
+          <span className="id-tag">change {shortId}</span>{" "}
           <CopyButton text={window.location.href} label="Copy link" copiedLabel="Link copied" />
         </p>
         <h1>{c.title}</h1>

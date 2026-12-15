@@ -1,6 +1,6 @@
 /* Screens beyond the feed: add-site flow, sites list, site detail, settings,
    budget (docs/UI.md 6, 7, 10, 13). Ledger entries: numbered in the display
-   face, ruled lines, square stamps. Flat fills, no blur, no gradients. */
+   face, hard rules, pixel tags. */
 
 .muted {
   color: var(--ink-muted);
@@ -23,15 +23,15 @@
 a.btn {
   text-decoration: none;
 }
-.stamp {
+.id-tag {
   display: inline-block;
   margin: 0;
   padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--ink);
-  font-family: var(--font-mono);
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+  font-family: var(--font-pixel);
   font-size: var(--text-sm);
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 .form-error {
   margin: var(--space-3) 0;
