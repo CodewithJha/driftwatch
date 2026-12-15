@@ -9,13 +9,14 @@ describe("App", () => {
     routeQueries({
       "changes:unreadCount": () => 3,
       "budget:status": () => ({ used: 412, cap: 1000, state: "ok" }),
+      "sites:list": () => [],
       "changes:list": () => ({ results: [], status: "Exhausted", loadMore: vi.fn() }),
     });
     const spies = spyWrites();
     render(<App />);
     expect(screen.getByRole("link", { name: "~ driftwatch" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "3 unread relevant changes" })).toBeInTheDocument();
-    expect(screen.getByText(/No changes detected yet/)).toBeInTheDocument();
+    expect(screen.getByText("Nothing on the log yet")).toBeInTheDocument();
     const keyMatcher: unknown = expect.stringMatching(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
     );
