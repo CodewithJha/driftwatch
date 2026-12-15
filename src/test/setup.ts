@@ -17,6 +17,18 @@ vi.mock("convex/react", () => ({
   usePaginatedQuery: mocks.usePaginatedQuery,
 }));
 
+// jsdom has no IntersectionObserver or ResizeObserver; scroll-triggered effects need a no-op.
+class NoopObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+}
+globalThis.IntersectionObserver ??= NoopObserver as unknown as typeof IntersectionObserver;
+globalThis.ResizeObserver ??= NoopObserver as unknown as typeof ResizeObserver;
+
 Object.defineProperty(globalThis, "__convexMocks", { value: mocks });
 
 afterEach(() => {

@@ -24,3 +24,301 @@
     opacity: 1;
   }
 }
+
+/* ---------- Animated beam ---------- */
+.beam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.beam-track {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 2;
+  stroke-dasharray: 3 6;
+}
+.beam-pulse {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: square;
+  stroke-dasharray: 0.12 1;
+  stroke-dashoffset: 0.12;
+  animation: beam-run 2.6s linear infinite;
+}
+@keyframes beam-run {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* ---------- Number ticker ---------- */
+.ticker {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Marquee ---------- */
+.marquee {
+  overflow: hidden;
+  border-block: 1px solid var(--rule);
+  background: var(--surface);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-slide var(--marquee-duration, 40s) linear infinite;
+}
+.marquee--reverse .marquee-track {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-set {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-3) 0;
+}
+@keyframes marquee-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee-track {
+    animation: none;
+    transform: none;
+  }
+  .marquee-set[aria-hidden="true"] {
+    display: none;
+  }
+}
+
+/* ---------- Spotlight card ---------- */
+.spot {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  overflow: hidden;
+  --mx: -999px;
+  --my: -999px;
+}
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Crect x='5' y='5' width='2' height='2' fill='%23FF5B1F'/%3E%3C/svg%3E");
+  -webkit-mask-image: radial-gradient(150px circle at var(--mx) var(--my), #000, transparent);
+  mask-image: radial-gradient(150px circle at var(--mx) var(--my), #000, transparent);
+  opacity: 0;
+  transition: opacity var(--dur-fade) var(--ease-standard);
+}
+.spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 2px solid var(--signal);
+  -webkit-mask-image: radial-gradient(180px circle at var(--mx) var(--my), #000, transparent);
+  mask-image: radial-gradient(180px circle at var(--mx) var(--my), #000, transparent);
+  opacity: 0;
+  transition: opacity var(--dur-fade) var(--ease-standard);
+}
+.spot:hover::before,
+.spot:hover::after,
+.spot:focus-within::after {
+  opacity: 1;
+}
+.spot > * {
+  position: relative;
+}
+
+/* ---------- Bento grid ---------- */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(180px, auto);
+  gap: var(--space-4);
+}
+.bento-cell {
+  padding: var(--space-5);
+}
+.bento-cell--c2 {
+  grid-column: span 2;
+}
+.bento-cell--c3 {
+  grid-column: span 3;
+}
+.bento-cell--r2 {
+  grid-row: span 2;
+}
+.bento-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.bento-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--signal);
+  color: var(--bg);
+}
+.bento-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.bento-body {
+  color: var(--fg-muted);
+}
+@media (max-width: 899px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bento-cell--c3 {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 599px) {
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bento-cell--c2,
+  .bento-cell--c3 {
+    grid-column: auto;
+  }
+  .bento-cell--r2 {
+    grid-row: auto;
+  }
+}
+
+/* ---------- Pixel accents ---------- */
+.pixel-frame {
+  --notch: 8px;
+  position: relative;
+  padding: var(--space-4);
+  background: var(--surface);
+  border: 2px solid var(--fg);
+  box-shadow: 4px 4px 0 var(--rule);
+  clip-path: polygon(
+    var(--notch) 0,
+    calc(100% - var(--notch)) 0,
+    calc(100% - var(--notch)) var(--notch),
+    100% var(--notch),
+    100% calc(100% - var(--notch)),
+    calc(100% - var(--notch)) calc(100% - var(--notch)),
+    calc(100% - var(--notch)) 100%,
+    var(--notch) 100%,
+    var(--notch) calc(100% - var(--notch)),
+    0 calc(100% - var(--notch)),
+    0 var(--notch),
+    var(--notch) var(--notch)
+  );
+}
+.pixel-frame--signal {
+  border-color: var(--signal);
+}
+.pixel-frame--acid {
+  border-color: var(--acid);
+}
+.pixel-badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pixel-badge--signal {
+  background: var(--signal);
+}
+.pixel-badge--acid {
+  background: var(--acid);
+}
+.pixel-badge--tape {
+  background: var(--tape);
+}
+.pixel-bar {
+  display: flex;
+  gap: 3px;
+}
+.pixel-bar-cell {
+  flex: 1;
+  height: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+}
+.pixel-bar-cell.is-on {
+  background: var(--signal);
+  border-color: var(--signal);
+}
+
+/* ---------- Severity gauge ---------- */
+.gauge {
+  margin: 0;
+  text-align: center;
+}
+.gauge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.gauge-zone {
+  fill: none;
+  stroke-width: 10;
+  opacity: 0.35;
+}
+.gauge-zone--low {
+  stroke: var(--mint);
+}
+.gauge-zone--medium {
+  stroke: var(--tape);
+}
+.gauge-zone--high {
+  stroke: var(--signal);
+}
+.gauge--low .gauge-zone--low,
+.gauge--medium .gauge-zone--medium,
+.gauge--high .gauge-zone--high {
+  opacity: 1;
+}
+.gauge-needle {
+  stroke: var(--fg);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.gauge-hub {
+  fill: var(--fg);
+}
+.gauge-label {
+  margin-top: var(--space-1);
+  font-family: var(--font-pixel);
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.gauge--low .gauge-label {
+  color: var(--mint);
+}
+.gauge--medium .gauge-label {
+  color: var(--tape);
+}
+.gauge--high .gauge-label {
+  color: var(--signal);
+}
