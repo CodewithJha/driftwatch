@@ -19,6 +19,7 @@
     "verify": "npm run typecheck && npm run lint && npm run guards && npm run test:once && npm run build"
   },
   "dependencies": {
+    "@mendable/firecrawl-js": "4.60.0",
     "convex": "1.51.2",
     "react": "19.3.1",
     "react-dom": "19.3.1"
