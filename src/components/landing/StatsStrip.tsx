@@ -17,14 +17,14 @@ export function StatsStrip({ sites }: { sites: SiteStat[] | undefined }) {
     { label: "Credits spent", value: sum("creditsSpent") },
   ];
   return (
-    <section className="stats" aria-label="Your totals">
-      <dl className="stats-grid">
+    <section className="totals" aria-label="Your totals">
+      <dl className="totals-grid">
         {items.map((it) => (
-          <div key={it.label} className="stat">
-            <dd className="stat-value">
+          <div key={it.label} className="total">
+            <dd className="totals-value">
               <NumberTicker value={it.value} />
             </dd>
-            <dt className="stat-label">{it.label}</dt>
+            <dt className="totals-label">{it.label}</dt>
           </div>
         ))}
       </dl>

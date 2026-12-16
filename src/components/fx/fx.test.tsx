@@ -17,6 +17,11 @@ describe("fx primitives", () => {
     expect(screen.getByLabelText("1,234")).toBeInTheDocument();
   });
 
+  it("NumberTicker renders the final value before it is ever in view", () => {
+    const { container } = render(<NumberTicker value={4821} />);
+    expect(container.querySelector(".ticker [aria-hidden]")).toHaveTextContent("4,821");
+  });
+
   it("Marquee duplicates its content and hides the copy", () => {
     const { container } = render(
       <Marquee label="Watched docs">

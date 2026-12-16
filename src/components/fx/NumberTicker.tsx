@@ -1,7 +1,8 @@
 // Adapted from Magic UI "Number Ticker" (MIT, https://magicui.design).
-// Counts up once when scrolled into view; reduced motion shows the final value.
+// The final value is always rendered; the count-up is an enhancement that
+// replays from `from` once the number scrolls into view. Reduced motion skips it.
 import { animate, useInView, useReducedMotion } from "motion/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface NumberTickerProps {
   value: number;
@@ -21,35 +22,33 @@ export function NumberTicker({
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
   const reduced = useReducedMotion();
-  const fmt = new Intl.NumberFormat("en-US", {
+  const final = new Intl.NumberFormat("en-US", {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
-  });
-  const final = fmt.format(value);
+  }).format(value);
+  // null means "show the final value"; a string is a mid-animation frame.
+  const [frame, setFrame] = useState<string | null>(null);
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (reduced || !inView) {
-      el.textContent = reduced || inView ? final : fmt.format(from);
-      return;
-    }
+    if (reduced || !inView) return;
+    const fmt = new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    });
     const controls = animate(from, value, {
       duration,
       ease: [0.2, 0, 0, 1],
-      onUpdate: (v) => {
-        el.textContent = fmt.format(v);
-      },
+      onUpdate: (v) => setFrame(fmt.format(v)),
+      onComplete: () => setFrame(null),
+      onStop: () => setFrame(null),
     });
     return () => controls.stop();
-    // fmt is rebuilt each render from `decimals`, which is already a dependency.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inView, reduced, value, from, duration, decimals]);
 
   return (
     <span className={`ticker ${className ?? ""}`} aria-label={final}>
       <span ref={ref} aria-hidden="true">
-        {final}
+        {reduced ? final : (frame ?? final)}
       </span>
     </span>
   );
