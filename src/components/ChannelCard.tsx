@@ -150,6 +150,7 @@ export function ChannelCard({
     setCanRestart(false);
     startConnect({ ownerKey, channelId: id })
       .then((r) => {
+        if (r.redirectUrl === null) return;
         if (!/^https:\/\//i.test(r.redirectUrl)) {
           setError("Could not start the connection. Try again in a moment.");
           return;

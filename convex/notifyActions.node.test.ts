@@ -384,6 +384,20 @@ describe("startConnect", () => {
     expect((await t.run((ctx) => ctx.db.get(channelId)))!.connection).toBe("pending");
   });
 
+  it("adopts an already active account instead of requesting a second link", async () => {
+    const { t, channelId } = await pendingAlert({ connection: "none", enabled: false });
+    fakeComposio.list.mockResolvedValue({
+      items: [{ id: "ca_existing", status: "ACTIVE" }],
+    });
+    const r = await t.action(api.notifyActions.startConnect, { ownerKey: OWNER, channelId });
+    expect(r).toEqual({ redirectUrl: null });
+    expect(fakeComposio.link).not.toHaveBeenCalled();
+    expect(await t.run((ctx) => ctx.db.get(channelId))).toMatchObject({
+      connection: "active",
+      connectedAccountId: "ca_existing",
+    });
+  });
+
   it("uses the Slack auth config for Slack channels", async () => {
     const { t, channelId } = await pendingAlert({
       type: "slack",

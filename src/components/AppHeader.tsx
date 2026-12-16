@@ -1,7 +1,12 @@
 import { useQuery } from "convex/react";
 import { Link } from "react-router";
 import { api } from "../../convex/_generated/api";
-import { BUDGET_STATE_COPY, BUDGET_STATE_TITLE, budgetStateLine, budgetTone } from "../lib/budgetGate";
+import {
+  BUDGET_STATE_COPY,
+  BUDGET_STATE_TITLE,
+  budgetStateLine,
+  budgetTone,
+} from "../lib/budgetGate";
 import { Banner } from "./ui";
 import { NavList } from "./BottomNav";
 

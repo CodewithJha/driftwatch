@@ -185,7 +185,7 @@ export const startConnect = action({
     async (
       ctx: ActionCtx,
       { ownerKey, channelId }: { ownerKey: string; channelId: Id<"alertChannels"> },
-    ): Promise<{ redirectUrl: string }> => {
+    ): Promise<{ redirectUrl: string | null }> => {
       const channel = await ctx.runQuery(internal.notify.channelForConnect, {
         ownerKey,
         channelId,
@@ -195,6 +195,22 @@ export const startConnect = action({
         Date.now() - channel.patchedAt < CONNECT_RETRY_GUARD_MS
       ) {
         throw fail("STATE_CONFLICT", "A connection is already in progress");
+      }
+      // Composio refuses a second link while an account is active, so adopt the existing one.
+      let existing: ConnectionSummary[] = [];
+      try {
+        existing = await listConnections(channel.type, channel.composioUserId);
+      } catch {
+        // A failed lookup falls through to the normal link request.
+      }
+      const active = existing.find((i) => i.status === "ACTIVE");
+      if (active) {
+        await ctx.runMutation(internal.notify.setConnection, {
+          channelId,
+          connection: "active",
+          connectedAccountId: active.id,
+        });
+        return { redirectUrl: null };
       }
       const appUrl = (process.env.APP_URL ?? "").replace(/\/+$/, "");
       let link: { id: string; redirectUrl: string };

@@ -63,7 +63,9 @@ export function HeroVisual() {
         )}
         {still ? null : (
           <p className="sky-hint">
-            <span className="sky-hint-pointer">Move over the page to pull the tear open. Click to break it.</span>
+            <span className="sky-hint-pointer">
+              Move over the page to pull the tear open. Click to break it.
+            </span>
             <span className="sky-hint-touch">Drag to pull the tear open. Tap to break it.</span>
           </p>
         )}
