@@ -13,8 +13,10 @@ export function initSentry(): void {
       environment: process.env.SENTRY_ENVIRONMENT ?? "production",
       // v11 replaced sendDefaultPii with dataCollection: collect nothing user-identifying.
       dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [] },
-      // Node auto-instrumentation needs --import preloading, which Convex does not allow.
-      tracesSampleRate: 0,
+      // Node auto-instrumentation needs --import preloading, which Convex does not allow,
+      // so only the manual spans from withSpan are recorded. 10% stays well inside the free quota.
+      tracesSampleRate: 0.1,
+      ...(process.env.SENTRY_RELEASE ? { release: process.env.SENTRY_RELEASE } : {}),
     });
     ready = true;
   } catch {
@@ -36,6 +38,21 @@ export function captureAction(
   } catch {
     /* ignore */
   }
+}
+
+/** Reports a cron run to a Sentry monitor (in_progress, then ok or error). Always rethrows fn's error. */
+export function withCronMonitor<T>(
+  slug: string,
+  schedule: { value: number; unit: "minute" | "hour" | "day" },
+  fn: () => Promise<T>,
+): Promise<T> {
+  if (!ready) return fn();
+  return Sentry.withMonitor(slug, fn, {
+    schedule: { type: "interval", ...schedule },
+    checkinMargin: 10,
+    maxRuntime: 10,
+    timezone: "UTC",
+  });
 }
 
 export function captureWarning(message: string, tags?: Record<string, string>): void {

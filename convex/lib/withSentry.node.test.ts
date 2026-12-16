@@ -24,7 +24,7 @@ describe("withSentry", () => {
     expect(sentry.captureException).not.toHaveBeenCalled();
   });
 
-  it("initializes once per isolate, with no tracing and no user data", async () => {
+  it("initializes once per isolate, with sampled tracing and no user data", async () => {
     await run(() => Promise.resolve(null), {});
     await run(() => Promise.resolve(null), {});
     expect(sentry.init).toHaveBeenCalledTimes(1);
@@ -32,7 +32,7 @@ describe("withSentry", () => {
       expect.objectContaining({
         dsn: "https://public@example.invalid/1",
         environment: "test",
-        tracesSampleRate: 0,
+        tracesSampleRate: 0.1,
         dataCollection: expect.objectContaining({ userInfo: false, cookies: false }) as unknown,
       }),
     );

@@ -1,6 +1,7 @@
 import { copyFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
+import { sentryVitePlugin } from "@sentry/vite-plugin";
 import { defineConfig, type Plugin } from "vite";
 
 const demo = process.env.VITE_DEMO_DATA === "1";
@@ -24,10 +25,30 @@ function githubPagesFallback(): Plugin {
   };
 }
 
+// Source maps are only generated when they can be uploaded to Sentry, and are deleted
+// from dist afterwards so they are never served publicly.
+const sentryUpload = Boolean(process.env.SENTRY_AUTH_TOKEN);
+
 export default defineConfig({
   base: process.env.VITE_BASE || "/",
-  plugins: [react(), githubPagesFallback()],
+  plugins: [
+    react(),
+    githubPagesFallback(),
+    ...(sentryUpload
+      ? [
+          sentryVitePlugin({
+            authToken: process.env.SENTRY_AUTH_TOKEN,
+            org: process.env.SENTRY_ORG || "driftwatch",
+            project: "driftwatch-web",
+            release: { name: process.env.VITE_RELEASE },
+            sourcemaps: { delete: true },
+            telemetry: false,
+          }),
+        ]
+      : []),
+  ],
   build: {
+    sourcemap: sentryUpload ? "hidden" : false,
     rollupOptions: {
       output: {
         manualChunks(id: string) {

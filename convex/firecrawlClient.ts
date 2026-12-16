@@ -2,6 +2,7 @@
 import { Firecrawl } from "@mendable/firecrawl-js";
 import { MAX_PAGES_PER_SITE } from "./lib/constants";
 import { FIRECRAWL_DELAYS_MS, FIRECRAWL_JITTER, withBackoff } from "./lib/retry";
+import { withSpan } from "./lib/spans";
 import { RateLimiter, type RateBucket } from "./lib/rateLimiter";
 
 export type FcErrorKind =
@@ -274,7 +275,7 @@ export function createFirecrawlClient(opts: FirecrawlClientOptions = {}) {
       async () => {
         await limiter.acquire(bucket);
         try {
-          return await fn(getSdk());
+          return await withSpan(`firecrawl.${label}`, "http.client", () => fn(getSdk()));
         } catch (e) {
           throw mapError(e);
         }

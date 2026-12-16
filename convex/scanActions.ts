@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { withSentry } from "./lib/withSentry";
+import { flush, initSentry, withCronMonitor } from "./lib/sentryNode";
 import type { Id } from "./_generated/dataModel";
 import {
   FirecrawlError,
@@ -23,6 +24,28 @@ import {
 import { matchResults, toApplyResult } from "./lib/pageResult";
 
 const MAX_POLL_FAILURES = 3;
+
+export const RESCAN_MONITOR_SLUG = "driftwatch-rescan";
+/** Must match the "scan watched sites" interval in crons.ts. */
+export const RESCAN_SCHEDULE = { value: 12, unit: "hour" } as const;
+
+/** Cron entry point: queues due sites and reports the run to the Sentry cron monitor. */
+export const rescanCron = internalAction({
+  args: {},
+  handler: withSentry(
+    "scanActions.rescanCron",
+    async (ctx: ActionCtx): Promise<{ enqueued: number; skipped: number }> => {
+      initSentry();
+      try {
+        return await withCronMonitor(RESCAN_MONITOR_SLUG, RESCAN_SCHEDULE, () =>
+          ctx.runMutation(internal.scan.enqueueDueSites, {}),
+        );
+      } finally {
+        await flush(2000);
+      }
+    },
+  ),
+});
 
 export const runSite = internalAction({
   args: { siteId: v.id("sites"), runId: v.id("scanRuns") },

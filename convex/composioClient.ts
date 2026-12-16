@@ -1,5 +1,6 @@
 import { Composio } from "@composio/core";
 import { COMPOSIO_TIMEOUT_MS } from "./lib/constants";
+import { withSpan } from "./lib/spans";
 import type { ComposioResult } from "./lib/composioResult";
 
 export type Toolkit = "github" | "slack";
@@ -41,15 +42,17 @@ async function execute(
 ): Promise<ComposioResult> {
   const composio = createComposio();
   const version = envOrUndefined(VERSION_ENV[toolkit]);
-  const res = await composio.tools.execute(
-    slug,
-    {
-      userId,
-      ...(connectedAccountId ? { connectedAccountId } : {}),
-      ...(version ? { version } : {}),
-      arguments: args,
-    },
-    { signal: AbortSignal.timeout(COMPOSIO_TIMEOUT_MS) },
+  const res = await withSpan(`composio.${slug}`, "http.client", () =>
+    composio.tools.execute(
+      slug,
+      {
+        userId,
+        ...(connectedAccountId ? { connectedAccountId } : {}),
+        ...(version ? { version } : {}),
+        arguments: args,
+      },
+      { signal: AbortSignal.timeout(COMPOSIO_TIMEOUT_MS) },
+    ),
   );
   return { data: res.data, error: res.error, successful: res.successful };
 }
