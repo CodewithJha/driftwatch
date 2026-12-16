@@ -146,7 +146,13 @@ export function AddSite({ ownerKey }: { ownerKey: string }) {
             onChange={(e) => setUrl(e.target.value)}
             onBlur={() => setTouched(true)}
             {...(showCheck && !check.ok ? { error: check.message } : {})}
-            {...(showCheck && check.ok ? { help: `Will watch ${check.normalized}` } : {})}
+            {...(!(showCheck && !check.ok)
+              ? {
+                  // Always reserve the line: a help line appearing on blur moves the submit
+                  // button between mousedown and mouseup and swallows the click.
+                  help: showCheck && check.ok ? `Will watch ${check.normalized}` : "\u00a0",
+                }
+              : {})}
           />
           <Button
             type="submit"
