@@ -685,9 +685,48 @@ a.btn {
   gap: var(--space-1);
 }
 @media (min-width: 640px) {
+  /* Fields span label, control and help rows so the button sits on the control row. */
   .add-channel-row {
     grid-template-columns: 9rem 1fr auto;
+    grid-template-rows: auto auto auto;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+    align-items: start;
   }
+  .add-channel-row .field {
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    gap: var(--space-1);
+  }
+  .add-channel-row .field:nth-child(1) {
+    grid-column: 1;
+  }
+  .add-channel-row .field:nth-child(2) {
+    grid-column: 2;
+  }
+  .add-channel-row > .btn {
+    grid-column: 3;
+    grid-row: 2;
+    align-self: stretch;
+  }
+}
+.budget .kv {
+  gap: 0;
+  grid-template-columns: 1fr auto;
+}
+.budget .kv dt,
+.budget .kv dd {
+  padding: var(--space-2) 0;
+  border-bottom: var(--border-soft);
+}
+.budget .kv dd {
+  text-align: right;
+  margin: 0;
+}
+.state-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 /* ---------- Budget ---------- */

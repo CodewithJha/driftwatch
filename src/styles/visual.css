@@ -886,11 +886,43 @@
 .channel--error {
   border-color: var(--signal);
 }
+.channel {
+  align-content: start;
+}
 .channel-head {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
   align-items: center;
-  gap: var(--space-3);
+  column-gap: var(--space-3);
+  row-gap: 0;
+}
+.channel-head .logo-tile {
+  grid-row: 1 / 3;
+}
+.channel-head .channel-name {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+}
+.channel-head .mono {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: start;
+  min-width: 0;
+}
+.channel-head .chip {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  margin-left: 0;
+}
+@media (max-width: 639px) {
+  .channel-head .chip {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    justify-self: start;
+    margin-top: var(--space-2);
+  }
 }
 .logo-tile {
   position: relative;
