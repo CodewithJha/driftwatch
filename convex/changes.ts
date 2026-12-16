@@ -135,7 +135,7 @@ export const list = query({
       .order("desc")
       .filter((q) =>
         q.and(
-          q.or(q.eq(q.field("ownerKey"), "system"), q.eq(q.field("ownerKey"), o.key ?? "system")),
+          q.or(q.eq(q.field("ownerKey"), "system"), q.eq(q.field("ownerKey"), a.ownerKey)),
           a.siteId && a.severity ? q.eq(q.field("severity"), a.severity) : q.eq(true, true),
           stackSites
             ? q.or(...stackSites.map((id) => q.eq(q.field("siteId"), id)))
