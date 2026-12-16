@@ -14,6 +14,7 @@ import { PRESETS } from "./lib/presets";
 const DISCOVERY_SEARCH = "changelog release notes migration deprecation breaking changes";
 const NO_CHANGELOG_NOTE = "No changelog pages found automatically. Add URLs manually.";
 const SINGLE_SCRAPE_MAX = 3;
+const REFUNDABLE: ReadonlySet<string> = new Set(["network", "timeout", "server"]);
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const discoverSite = internalAction({
@@ -50,8 +51,8 @@ export const discoverSite = internalAction({
           reportedCredits: 1,
         });
       } catch (e) {
-        // A network failure never reached Firecrawl, so nothing was spent.
-        if (e instanceof FirecrawlError && e.kind === "network") {
+        // Network, timeout and 5xx failures produced no result, so the reserved credit is returned.
+        if (e instanceof FirecrawlError && REFUNDABLE.has(e.kind)) {
           await ctx.runMutation(internal.budget.record, {
             ledgerId: reserved.ledgerId,
             reportedCredits: 0,

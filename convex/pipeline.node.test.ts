@@ -92,6 +92,33 @@ describe("discoverSite", () => {
     expect(ledger.every((l) => l.state === "settled" && l.reportedCredits === 0)).toBe(true);
   });
 
+  it.each([
+    ["timeout", new FirecrawlError("timeout", "timed out")],
+    ["5xx", new FirecrawlError("server", "bad gateway", { status: 502 })],
+  ])("refunds the reserved credit on a %s error", async (_name, err) => {
+    const t = await world();
+    const { siteId } = await t.mutation(api.sites.add, { ownerKey: OWNER, url: ROOT });
+    fake.failNext("mapSite", err);
+    await t.action(internal.discoveryActions.discoverSite, { siteId });
+    expect((await site(t, siteId))?.status).toBe("error");
+    const ledger = await t.run((c) => c.db.query("creditLedger").collect());
+    expect(ledger).toHaveLength(1);
+    expect(ledger[0]).toMatchObject({ state: "settled", reportedCredits: 0 });
+    const status = await t.query(api.budget.status, {});
+    expect(status.used).toBe(0);
+    expect(status.creditsToday).toBe(0);
+  });
+
+  it("keeps the credit spent when Firecrawl rejects the request", async () => {
+    const t = await world();
+    const { siteId } = await t.mutation(api.sites.add, { ownerKey: OWNER, url: ROOT });
+    fake.failNext("mapSite", new FirecrawlError("bad_request", "nope", { status: 400 }));
+    await t.action(internal.discoveryActions.discoverSite, { siteId });
+    const ledger = await t.run((c) => c.db.query("creditLedger").collect());
+    expect(ledger[0]).toMatchObject({ state: "reserved", credits: 1 });
+    expect((await t.query(api.budget.status, {})).used).toBe(1);
+  });
+
   it("does nothing for a site that is not discovering", async () => {
     const t = await world();
     const siteId = await insertSite(t);
