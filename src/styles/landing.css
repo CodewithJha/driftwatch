@@ -92,7 +92,7 @@
   opacity: 0;
   touch-action: pan-y;
   cursor: crosshair;
-  transition: opacity var(--dur-enter) var(--ease-out);
+  transition: opacity 250ms var(--ease-out);
 }
 .sky-stage[data-live="true"] .sky-canvas {
   opacity: 1;

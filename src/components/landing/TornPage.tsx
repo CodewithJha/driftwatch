@@ -214,10 +214,6 @@ export default function TornPage({ running, onReady, onFail }: Props) {
       gl.uniform1f(uni.gap, PAGE_W * (0.008 + 0.052 * s.open));
       gl.uniform1f(uni.ang, 0.04 + 0.16 * s.open);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (!s.ready) {
-        s.ready = true;
-        cbs.current.onReady();
-      }
     };
 
     /** The page breaks further, then heals to a hairline, then tears open again. */
@@ -318,22 +314,55 @@ export default function TornPage({ running, onReady, onFail }: Props) {
       cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(() => {
         if (!s.sized) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
+        if (
+          Math.round(host.clientWidth * dpr) === s.w &&
+          Math.round(host.clientHeight * dpr) === s.h
+        ) {
+          return;
+        }
         resize();
         draw();
       });
     });
 
     let disposed = false;
+    // Wait for a real, settled layout size, upload the texture and draw once; only
+    // then tell the parent to fade the canvas in. Until then it stays transparent,
+    // so a default-sized or stretched buffer is never visible.
+    let settleFrames = 0;
+    let lastW = 0;
+    let lastH = 0;
     const start = () => {
       if (disposed) return;
+      const w = host.clientWidth;
+      const h = host.clientHeight;
+      const stable = w >= 2 && h >= 2 && w === lastW && h === lastH;
+      lastW = w;
+      lastH = h;
+      if (!stable && settleFrames++ < 90) {
+        s.raf = requestAnimationFrame(start);
+        return;
+      }
+      s.raf = 0;
       resize();
       draw();
+      if (s.lost || gl.isContextLost() || gl.getError() !== gl.NO_ERROR) {
+        cbs.current.onFail();
+        return;
+      }
       ro.observe(host);
       if (runningRef.current) kick.current();
+      // Let the first frame reach the compositor before revealing it.
+      requestAnimationFrame(() => {
+        if (disposed || s.lost || s.ready) return;
+        s.ready = true;
+        cbs.current.onReady();
+      });
     };
     // Draw the texture only once the page fonts are in, or it would bake in fallbacks.
     const fonts = document.fonts?.ready ?? Promise.resolve();
-    void fonts.then(start, start);
+    void fonts.then(() => start(), () => start());
 
     return () => {
       disposed = true;
