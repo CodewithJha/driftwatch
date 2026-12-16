@@ -390,8 +390,12 @@
   .stats {
     grid-template-columns: 1fr 1fr;
   }
-  .stat--chart {
+  .stat--chart,
+  .stat:nth-child(3) {
     grid-column: 1 / -1;
+  }
+  .stat:nth-child(3) {
+    min-height: 96px;
   }
   .log-row {
     grid-template-columns: 1fr;
@@ -569,6 +573,7 @@
 }
 .ba-ctl input[type="range"] {
   flex: 1;
+  min-width: 0;
   accent-color: var(--acid);
   height: 28px;
 }

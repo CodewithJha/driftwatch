@@ -207,6 +207,7 @@
   color: var(--paper);
 }
 .diff-scroll {
+  position: relative;
   overflow-x: auto;
   border: var(--border);
   background: var(--paper);
