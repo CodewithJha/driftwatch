@@ -15,6 +15,7 @@
     "test:coverage": "vitest run --coverage",
     "screenshots": "tsx scripts/screenshots.ts",
     "e2e": "tsx e2e/demo.e2e.ts",
+    "e2e:live": "tsx e2e/live.e2e.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "guards": "bash scripts/check-no-extract.sh && bash scripts/check-secrets.sh",

@@ -115,6 +115,15 @@ async function main(): Promise<void> {
         await page.waitForTimeout(600);
       };
       const rows = () => page.locator(".log-row");
+      // Rows animate out after a filter change, so poll until the count settles.
+      const rowsWhere = async (ok: (n: number) => boolean): Promise<number> => {
+        for (let i = 0; i < 25; i++) {
+          const n = await rows().count();
+          if (ok(n)) return n;
+          await page.waitForTimeout(200);
+        }
+        return rows().count();
+      };
 
       await step("landing", async () => {
         await go("/");
@@ -129,15 +138,12 @@ async function main(): Promise<void> {
         await go("/");
         const all = await rows().count();
         await page.locator("#feed-search").fill("deprecated");
-        await page.waitForTimeout(500);
-        const n = await rows().count();
+        const n = await rowsWhere((c) => c < all);
         assert(n > 0 && n < all, `search narrows rows (${n} of ${all})`);
         await page.locator("#feed-search").fill("zzzzqqq");
-        await page.waitForTimeout(500);
-        assert((await rows().count()) === 0, "nonsense search shows no rows");
+        assert((await rowsWhere((c) => c === 0)) === 0, "nonsense search shows no rows");
         await page.locator("#feed-search").fill("");
-        await page.waitForTimeout(500);
-        assert((await rows().count()) === all, "clearing search restores rows");
+        assert((await rowsWhere((c) => c === all)) === all, "clearing search restores rows");
       });
 
       await step("feed filters", async () => {
@@ -146,17 +152,15 @@ async function main(): Promise<void> {
         const sev = page.locator(".filters select").nth(1);
         const site = page.locator(".filters select").nth(0);
         await sev.selectOption("high");
-        await page.waitForTimeout(400);
-        const high = await rows().count();
+        const high = await rowsWhere((c) => c < all);
         assert(high > 0 && high < all, `severity filter narrows rows (${high} of ${all})`);
         await sev.selectOption("");
+        assert((await rowsWhere((c) => c === all)) === all, "clearing severity restores rows");
         await site.selectOption({ index: 1 });
-        await page.waitForTimeout(400);
-        const one = await rows().count();
+        const one = await rowsWhere((c) => c < all);
         assert(one > 0 && one < all, `site filter narrows rows (${one} of ${all})`);
         await site.selectOption("");
-        await page.waitForTimeout(400);
-        assert((await rows().count()) === all, "clearing filters restores rows");
+        assert((await rowsWhere((c) => c === all)) === all, "clearing filters restores rows");
       });
 
       await step("change detail", async () => {
