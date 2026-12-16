@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-15T04:10:05Z
-- **Last updated:** 2026-12-16T18:51:05Z
+- **Last updated:** 2026-12-16T19:20:00Z
 
 Frontend note: the static build is served by GitHub Pages and talks to the production Convex deployment above.
 
@@ -23,7 +23,7 @@ What each partner does in the running app, and what has been seen working on the
 
 - **Convex:** schema with a full-text search index, queries, mutations, actions, crons (rescan every 12 h, sweep every 15 min) and scheduled functions, consumed by the app through realtime and paginated queries (`convex/schema.ts`, `convex/crons.ts`, `convex/scanActions.ts`, `convex/changes.ts`, `src/routes/Feed.tsx`)
 - **Firecrawl:** map for discovery, scrape with change tracking and batch scrape for baselines and rescans, JSON extraction on changed pages only, search for migration guides (`convex/firecrawlClient.ts`, `convex/discoveryActions.ts`, `convex/scanActions.ts`, `convex/extractActions.ts`)
-- **Composio:** connects a GitHub or Slack account per alert channel, then files a GitHub issue or posts a Slack message for high severity changes (`convex/composioClient.ts`, `convex/notifyActions.ts`)
+- **Composio:** connects a GitHub or Slack account per alert channel, then files a GitHub issue (labelled, with a diff excerpt) or posts a Slack message (site, page, severity, summary, diff excerpt, link to the change page) for high severity changes. Tool versions are pinned, one alert row exists per change and channel, a retry first looks for an issue it already filed, and delivery status and the issue or message link show on the change detail page (`convex/composioClient.ts`, `convex/notifyActions.ts`)
 - **Sentry:** error capture in the browser and in Node actions, traces around Firecrawl and Composio calls, cron monitors for the rescan and sweep crons, source map upload on build (`src/sentry.ts`, `src/main.tsx`, `convex/lib/sentryNode.ts`, `convex/lib/withSentry.ts`)
 
 ### Verified live
@@ -32,15 +32,17 @@ Production backend deployed on 2026-12-16 with `npx convex deploy`. Checks were 
 
 - **Convex:** the live pages read and write production data. A fresh browser identity was created, two sites were added, and the feed, site detail, change detail, settings and budget pages rendered with no horizontal overflow and no console errors other than the GitHub Pages 404 on direct links (the host serves the app after a 404 redirect). The budget panel reads the production credit ledger (24 of 1,000 credits used at the end of the run, 24 of 60 for the day).
 - **Firecrawl:** discovery (map) on `docs.astral.sh/uv/` found 2 candidate pages and on `vite.dev` found 5. Baselines were taken for 2 and 3 selected pages. One manual rescan of the vite.dev pages returned `new 0, same 3, changed 0, removed 0, error 0`. Credit usage from the Firecrawl API went from 1,004 to 994, which is 10 credits for the whole run (2 maps, 5 baseline pages, 3 rescan pages).
-- **Composio, Slack:** a Slack channel (#driftwatch-alerts) was added in Settings and the connection refreshed to Connected through the OAuth link made for that owner. One alert was delivered. The Slack message history shows the message (ts 1797446620.333379) and the alert row is `sent` after 1 attempt.
+- **Composio, Slack:** a Slack channel (#driftwatch-alerts, workspace Driftwatch) was added in Settings and the connection refreshed to Connected through the OAuth link made for that owner. One test alert was delivered earlier on 2026-12-16. The Slack message history shows the message (ts 1797446620.333379) and the alert row is `sent` after 1 attempt. The richer Slack format (diff excerpt, permalink, channel name mapped to its id) is deployed and covered by mocked tests, but has not been sent live yet.
+- **Composio, GitHub:** the account CodewithJha is connected. On 2026-12-16 a GitHub channel for CodewithJha/driftwatch was added in Settings, shown as Connected and enabled. A second connect request exposed a bug (Composio refuses a second link while an account is active), fixed so the existing account is adopted. The fix is deployed to the backend and not yet in the published frontend.
 - **Sentry:** the browser project and the Convex project each hold a probe event from this deployment, the two cron monitors (rescan, sweep) exist, and releases are named after commit SHAs.
 
-The Slack alert was a test, not a detected change. Neither site changed during the run, so no real change was graded. The alert came from a change row labelled `[TEST ALERT]` that was inserted directly with the origin `demo`, then sent through the normal dispatch and Composio path. It shows in the live feed under vite.dev. The row has no stored diff, so its detail page says the diff has expired.
+A second pair of rescans on 2026-12-16 (vite.dev: 3 pages, docs.astral.sh/uv: 2 pages) again found no change, so no real alert was dispatched and no GitHub issue exists. Firecrawl credits went from 994 to 989 for that step. The earlier Slack alert was a test, not a detected change. Neither site changed during the run, so no real change was graded. The alert came from a change row labelled `[TEST ALERT]` that was inserted directly with the origin `demo`, then sent through the normal dispatch and Composio path. It shows in the live feed under vite.dev. The row has no stored diff, so its detail page says the diff has expired.
 
 ### Not verified yet
 
 - A real change detected by a rescan, its JSON extraction, severity grade and migration-guide search. The extraction and search code paths have run only against mocks and recorded response fixtures.
-- A GitHub alert. The GitHub connection link was created but not approved, so Composio reports it as not active. No GitHub channel was added and no issue was filed.
+- A GitHub issue and a Slack message from a real detected change. Both channels are connected and enabled, but no real change has happened yet, and no alert was faked.
+- Adding more sites: the owner key hit the 2 new sites per day limit, so no further site was added.
 - The 12 hour rescan cron and the 15 minute sweep cron firing on their own in production, and the Sentry cron check-ins they should send.
 - Sentry errors from real user sessions. Only deliberate probe events have been seen.
 - Batch scrape and crawl baselines above 3 pages, and the daily credit cap tripping in production (it is covered by unit tests).
@@ -50,7 +52,7 @@ The Slack alert was a test, not a detected change. Neither site changed during t
 - The page picker shows only the URL path, so pages from different hosts of one site (for example `v4.vite.dev/releases` and `vite.dev/releases`) look like duplicates.
 - Direct links to inner pages on GitHub Pages first return a 404 and are then served by the app, which logs a 404 in the browser console.
 
-Tests: `npm run verify` passes (53 test files, 719 tests). `npm run e2e` walks the demo-mode app at both sizes. `E2E_LIVE=1 npm run e2e:live` is a read-only smoke test of the live site that spends no credits.
+Tests: `npm run verify` passes (53 test files, 725 tests). `npm run e2e` walks the demo-mode app at both sizes. `E2E_LIVE=1 npm run e2e:live` is a read-only smoke test of the live site that spends no credits.
 
 ## Log
 
