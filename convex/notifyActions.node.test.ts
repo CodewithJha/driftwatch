@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@composio/core", async () => (await import("./test/fakeComposio")).packageMock());
-vi.mock("@sentry/node", async () => (await import("./test/sentryMock")).sentryMock());
+vi.mock("@composio/core", async () => (await import("./test/fakeComposio.helper")).packageMock());
+vi.mock("@sentry/node", async () => (await import("./test/sentryMock.helper")).sentryMock());
 
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { mapConnection } from "./notifyActions";
 import { resetSentryForTests } from "./lib/sentryNode";
-import { fakeComposio, named } from "./test/fakeComposio";
+import { fakeComposio, named } from "./test/fakeComposio.helper";
 import {
   OTHER,
   OWNER,
@@ -20,8 +20,8 @@ import {
   newT,
   scheduledNames,
   type T,
-} from "./test/fixtures";
-import { sentry } from "./test/sentryMock";
+} from "./test/fixtures.helper";
+import { sentry } from "./test/sentryMock.helper";
 
 const NOW = new Date("2026-12-15T10:00:00Z");
 const MIN = 60_000;

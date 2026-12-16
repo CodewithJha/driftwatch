@@ -1,3 +1,5 @@
+"use node";
+
 import { addBreadcrumb, captureAction, flush, initSentry } from "./sentryNode";
 
 const asRecord = (x: unknown): Record<string, unknown> =>

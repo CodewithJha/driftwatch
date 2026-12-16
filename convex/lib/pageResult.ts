@@ -1,3 +1,5 @@
+"use node";
+
 import type { PageResult } from "../firecrawlClient";
 import { EXCERPT_CHARS } from "./constants";
 import { sha256 } from "./hash";

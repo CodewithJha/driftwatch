@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { FirecrawlError } from "./firecrawlClient";
-import { fake } from "./test/fakeFirecrawl";
+import { fake } from "./test/fakeFirecrawl.helper";
 import {
   OWNER,
   TAG,
@@ -12,11 +12,11 @@ import {
   insertSite,
   newT,
   scheduledNames,
-} from "./test/fixtures";
+} from "./test/fixtures.helper";
 
 vi.mock("./firecrawlClient", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./firecrawlClient")>()),
-  ...(await import("./test/fakeFirecrawl")).fake.surface,
+  ...(await import("./test/fakeFirecrawl.helper")).fake.surface,
 }));
 
 const ROOT = "https://docs.example.com/";

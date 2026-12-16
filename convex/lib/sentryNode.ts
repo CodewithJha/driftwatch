@@ -1,3 +1,5 @@
+"use node";
+
 import * as Sentry from "@sentry/node";
 
 let ready = false;

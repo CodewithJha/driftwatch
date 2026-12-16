@@ -1,7 +1,7 @@
 import { convexTest } from "convex-test";
 import { describe, expect, it } from "vitest";
 import schema from "./schema";
-import { modules } from "./test/modules";
+import { modules } from "./test/modules.helper";
 
 const TABLES = [
   "owners",

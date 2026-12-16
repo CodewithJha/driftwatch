@@ -1,9 +1,9 @@
 import { ConvexError } from "convex/values";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@sentry/node", async () => (await import("../test/sentryMock")).sentryMock());
+vi.mock("@sentry/node", async () => (await import("../test/sentryMock.helper")).sentryMock());
 
-import { sentry } from "../test/sentryMock";
+import { sentry } from "../test/sentryMock.helper";
 import { fail } from "./errors";
 import { captureWarning, resetSentryForTests } from "./sentryNode";
 import { isExpectedError, withSentry } from "./withSentry";

@@ -3,7 +3,7 @@ import { makeFunctionReference } from "convex/server";
 import type { Id } from "./_generated/dataModel";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import schema from "./schema";
-import { modules } from "./test/modules";
+import { modules } from "./test/modules.helper";
 
 type Op = "map" | "crawl" | "scrape" | "batchScrape" | "jsonExtract" | "search";
 type Priority = "essential" | "standard" | "optional";

@@ -10,7 +10,7 @@ import {
   insertSite,
   newT,
   scheduledNames,
-} from "./test/fixtures";
+} from "./test/fixtures.helper";
 
 async function setup() {
   const t = newT();

@@ -11,7 +11,7 @@ import {
   insertSite,
   newT,
   scheduledNames,
-} from "./test/fixtures";
+} from "./test/fixtures.helper";
 
 const NOW = "2026-12-15T10:00:00Z";
 // convex-test advances the fake clock by a millisecond per call.
@@ -678,7 +678,7 @@ describe("sites queries", () => {
 
   it("counts unread medium and high changes and drops acknowledged ones", async () => {
     const { t, mine, low } = await world();
-    const high = (await import("./test/fixtures")).insertChange;
+    const high = (await import("./test/fixtures.helper")).insertChange;
     const c1 = await high(t, mine, low, { severity: "high" });
     await high(t, mine, low, { severity: "medium" });
     await high(t, mine, low, { severity: "low" });

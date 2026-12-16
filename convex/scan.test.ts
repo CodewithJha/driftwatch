@@ -11,7 +11,7 @@ import {
   newT,
   scheduledNames,
   type T,
-} from "./test/fixtures";
+} from "./test/fixtures.helper";
 
 beforeEach(() => {
   vi.useFakeTimers();

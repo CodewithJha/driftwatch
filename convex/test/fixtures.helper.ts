@@ -2,7 +2,7 @@ import { convexTest } from "convex-test";
 import type { Doc, Id } from "../_generated/dataModel";
 import schema from "../schema";
 import { DEFAULT_IGNORE_PATTERNS } from "../lib/presets";
-import { modules } from "./modules";
+import { modules } from "./modules.helper";
 
 export const OWNER = "11111111-1111-4111-8111-111111111111";
 export const OTHER = "22222222-2222-4222-8222-222222222222";

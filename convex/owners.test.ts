@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "./_generated/api";
-import { OTHER, OWNER, errorCode, newT } from "./test/fixtures";
+import { OTHER, OWNER, errorCode, newT } from "./test/fixtures.helper";
 
 beforeEach(() => {
   vi.useFakeTimers();
