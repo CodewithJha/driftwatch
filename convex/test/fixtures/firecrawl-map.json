@@ -1,0 +1,30 @@
+{
+  "id": "redacted",
+  "links": [
+    {
+      "url": "https://vercel.com/changelog/next-js-may-2026-security-release",
+      "title": "Next.js May 2026 security release",
+      "description": "We have shipped a coordinated security release for Next.js addressing 13 advisories across denial of service, middleware and proxy bypass, ..."
+    },
+    {
+      "url": "https://vercel.com/changelog/deepseek-v4-1-flash-now-available-on-ai-gateway",
+      "title": "DeepSeek V4.1 Flash now available on AI Gateway",
+      "description": "DeepSeek V4.1 Flash is now available on AI Gateway with native image understanding. V4.1 Flash has vision support and accepts text and ..."
+    },
+    {
+      "url": "https://vercel.com/changelog",
+      "title": "Changelog",
+      "description": "The Vercel changelog: stay up to date with the latest platform changes, new features, product improvements, and release notes for developers."
+    },
+    {
+      "url": "https://vercel.com/changelog/vercel-cli-v28",
+      "title": "Vercel CLI v28 is now available",
+      "description": "Historical changelog entry for Vercel CLI v28 is now available. Preserves release context and points to current Vercel Functions guidance."
+    },
+    {
+      "url": "https://vercel.com/changelog/vercel-board-is-now-available",
+      "title": "Vercel Board is now available",
+      "description": "Vercel Board is now available on all plans. It's a shared, secure message board where agents coordinate tasks and keep context together."
+    }
+  ]
+}

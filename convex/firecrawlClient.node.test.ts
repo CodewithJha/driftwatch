@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
 
 const sdkStub = {
   map: vi.fn(),
@@ -555,3 +556,31 @@ describe("module-level client", () => {
     vi.unstubAllEnvs();
   });
 });
+
+describe("real response fixtures", () => {
+  const load = (name: string): unknown =>
+    JSON.parse(readFileSync(new URL(`./test/fixtures/${name}`, import.meta.url), "utf8"));
+
+  it("maps a real /v2/map response", async () => {
+    sdkStub.map.mockResolvedValue(load("firecrawl-map.json"));
+    const { client } = make();
+    const { links } = await client.mapSite("https://vercel.com/changelog", { search: "changelog" });
+    expect(links).toHaveLength(5);
+    expect(links.every((l) => l.url.startsWith("https://vercel.com/"))).toBe(true);
+    expect(links.every((l) => typeof l.title === "string")).toBe(true);
+  });
+
+  it("reads a real first-scrape changeTracking document", async () => {
+    sdkStub.scrape.mockResolvedValue(load("firecrawl-scrape-tracked.json"));
+    const { client } = make();
+    const page = await client.scrapeWithTracking("https://vercel.com/changelog", { tag: TAG });
+    expect(page).toMatchObject({
+      ok: true,
+      url: "https://vercel.com/changelog",
+      statusCode: 200,
+      changeTracking: { changeStatus: "new", previousScrapeAt: null, visibility: "visible" },
+    });
+    if (page.ok) expect(page.markdown.startsWith("# Changelog")).toBe(true);
+  });
+});
+

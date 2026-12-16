@@ -1,0 +1,24 @@
+{
+  "markdown": "# Changelog\n\n16 December16 Dec\n\n- [**`HarnessAgent` v2 adds durable execution** \\\nPass a durable World to HarnessAgent v2 to recover runs from crashes and transient errors, and control sessions across processes.\\\n\\\nFelix ArntzSoftware Engineer](https://vercel.com/changelog/harnessagent-v2-durable-execution)\n\n15 December15 Dec\n\n- [**DeepSeek V4.1 Flash 1214 is now available in Token Pass** \\\nDeepSeek V4.1 Flash 1214 is now available in Vercel Token Pass. Pro teams get $150 in monthly Token Pass credit for featured models for $30 per month, with more models to come.\\\n\\\nKrishMember of Technical S",
+  "metadata": {
+    "title": "Changelog - Vercel",
+    "description": "The Vercel changelog: stay up to date with the latest platform changes, new features, product improvements, and release notes for developers.",
+    "language": "en",
+    "scrapeId": "redacted",
+    "sourceURL": "https://vercel.com/changelog",
+    "url": "https://vercel.com/changelog",
+    "statusCode": 200,
+    "contentType": "text/html; charset=utf-8",
+    "creditsUsed": 1
+  },
+  "changeTracking": {
+    "previousScrapeAt": null,
+    "changeStatus": "new",
+    "visibility": "visible",
+    "contentHash": "01df9dbddb95818c372bc012bd5fcb5784feb113ce28c6ff922d3031c42b5c6e",
+    "checks": {
+      "content": null,
+      "etag": null
+    }
+  }
+}
