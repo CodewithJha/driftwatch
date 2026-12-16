@@ -230,9 +230,10 @@
     padding: var(--space-4) 0 var(--space-5);
   }
   .sky-stage {
-    --sky-size: clamp(260px, calc(100svh - var(--header-h) - 11rem), 600px);
-    width: min(100%, var(--sky-size));
-    margin-left: auto;
+    --sky-size: clamp(240px, calc(100svh - var(--header-h) - 11.5rem), 600px);
+    aspect-ratio: auto;
+    width: 100%;
+    height: var(--sky-size);
   }
   .sky-legend {
     margin-top: var(--space-2);
