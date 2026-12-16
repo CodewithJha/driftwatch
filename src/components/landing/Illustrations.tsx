@@ -15,7 +15,7 @@ export function MapIllustration() {
     [175, 200],
   ];
   return (
-    <svg viewBox="0 0 320 240" className="ill" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 320 240" className="art" aria-hidden="true" focusable="false">
       {kids.map(([x, y], i) => (
         <line
           key={i}
@@ -23,11 +23,11 @@ export function MapIllustration() {
           y1="50"
           x2={x}
           y2={y}
-          className="ill-draw"
+          className="art-draw"
           style={{ ["--i" as string]: i }}
         />
       ))}
-      <rect x="140" y="30" width="40" height="40" className="ill-root" />
+      <rect x="140" y="30" width="40" height="40" className="art-root" />
       {kids.map(([x, y], i) => (
         <rect
           key={i}
@@ -35,11 +35,11 @@ export function MapIllustration() {
           y={y - 12}
           width="24"
           height="24"
-          className="ill-pop"
+          className="art-pop"
           style={{ ["--i" as string]: i }}
         />
       ))}
-      <text x="160" y="226" textAnchor="middle" className="ill-label">
+      <text x="160" y="226" textAnchor="middle" className="art-label">
         42 pages found
       </text>
     </svg>
@@ -48,11 +48,11 @@ export function MapIllustration() {
 
 export function CrawlIllustration() {
   return (
-    <svg viewBox="0 0 320 240" className="ill" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 320 240" className="art" aria-hidden="true" focusable="false">
       {[0, 1, 2].map((i) => (
         <g key={i} transform={`translate(${40 + i * 22} ${28 + i * 16})`}>
-          <rect width="170" height="130" className="ill-page" />
-          <rect x="14" y="16" width="70" height="8" className="ill-ink" />
+          <rect width="170" height="130" className="art-page" />
+          <rect x="14" y="16" width="70" height="8" className="art-ink" />
           {[0, 1, 2, 3, 4].map((l) => (
             <rect
               key={l}
@@ -60,13 +60,13 @@ export function CrawlIllustration() {
               y={38 + l * 16}
               width={140 - ((l * 37) % 50)}
               height="6"
-              className="ill-line"
+              className="art-line"
             />
           ))}
         </g>
       ))}
-      <rect x="62" y="44" width="170" height="3" className="ill-scan" />
-      <text x="160" y="226" textAnchor="middle" className="ill-label">
+      <rect x="62" y="44" width="170" height="3" className="art-scan" />
+      <text x="160" y="226" textAnchor="middle" className="art-label">
         markdown snapshot
       </text>
     </svg>
@@ -75,21 +75,21 @@ export function CrawlIllustration() {
 
 export function WatchIllustration() {
   return (
-    <svg viewBox="0 0 320 240" className="ill" aria-hidden="true" focusable="false">
+    <svg viewBox="0 0 320 240" className="art" aria-hidden="true" focusable="false">
       <g transform="translate(160 110)">
         {[90, 60, 30].map((r) => (
-          <circle key={r} r={r} className="ill-ring" />
+          <circle key={r} r={r} className="art-ring" />
         ))}
-        <line x1="-90" x2="90" className="ill-cross" />
-        <line y1="-90" y2="90" className="ill-cross" />
-        <g className="ill-sweep">
-          <path d="M0 0 L90 0 A90 90 0 0 0 63.6 -63.6 Z" className="ill-wedge" />
-          <line x1="0" y1="0" x2="90" y2="0" className="ill-hand" />
+        <line x1="-90" x2="90" className="art-cross" />
+        <line y1="-90" y2="90" className="art-cross" />
+        <g className="art-sweep">
+          <path d="M0 0 L90 0 A90 90 0 0 0 63.6 -63.6 Z" className="art-wedge" />
+          <line x1="0" y1="0" x2="90" y2="0" className="art-hand" />
         </g>
-        <rect x="38" y="-40" width="9" height="9" className="ill-blip" />
-        <rect x="-52" y="22" width="9" height="9" className="ill-blip ill-blip--b" />
+        <rect x="38" y="-40" width="9" height="9" className="art-blip" />
+        <rect x="-52" y="22" width="9" height="9" className="art-blip art-blip--b" />
       </g>
-      <text x="160" y="226" textAnchor="middle" className="ill-label">
+      <text x="160" y="226" textAnchor="middle" className="art-label">
         re-scan every 6 hours
       </text>
     </svg>
@@ -110,24 +110,24 @@ export function ExtractIllustration() {
   }, [reduced]);
   const shown = reduced || after ? AFTER : BEFORE;
   return (
-    <div className="ill ill-extract" aria-hidden="true">
-      <div className="ill-doc">
-        <span className="ill-doc-del">- {BEFORE}</span>
-        <span className="ill-doc-add">+ {AFTER}</span>
+    <div className="art art-extract" aria-hidden="true">
+      <div className="art-doc">
+        <span className="art-doc-del">- {BEFORE}</span>
+        <span className="art-doc-add">+ {AFTER}</span>
       </div>
-      <div className="ill-morph">
-        <span className="ill-morph-tag">LIVE DOC</span>
+      <div className="art-morph">
+        <span className="art-morph-tag">LIVE DOC</span>
         <code
           key={shown}
-          className={`ill-morph-line ${shown === AFTER ? "is-after" : "is-before"}`}
+          className={`art-morph-line ${shown === AFTER ? "is-after" : "is-before"}`}
         >
           {shown}
         </code>
       </div>
-      <div className="ill-chips">
-        <span className="ill-chip">breaking</span>
-        <span className="ill-chip">timeout</span>
-        <span className="ill-chip">30s to 10s</span>
+      <div className="art-chips">
+        <span className="art-chip">breaking</span>
+        <span className="art-chip">timeout</span>
+        <span className="art-chip">30s to 10s</span>
       </div>
     </div>
   );
@@ -135,11 +135,11 @@ export function ExtractIllustration() {
 
 export function AlertIllustration() {
   return (
-    <div className="ill ill-alert" aria-hidden="true">
-      <SeverityGauge severity="high" size={170} />
-      <div className="ill-ping">
-        <span className="ill-ping-dot" />
-        <span className="ill-ping-text">Alert sent to your channel</span>
+    <div className="art art-alert" aria-hidden="true">
+      <SeverityGauge severity="high" size={300} />
+      <div className="art-ping">
+        <span className="art-ping-dot" />
+        <span className="art-ping-text">Alert sent to your channel</span>
       </div>
     </div>
   );

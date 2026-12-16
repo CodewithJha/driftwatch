@@ -31,7 +31,7 @@ export function SeverityGauge({ severity, size = 120 }: { severity: Severity; si
         <path d={arc(-28, 28, 46)} className="gauge-zone gauge-zone--medium" />
         <path d={arc(32, 90, 46)} className="gauge-zone gauge-zone--high" />
         <motion.g
-          style={{ originX: "60px", originY: "60px" }}
+          style={{ transformBox: "view-box", originX: "50%", originY: "83.333%" }}
           initial={{ rotate: reduced ? ANGLE[severity] : -90 }}
           animate={{ rotate: ANGLE[severity] }}
           transition={reduced ? { duration: 0 } : { type: "spring", stiffness: 90, damping: 9 }}

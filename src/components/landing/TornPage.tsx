@@ -362,7 +362,10 @@ export default function TornPage({ running, onReady, onFail }: Props) {
     };
     // Draw the texture only once the page fonts are in, or it would bake in fallbacks.
     const fonts = document.fonts?.ready ?? Promise.resolve();
-    void fonts.then(() => start(), () => start());
+    void fonts.then(
+      () => start(),
+      () => start(),
+    );
 
     return () => {
       disposed = true;

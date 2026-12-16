@@ -431,124 +431,136 @@
   font-size: var(--text-lg);
 }
 .story-art {
+  display: grid;
+  place-items: center;
   min-width: 0;
+  aspect-ratio: 4 / 3;
+  max-height: 26rem;
+  overflow: hidden;
   padding: var(--space-4);
   background: var(--surface);
   border: var(--border);
   box-shadow: 6px 6px 0 var(--rule-soft);
 }
-.ill {
+.art {
   display: block;
   width: 100%;
-  max-height: 260px;
+  height: 100%;
 }
-.ill-label {
+.art-label {
   fill: var(--fg-muted);
   font-family: var(--font-pixel);
-  font-size: 12px;
+  font-size: 14px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.ill-root {
+.art-root {
   fill: var(--signal);
 }
-.ill-draw {
+.art-draw {
   stroke: var(--rule);
   stroke-width: 2;
   stroke-dasharray: 1;
   stroke-dashoffset: 0;
   pathlength: 1;
 }
-.ill-pop {
+.art-pop {
   fill: var(--fg);
   transform-box: fill-box;
   transform-origin: center;
 }
-.ill-page {
+.art-page {
   fill: var(--surface-2);
   stroke: var(--rule);
   stroke-width: 2;
 }
-.ill-ink {
+.art-ink {
   fill: var(--fg);
 }
-.ill-line {
+.art-line {
   fill: var(--rule);
 }
-.ill-scan {
+.art-scan {
   fill: var(--acid);
 }
-.ill-ring {
+.art-ring {
   fill: none;
   stroke: var(--rule);
   stroke-width: 1.5;
 }
-.ill-cross {
+.art-cross {
   stroke: var(--rule-soft);
   stroke-width: 1.5;
 }
-.ill-wedge {
+.art-wedge {
   fill: var(--acid);
   opacity: 0.28;
 }
-.ill-hand {
+.art-hand {
   stroke: var(--acid);
   stroke-width: 3;
 }
-.ill-blip {
+.art-blip {
   fill: var(--signal);
 }
-.ill-sweep {
+.art-sweep {
   transform-box: view-box;
 }
-.ill-extract {
+.art-extract {
   display: grid;
-  gap: var(--space-3);
+  align-content: center;
+  gap: var(--space-4);
+  min-width: 0;
 }
-.ill-doc {
+.art-doc {
   display: grid;
+  min-width: 0;
   font-family: var(--font-mono);
-  font-size: var(--text-mono);
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
 }
-.ill-doc-del {
-  padding: var(--space-1) var(--space-3);
+.art-doc-del {
+  padding: var(--space-2) var(--space-3);
   background: var(--del-bg);
   color: var(--del-fg);
 }
-.ill-doc-add {
-  padding: var(--space-1) var(--space-3);
+.art-doc-add {
+  padding: var(--space-2) var(--space-3);
   background: var(--add-bg);
   color: var(--add-fg);
 }
-.ill-morph {
+.art-morph {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
-  padding: var(--space-3);
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
   border: 2px dashed var(--rule);
 }
-.ill-morph-tag {
+.art-morph-tag {
   font-family: var(--font-pixel);
   font-size: var(--text-xs);
   color: var(--fg-muted);
 }
-.ill-morph-line {
+.art-morph-line {
   font-family: var(--font-mono);
-  font-size: var(--text-lg);
+  font-size: var(--text-xl);
+  white-space: nowrap;
   font-weight: 700;
 }
-.ill-morph-line.is-before {
+.art-morph-line.is-before {
   color: var(--del-fg);
 }
-.ill-morph-line.is-after {
+.art-morph-line.is-after {
   color: var(--acid);
 }
-.ill-chips {
+.art-chips {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.ill-chip {
+.art-chip {
   padding: 2px var(--space-2);
   border: 2px solid var(--signal);
   color: var(--signal);
@@ -556,14 +568,19 @@
   font-size: var(--text-xs);
   text-transform: uppercase;
 }
-.ill-alert {
+.art-alert {
   display: grid;
+  align-content: center;
   justify-items: center;
-  gap: var(--space-4);
-  padding: var(--space-3) 0;
+  gap: var(--space-5);
+  min-width: 0;
 }
-.ill-ping {
+.art-alert .gauge {
+  max-width: 100%;
+}
+.art-ping {
   display: flex;
+  max-width: 100%;
   align-items: center;
   gap: var(--space-3);
   padding: var(--space-2) var(--space-4);
@@ -572,50 +589,50 @@
   font-size: var(--text-sm);
   text-transform: uppercase;
 }
-.ill-ping-dot {
+.art-ping-dot {
   width: 10px;
   height: 10px;
   background: var(--acid);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .story-step:not(.is-in) .ill-draw {
+  .story-step:not(.is-in) .art-draw {
     stroke-dashoffset: 1;
   }
-  .story-step:not(.is-in) .ill-pop {
+  .story-step:not(.is-in) .art-pop {
     transform: scale(0);
   }
-  .story-step.is-in .ill-draw {
-    animation: ill-draw 0.7s var(--ease-out) both;
+  .story-step.is-in .art-draw {
+    animation: art-draw 0.7s var(--ease-out) both;
     animation-delay: calc(var(--i) * 90ms);
   }
-  .story-step.is-in .ill-pop {
-    animation: ill-pop 0.45s var(--ease-snap) both;
+  .story-step.is-in .art-pop {
+    animation: art-pop 0.45s var(--ease-snap) both;
     animation-delay: calc(0.35s + var(--i) * 90ms);
   }
-  .story-step.is-in .ill-scan {
-    animation: ill-scan 2.2s ease-in-out infinite;
+  .story-step.is-in .art-scan {
+    animation: art-scan 2.2s ease-in-out infinite;
   }
-  .story-step.is-in .ill-sweep {
-    animation: ill-spin 3.2s linear infinite;
+  .story-step.is-in .art-sweep {
+    animation: art-spin 3.2s linear infinite;
   }
-  .story-step.is-in .ill-blip {
-    animation: ill-blink 3.2s steps(1) infinite;
+  .story-step.is-in .art-blip {
+    animation: art-blink 3.2s steps(1) infinite;
   }
-  .story-step.is-in .ill-blip--b {
+  .story-step.is-in .art-blip--b {
     animation-delay: 1.4s;
   }
-  .story-step.is-in .ill-ping-dot {
-    animation: ill-blink 1.2s steps(1) infinite;
+  .story-step.is-in .art-ping-dot {
+    animation: art-blink 1.2s steps(1) infinite;
   }
-  .ill-morph-line {
-    animation: ill-morph 0.35s var(--ease-snap) both;
+  .art-morph-line {
+    animation: art-morph 0.35s var(--ease-snap) both;
   }
   .live-dot {
-    animation: ill-blink 1.4s steps(1) infinite;
+    animation: art-blink 1.4s steps(1) infinite;
   }
 }
-@keyframes ill-draw {
+@keyframes art-draw {
   from {
     stroke-dashoffset: 1;
   }
@@ -623,7 +640,7 @@
     stroke-dashoffset: 0;
   }
 }
-@keyframes ill-pop {
+@keyframes art-pop {
   from {
     transform: scale(0);
   }
@@ -631,7 +648,7 @@
     transform: scale(1);
   }
 }
-@keyframes ill-scan {
+@keyframes art-scan {
   0%,
   100% {
     transform: translateY(0);
@@ -640,17 +657,17 @@
     transform: translateY(116px);
   }
 }
-@keyframes ill-spin {
+@keyframes art-spin {
   to {
     transform: rotate(360deg);
   }
 }
-@keyframes ill-blink {
+@keyframes art-blink {
   50% {
     opacity: 0.15;
   }
 }
-@keyframes ill-morph {
+@keyframes art-morph {
   from {
     opacity: 0;
     transform: translateY(8px) skewX(-8deg);
@@ -743,6 +760,16 @@
   }
   .story {
     padding-left: var(--space-5);
+  }
+  .story-art {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+  .art {
+    height: auto;
+  }
+  .art-alert .gauge {
+    width: min(100%, 240px) !important;
   }
   .sky-chip {
     grid-template-columns: auto 1fr;
