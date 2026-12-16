@@ -21,7 +21,6 @@
 .shell {
   position: relative;
   min-height: 100vh;
-  padding-bottom: var(--bottom-nav-h);
 }
 
 .app-header {
@@ -127,7 +126,9 @@ a.chip:hover {
     position: fixed;
     inset: auto 0 0 0;
     z-index: 20;
-    height: var(--bottom-nav-h);
+    box-sizing: border-box;
+    height: var(--bottom-nav-total);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
     background: var(--paper);
     border-top: 2px solid var(--ink);
   }
@@ -153,6 +154,11 @@ a.chip:hover {
   max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--space-5) var(--space-4) var(--space-7);
+}
+@media (max-width: 639px) {
+  .page {
+    padding-bottom: calc(var(--space-7) + var(--bottom-nav-total));
+  }
 }
 
 /* ---------- Button ---------- */

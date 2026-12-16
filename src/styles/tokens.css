@@ -88,6 +88,7 @@
   --rail-w: 28px;
   --header-h: 56px;
   --bottom-nav-h: 56px;
+  --bottom-nav-total: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
 }
 
 @media (max-width: 639px) {

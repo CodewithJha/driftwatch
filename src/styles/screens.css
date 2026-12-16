@@ -251,7 +251,7 @@ a.btn {
 @media (max-width: 639px) {
   .picker-foot {
     position: sticky;
-    bottom: var(--bottom-nav-h);
+    bottom: var(--bottom-nav-total);
     z-index: 2;
     padding-bottom: var(--space-3);
     background: var(--paper);
