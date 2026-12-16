@@ -1,7 +1,22 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { HeroVisual } from "./HeroVisual";
+
+const mocks = vi.hoisted(() => ({ still: true, failNext: false }));
+
+vi.mock("../fx/useStillMode", () => ({
+  prefersStill: () => mocks.still,
+  useStillMode: () => mocks.still,
+  usePageVisible: () => true,
+}));
+
+vi.mock("./TornPage", () => ({
+  default: ({ onReady, onFail }: { onReady: () => void; onFail: () => void }) => {
+    queueMicrotask(() => (mocks.failNext ? onFail() : onReady()));
+    return <canvas className="sky-canvas" />;
+  },
+}));
 
 function mount() {
   return render(
@@ -12,7 +27,11 @@ function mount() {
 }
 
 describe("HeroVisual fallback", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    mocks.still = true;
+    mocks.failNext = false;
+  });
 
   it("shows the static page and no canvas without WebGL", () => {
     const { container } = mount();
@@ -51,5 +70,27 @@ describe("HeroVisual fallback", () => {
       "/sites/new",
     );
     expect(screen.getAllByRole("link")).toHaveLength(3);
+  });
+
+  describe("live canvas", () => {
+    it("never renders the static poster before or after the canvas is revealed", async () => {
+      mocks.still = false;
+      const { container } = mount();
+      const stage = container.querySelector(".sky-stage")!;
+      expect(container.querySelector("svg.sky-static")).toBeNull();
+      expect(stage).toHaveAttribute("data-live", "false");
+      expect(await screen.findByRole("img", { name: /30s to 10s/ })).toBeInTheDocument();
+      await waitFor(() => expect(stage).toHaveAttribute("data-live", "true"));
+      expect(container.querySelector("svg.sky-static")).toBeNull();
+      expect(container.querySelector("canvas")).toBeInTheDocument();
+    });
+
+    it("falls back to the static frame when WebGL init fails", async () => {
+      mocks.still = false;
+      mocks.failNext = true;
+      const { container } = mount();
+      await waitFor(() => expect(container.querySelector("svg.sky-static")).toBeInTheDocument());
+      expect(container.querySelector("canvas")).toBeNull();
+    });
   });
 });

@@ -1,11 +1,14 @@
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
-import { usePageVisible, useStillMode } from "../fx/useStillMode";
+import { prefersStill, usePageVisible, useStillMode } from "../fx/useStillMode";
 import { SKY_NODES, SEVERITY_WORD } from "./constellationData";
 import { StaticTornPage } from "./StaticTornPage";
 
-// The WebGL code stays out of the first paint bundle.
-const TornPage = lazy(() => import("./TornPage"));
+// The WebGL code stays out of the first paint bundle, but its download starts as soon as this
+// module loads so the canvas is ready as early as possible.
+const loadTornPage = () => import("./TornPage");
+if (!prefersStill()) void loadTornPage().catch(() => {});
+const TornPage = lazy(loadTornPage);
 
 /** True while the element is at least partly in the viewport. */
 function useOnScreen(ref: React.RefObject<Element | null>): boolean {
@@ -22,29 +25,11 @@ function useOnScreen(ref: React.RefObject<Element | null>): boolean {
   return on;
 }
 
-/** Becomes true once the browser is idle, so the live canvas never competes with the headline. */
-function useIdle(skip: boolean): boolean {
-  const [idle, setIdle] = useState(false);
-  useEffect(() => {
-    if (skip) return;
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
-      cancelIdleCallback?: (h: number) => void;
-    };
-    if (w.requestIdleCallback) {
-      const h = w.requestIdleCallback(() => setIdle(true), { timeout: 1500 });
-      return () => w.cancelIdleCallback?.(h);
-    }
-    const h = window.setTimeout(() => setIdle(true), 300);
-    return () => window.clearTimeout(h);
-  }, [skip]);
-  return idle;
-}
-
 /**
  * Hero centerpiece: a docs page that tears where a breaking change lands. The
- * static SVG is always the first paint and the fallback for reduced motion,
- * Save-Data, no WebGL or a lost context; the live canvas fades in over it.
+ * canvas stays transparent until WebGL has drawn its first frame, then fades in on the
+ * plain stage. The static SVG is only for reduced motion, Save-Data, no WebGL or a failed
+ * or lost context, and is shown right away in those cases.
  */
 export function HeroVisual() {
   const stillMode = useStillMode();
@@ -54,7 +39,6 @@ export function HeroVisual() {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const still = stillMode || failed;
-  const idle = useIdle(still);
   const drifting = SKY_NODES.filter((n) => n.drift);
 
   return (
@@ -67,8 +51,8 @@ export function HeroVisual() {
         role="img"
         aria-label="A documentation page tearing open where a breaking change lands: timeout default changes from 30s to 10s."
       >
-        <StaticTornPage />
-        {still || !idle ? null : (
+        {still ? <StaticTornPage /> : null}
+        {still ? null : (
           <Suspense fallback={null}>
             <TornPage
               running={visible && onScreen}

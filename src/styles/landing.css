@@ -92,7 +92,7 @@
   opacity: 0;
   touch-action: pan-y;
   cursor: crosshair;
-  transition: opacity 250ms var(--ease-out);
+  transition: opacity 500ms var(--ease-out);
 }
 .sky-stage[data-live="true"] .sky-canvas {
   opacity: 1;
@@ -176,6 +176,11 @@
   text-transform: uppercase;
   color: var(--fg-muted);
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+}
+.sky-stage[data-live="true"] .sky-hint {
+  opacity: 1;
 }
 .sky-legend {
   display: grid;
