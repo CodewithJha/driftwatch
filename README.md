@@ -2,7 +2,9 @@
 
 Git log for the web. Driftwatch watches developer docs and changelogs, turns page edits into diffs, flags breaking changes and deprecations with a severity, and alerts you on GitHub or Slack before an upgrade breaks your build.
 
-> Status: the Convex backend and the browser UI are implemented and not yet deployed. The backend pipeline has been run end to end on a local Convex deployment against a mock Firecrawl server. It has not been run against the real Firecrawl, Composio or Sentry services, so those integrations are verified only by mocked tests. The docs are the source of truth; work follows [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
+Live app: https://codewithjha.github.io/driftwatch/ (static build on GitHub Pages, production backend on Convex).
+
+> Status (2026-12-16): deployed and exercised end to end on the live site. Discovery, baselines and a rescan ran against the real Firecrawl API, and one Slack alert was delivered through Composio. That alert was a labelled test, not a detected change: no real change has been caught yet. GitHub alerts, real extraction and grading, and unattended cron runs are not verified live. Details are in [Sponsors: what runs and what is verified](#sponsors-what-runs-and-what-is-verified). The docs are the source of truth; work follows [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
 
 ## Why
 
@@ -22,6 +24,19 @@ Firecrawl is the only component that touches the web. Each capability has one jo
 | `search`                       | Find migration guides for a detected change                  |
 
 Detection costs 1 credit per page; the more expensive extraction runs only when Firecrawl reports a change. All calls live in one module, `convex/firecrawlClient.ts`. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) section 3.3 and [`docs/CREDIT_BUDGET.md`](docs/CREDIT_BUDGET.md).
+
+## Sponsors: what runs and what is verified
+
+Dates are UTC. "Live" means seen on https://codewithjha.github.io/driftwatch/ with the production backend. The full log is in [`hackathon.md`](hackathon.md).
+
+| Partner   | What it does in the running app                                                                                                                  | Verified live (2026-12-16)                                                                                                                                                       | Not verified yet                                                                                    |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Convex    | Database, reactive queries, search index, scheduler, crons, actions, credit budget. The browser talks only to Convex.                            | Production deploy. Sites added, pages picked, scans run and feed, detail, settings and budget pages read live data.                                                              | The 12 h and 15 min crons firing on their own in production.                                        |
+| Firecrawl | `map` finds pages, change-tracking scrapes and batch scrapes take baselines and rescans, JSON extraction and `search` run on changed pages only. | Map found 2 pages on docs.astral.sh/uv and 5 on vite.dev. Baselines for 2 and 3 pages. One rescan: same 3, changed 0. Firecrawl's credit API showed 10 credits used for the run. | JSON extraction, severity grading and migration search on a real change. Baselines above 3 pages.   |
+| Composio  | OAuth connect per alert channel, then a GitHub issue or Slack message for high severity changes.                                                 | Slack connected and enabled. One message delivered to a channel (Slack ts 1797446620.333379), alert row `sent`.                                                                  | GitHub: the link was made but not approved, so no issue was filed. A Slack alert for a real change. |
+| Sentry    | Browser and Node error capture, traces around Firecrawl and Composio calls, cron monitors, source maps.                                          | Probe events in the browser and Convex projects, two cron monitors defined, releases named by commit.                                                                            | Errors from real sessions and cron check-ins from production runs.                                  |
+
+The Slack alert came from a change row labelled `[TEST ALERT]`, inserted directly and sent through the normal dispatch path. It does not show that a real page change was detected and graded.
 
 ## Stack
 
@@ -61,7 +76,7 @@ npx convex dev               # links a Convex project and syncs convex/ (needs a
 npm run dev                  # in a second terminal, starts Vite
 ```
 
-Tests, type checks and lint need no Convex login and no network.
+Tests, type checks and lint need no Convex login and no network. `npm run e2e:live` is the only script that touches the deployed site, and it reads only.
 
 ## Environment variables
 
@@ -86,19 +101,20 @@ Server-side variables are set with `npx convex env set NAME 'value'`. See [`docs
 
 ## Scripts
 
-| Script                  | What it does                                            |
-| ----------------------- | ------------------------------------------------------- |
-| `npm run dev`           | Start the Vite dev server                               |
-| `npm run build`         | Type check and build the frontend into `dist/`          |
-| `npm run typecheck`     | Strict type check of `src/` and `convex/`               |
-| `npm run lint`          | ESLint with zero warnings allowed                       |
-| `npm test`              | Vitest in watch mode                                    |
-| `npm run test:once`     | Run all tests once                                      |
-| `npm run test:coverage` | Run tests with coverage                                 |
-| `npm run e2e`           | Browser walk of every route in demo mode (Playwright)   |
-| `npm run format`        | Format with Prettier                                    |
-| `npm run guards`        | Repo guards: no removed Firecrawl endpoint, no secrets  |
-| `npm run verify`        | Typecheck, lint, guards, tests and build (what CI runs) |
+| Script                        | What it does                                            |
+| ----------------------------- | ------------------------------------------------------- |
+| `npm run dev`                 | Start the Vite dev server                               |
+| `npm run build`               | Type check and build the frontend into `dist/`          |
+| `npm run typecheck`           | Strict type check of `src/` and `convex/`               |
+| `npm run lint`                | ESLint with zero warnings allowed                       |
+| `npm test`                    | Vitest in watch mode                                    |
+| `npm run test:once`           | Run all tests once                                      |
+| `npm run test:coverage`       | Run tests with coverage                                 |
+| `npm run e2e`                 | Browser walk of every route in demo mode (Playwright)   |
+| `E2E_LIVE=1 npm run e2e:live` | Read-only smoke test of the live site, no credits spent |
+| `npm run format`              | Format with Prettier                                    |
+| `npm run guards`              | Repo guards: no removed Firecrawl endpoint, no secrets  |
+| `npm run verify`              | Typecheck, lint, guards, tests and build (what CI runs) |
 
 ## Testing
 
@@ -124,7 +140,7 @@ Tests use Vitest, with `convex-test` for Convex functions. Firecrawl, Composio a
 
 ## Build Break
 
-Driftwatch is built for Build Break Week 1 (deadline Sunday 2026-12-20, 11:59 PM PT) on free tiers only. The public build log is `hackathon.md`, and the plan for it is in [`docs/HACKATHON_LOG_PLAN.md`](docs/HACKATHON_LOG_PLAN.md).
+Driftwatch is built for Build Break Week 1 (deadline Sunday 2026-12-20, 11:59 PM PT) on free tiers only. The public build log is `hackathon.md`, and the plan for it is in [`docs/HACKATHON_LOG_PLAN.md`](docs/HACKATHON_LOG_PLAN.md). The live app is https://codewithjha.github.io/driftwatch/ and the production Convex deployment is https://hearty-raccoon-478.convex.cloud.
 
 ## License
 
