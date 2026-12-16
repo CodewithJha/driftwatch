@@ -218,6 +218,23 @@
   overflow-wrap: anywhere;
 }
 
+/* Side by side, the whole hero (copy, visual, caption, severity rows) must fit under the
+   header, so the visual is sized from the viewport height instead of the column width. */
+@media (min-width: 900px) {
+  .mast {
+    padding: var(--space-4) 0 var(--space-5);
+  }
+  .sky-stage {
+    --sky-size: clamp(260px, calc(100svh - var(--header-h) - 11rem), 600px);
+    width: min(100%, var(--sky-size));
+    margin-left: auto;
+  }
+  .sky-legend {
+    margin-top: var(--space-2);
+    gap: var(--space-1);
+  }
+}
+
 /* ---------- Section scaffolding ---------- */
 .sect-title {
   margin: 0 0 var(--space-5);
