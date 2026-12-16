@@ -20,6 +20,7 @@
   "include": [
     "vite.config.ts",
     "scripts/screenshots.ts",
+    "scripts/composio-setup.ts",
     "e2e/demo.e2e.ts",
     "vitest.config.ts",
     "eslint.config.js"
