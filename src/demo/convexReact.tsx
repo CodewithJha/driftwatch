@@ -72,9 +72,12 @@ function answer(fn: string, a: Record<string, unknown>): unknown {
     case "notify:channels":
       return demoChannels;
     case "changes:unreadCount":
-      return demoChanges.filter(
-        (c) => c.list.severity !== "low" && c.list.relevant && !c.list.acknowledged,
-      ).length;
+      return {
+        total: demoChanges.filter((c) => !c.list.acknowledged).length,
+        inStack: demoChanges.filter(
+          (c) => c.list.severity !== "low" && c.list.relevant && !c.list.acknowledged,
+        ).length,
+      };
     case "changes:get":
       return demoChangeDetail(String(a.changeId));
     case "changes:search": {

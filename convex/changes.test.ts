@@ -62,6 +62,25 @@ describe("changes.list", () => {
   });
 });
 
+describe("changes.unreadCount", () => {
+  it("counts every unacknowledged change and reports the stack subset separately", async () => {
+    const { t, siteId, pageId } = await setup();
+    const high = await insertChange(t, siteId, pageId, { severity: "high", title: "h" });
+    await insertChange(t, siteId, pageId, { severity: "low", title: "l" });
+    await insertChange(t, siteId, pageId, { severity: "medium", title: "m" });
+    await insertChange(t, siteId, pageId, { severity: "high", title: "theirs", ownerKey: OTHER });
+    expect(await t.query(api.changes.unreadCount, { ownerKey: OWNER })).toEqual({
+      total: 3,
+      inStack: 0,
+    });
+    await t.mutation(api.changes.acknowledge, { ownerKey: OWNER, changeId: high });
+    expect(await t.query(api.changes.unreadCount, { ownerKey: OWNER })).toEqual({
+      total: 2,
+      inStack: 0,
+    });
+  });
+});
+
 describe("changes.search", () => {
   it("returns nothing for empty or one-character queries", async () => {
     const { t } = await setup();

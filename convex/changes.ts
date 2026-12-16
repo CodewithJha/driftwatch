@@ -248,7 +248,7 @@ export const relevantFor = query({
 
 export const unreadCount = query({
   args: { ownerKey: v.string() },
-  handler: async (ctx, a): Promise<number> => {
+  handler: async (ctx, a): Promise<{ total: number; inStack: number }> => {
     const o = await ownerContext(ctx, a.ownerKey);
     const latest = await ctx.db
       .query("changes")
@@ -258,12 +258,14 @@ export const unreadCount = query({
         q.or(q.eq(q.field("ownerKey"), "system"), q.eq(q.field("ownerKey"), o.key ?? "system")),
       )
       .take(UNREAD_WINDOW);
-    let n = 0;
+    let total = 0;
+    let inStack = 0;
     for (const c of latest) {
-      if (c.severity === "low" || !relevant(c, o.stack)) continue;
-      if (!(await isAcknowledged(ctx, o.key, c._id))) n++;
+      if (await isAcknowledged(ctx, o.key, c._id)) continue;
+      total++;
+      if (c.severity !== "low" && relevant(c, o.stack)) inStack++;
     }
-    return n;
+    return { total, inStack };
   },
 });
 
