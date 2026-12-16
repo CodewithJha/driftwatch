@@ -27,6 +27,24 @@ function githubPagesFallback(): Plugin {
 export default defineConfig({
   base: process.env.VITE_BASE || "/",
   plugins: [react(), githubPagesFallback()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (!id.includes("node_modules")) return undefined;
+          if (/node_modules\/(@sentry|@sentry-internal)\//.test(id)) return "vendor-sentry";
+          if (/node_modules\/(motion|framer-motion|motion-dom|motion-utils)\//.test(id)) {
+            return "vendor-motion";
+          }
+          if (/node_modules\/(react|react-dom|react-router|scheduler)\//.test(id)) {
+            return "vendor-react";
+          }
+          if (/node_modules\/convex\//.test(id)) return "vendor-convex";
+          return undefined;
+        },
+      },
+    },
+  },
   resolve: demo
     ? {
         alias: [
