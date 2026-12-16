@@ -455,6 +455,10 @@
   border: var(--border);
   box-shadow: 6px 6px 0 var(--rule-soft);
 }
+.story-art:has(.art-extract) {
+  aspect-ratio: auto;
+  padding: var(--space-5) var(--space-4);
+}
 .art {
   display: block;
   width: 100%;
