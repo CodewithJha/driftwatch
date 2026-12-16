@@ -2,7 +2,7 @@
 
 Git log for the web. Driftwatch watches developer docs and changelogs, turns page edits into diffs, flags breaking changes and deprecations with a severity, and alerts you on GitHub or Slack before an upgrade breaks your build.
 
-> Status: the Convex backend is implemented (schema, budget guard, Firecrawl client, discovery/scan/extraction pipeline, alert channels) and the browser app is a bare functional placeholder UI that exercises it. The polished design in [`docs/UI.md`](docs/UI.md) and deployment are still open. The docs are the source of truth; work follows [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
+> Status: the Convex backend and the browser UI are implemented and not yet deployed. The backend pipeline has been run end to end on a local Convex deployment against a mock Firecrawl server. It has not been run against the real Firecrawl, Composio or Sentry services, so those integrations are verified only by mocked tests. The docs are the source of truth; work follows [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
 
 ## Why
 
@@ -57,6 +57,7 @@ Requirements: Node.js 22 or newer and npm.
 npm install
 cp .env.example .env.local   # fill in VITE_CONVEX_URL after creating a Convex project
 npx convex dev               # links a Convex project and syncs convex/ (needs a Convex login)
+# Without a login, `CONVEX_AGENT_MODE=anonymous npx convex dev` runs a local backend instead.
 npm run dev                  # in a second terminal, starts Vite
 ```
 
@@ -93,6 +94,7 @@ Server-side variables are set with `npx convex env set NAME 'value'`. See [`docs
 | `npm test`              | Vitest in watch mode                                    |
 | `npm run test:once`     | Run all tests once                                      |
 | `npm run test:coverage` | Run tests with coverage                                 |
+| `npm run e2e`           | Browser walk of every route in demo mode (Playwright)   |
 | `npm run format`        | Format with Prettier                                    |
 | `npm run guards`        | Repo guards: no removed Firecrawl endpoint, no secrets  |
 | `npm run verify`        | Typecheck, lint, guards, tests and build (what CI runs) |

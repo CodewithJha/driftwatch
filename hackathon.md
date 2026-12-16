@@ -22,6 +22,8 @@
 - **Composio:** files a GitHub issue and posts a Slack message for high severity changes, with an OAuth connect flow per channel (`convex/composioClient.ts`, `convex/notifyActions.ts`)
 - **Sentry:** error capture in the browser and in Node actions (`src/sentry.ts`, `src/main.tsx`, `convex/lib/sentryNode.ts`, `convex/lib/withSentry.ts`)
 
+Verification note: the pipeline was run end to end on a local Convex deployment against a mock Firecrawl server. Real Firecrawl, Composio and Sentry calls have not been made yet; the evidence above shows where each is used in code, not that it has run live.
+
 ## Log
 
 ### 2026-12-15 - 4ed8614
