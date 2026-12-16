@@ -136,14 +136,14 @@ describe("reserve", () => {
   });
 
   it("applies the daily cap per priority", async () => {
-    const t = await setup({ creditsToday: 143 });
+    const t = await setup({ creditsToday: 47 });
     expect(
       (await t.mutation(reserve, { op: "scrape", estimate: 2, priority: "standard" })).ok,
     ).toBe(false);
     expect(
       (await t.mutation(reserve, { op: "scrape", estimate: 1, priority: "standard" })).ok,
     ).toBe(true);
-    const o = await setup({ creditsToday: 90 });
+    const o = await setup({ creditsToday: 29 });
     expect(
       await o.mutation(reserve, { op: "search", estimate: 2, priority: "optional" }),
     ).toMatchObject({ ok: false, reason: "daily_cap" });
@@ -153,7 +153,7 @@ describe("reserve", () => {
   });
 
   it("reports the time to UTC midnight on a daily refusal", async () => {
-    const t = await setup({ creditsToday: 180 });
+    const t = await setup({ creditsToday: 60 });
     const r = await t.mutation(reserve, { op: "scrape", estimate: 1, priority: "essential" });
     expect(r).toMatchObject({ ok: false, reason: "daily_cap" });
     const ms = r.ok ? 0 : (r.retryAfterMs ?? 0);
@@ -170,16 +170,16 @@ describe("reserve", () => {
   it("rolls the day counters over at UTC midnight inside reserve", async () => {
     const t = await setup();
     at("2026-12-17T23:59:59Z");
-    await t.mutation(reserve, { op: "batchScrape", estimate: 100, priority: "essential" });
-    expect((await settings(t))?.creditsToday).toBe(100);
+    await t.mutation(reserve, { op: "batchScrape", estimate: 30, priority: "essential" });
+    expect((await settings(t))?.creditsToday).toBe(30);
     at("2026-12-18T00:00:01Z");
     expect(
-      (await t.mutation(reserve, { op: "batchScrape", estimate: 100, priority: "essential" })).ok,
+      (await t.mutation(reserve, { op: "batchScrape", estimate: 30, priority: "essential" })).ok,
     ).toBe(true);
     expect(await settings(t)).toMatchObject({
       dayKey: "2026-12-18",
-      creditsToday: 100,
-      creditsUsed: 200,
+      creditsToday: 30,
+      creditsUsed: 60,
     });
   });
 
@@ -211,14 +211,17 @@ describe("reserve", () => {
     ).toEqual({ ok: false, reason: "extract_cap" });
   });
 
-  it("lets the heaviest planned day (127 credits) through", async () => {
+  it("lets a full 60-credit day through and refuses the next credit", async () => {
     const t = await setup();
-    for (const n of [40, 40, 40, 7]) {
+    for (const n of [20, 20, 20]) {
       expect(
-        (await t.mutation(reserve, { op: "batchScrape", estimate: n, priority: "standard" })).ok,
+        (await t.mutation(reserve, { op: "batchScrape", estimate: n, priority: "essential" })).ok,
       ).toBe(true);
     }
-    expect((await settings(t))?.creditsToday).toBe(127);
+    expect((await settings(t))?.creditsToday).toBe(60);
+    expect(
+      await t.mutation(reserve, { op: "batchScrape", estimate: 1, priority: "essential" }),
+    ).toMatchObject({ ok: false, reason: "daily_cap" });
   });
 });
 
@@ -347,8 +350,8 @@ describe("status", () => {
       used: 0,
       spendable: 850,
       state: "ok",
-      dailyCap: 180,
-      dailyRemaining: 180,
+      dailyCap: 60,
+      dailyRemaining: 60,
     });
   });
 
@@ -365,7 +368,7 @@ describe("status", () => {
       state: "manual_only",
       overSoftTarget: true,
       creditsToday: 20,
-      dailyRemaining: 160,
+      dailyRemaining: 40,
       extractsToday: 2,
       searchesToday: 1,
     });
@@ -376,7 +379,7 @@ describe("status", () => {
     at("2026-12-18T00:00:01Z");
     expect(await t.query(status, {})).toMatchObject({
       creditsToday: 0,
-      dailyRemaining: 180,
+      dailyRemaining: 60,
       dayKey: "2026-12-18",
     });
   });

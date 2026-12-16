@@ -47,6 +47,28 @@ export const rescanCron = internalAction({
   ),
 });
 
+export const SWEEP_MONITOR_SLUG = "driftwatch-sweep";
+/** Must match the "sweep stalled work" interval in crons.ts. */
+export const SWEEP_SCHEDULE = { value: 15, unit: "minute" } as const;
+
+/** Cron entry point: re-queues stalled work and reports the run to the Sentry cron monitor. */
+export const sweepCron = internalAction({
+  args: {},
+  handler: withSentry(
+    "scanActions.sweepCron",
+    async (ctx: ActionCtx): Promise<{ extractions: number; alerts: number; runs: number }> => {
+      initSentry();
+      try {
+        return await withCronMonitor(SWEEP_MONITOR_SLUG, SWEEP_SCHEDULE, () =>
+          ctx.runMutation(internal.notify.sweepStalled, {}),
+        );
+      } finally {
+        await flush(2000);
+      }
+    },
+  ),
+});
+
 export const runSite = internalAction({
   args: { siteId: v.id("sites"), runId: v.id("scanRuns") },
   handler: withSentry(

@@ -20,6 +20,14 @@ const BUDGET = {
   dayKey: "2026-12-15",
   dailyRemaining: 65,
   extractsToday: 1,
+  limits: {
+    ownerAddsPerDay: 2,
+    globalAddsPerDay: 10,
+    globalAddsToday: 3,
+    maxPagesPerSite: 5,
+    maxWatchedPages: 40,
+    watchedPages: 12,
+  },
 };
 
 const SITES = [
@@ -34,6 +42,14 @@ function show(budget: unknown, sites: unknown = SITES) {
 }
 
 describe("BudgetPanel", () => {
+  it("lists the public limits and how much of them is used", () => {
+    show(BUDGET);
+    expect(screen.getByText("3 of 10 today")).toBeVisible();
+    expect(screen.getByText("12 of 40")).toBeVisible();
+    expect(screen.getByText("up to 5")).toBeVisible();
+    expect(screen.getByText("2 a day")).toBeVisible();
+  });
+
   it("describes the pool in text and in the meter", () => {
     show(BUDGET);
     expect(

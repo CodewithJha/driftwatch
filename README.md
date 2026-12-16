@@ -67,19 +67,20 @@ Tests, type checks and lint need no Convex login and no network.
 
 Placeholders for all of them are in [`.env.example`](.env.example). Never commit real values.
 
-| Variable                                                          | Where        | Purpose                                        |
-| ----------------------------------------------------------------- | ------------ | ---------------------------------------------- |
-| `VITE_CONVEX_URL`                                                 | `.env.local` | Convex client URL                              |
-| `VITE_SENTRY_DSN`, `VITE_RELEASE`                                 | `.env.local` | Browser error reporting and release tag        |
-| `FIRECRAWL_API_KEY`                                               | Convex env   | Firecrawl API                                  |
-| `COMPOSIO_API_KEY`                                                | Convex env   | Composio API                                   |
-| `COMPOSIO_GITHUB_AUTH_CONFIG_ID`, `COMPOSIO_SLACK_AUTH_CONFIG_ID` | Convex env   | Composio auth configs for the connect links    |
-| `COMPOSIO_GITHUB_TOOL_VERSION`, `COMPOSIO_SLACK_TOOL_VERSION`     | Convex env   | Pinned toolkit versions                        |
-| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`                                | Convex env   | Server error reporting                         |
-| `CHANGE_TAG`                                                      | Convex env   | Firecrawl change-tracking tag per environment  |
-| `APP_URL`                                                         | Convex env   | OAuth callback origin                          |
-| `DEMO_ENABLED`, `DEMO_BASE_URL`                                   | Convex env   | Demo workspace switch and public demo page URL |
-| `ALLOW_PUBLIC_ADDS`                                               | Convex env   | Kill switch for the credit-spending add path   |
+| Variable                                                                             | Where        | Purpose                                                                                                               |
+| ------------------------------------------------------------------------------------ | ------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `VITE_CONVEX_URL`                                                                    | `.env.local` | Convex client URL                                                                                                     |
+| `VITE_SENTRY_DSN`, `VITE_RELEASE`                                                    | `.env.local` | Browser error reporting and release tag                                                                               |
+| `FIRECRAWL_API_KEY`                                                                  | Convex env   | Firecrawl API                                                                                                         |
+| `COMPOSIO_API_KEY`                                                                   | Convex env   | Composio API                                                                                                          |
+| `COMPOSIO_GITHUB_AUTH_CONFIG_ID`, `COMPOSIO_SLACK_AUTH_CONFIG_ID`                    | Convex env   | Composio auth configs for the connect links                                                                           |
+| `COMPOSIO_GITHUB_TOOL_VERSION`, `COMPOSIO_SLACK_TOOL_VERSION`                        | Convex env   | Pinned toolkit versions                                                                                               |
+| `SENTRY_DSN`, `SENTRY_ENVIRONMENT`                                                   | Convex env   | Server error reporting                                                                                                |
+| `CHANGE_TAG`                                                                         | Convex env   | Firecrawl change-tracking tag per environment                                                                         |
+| `APP_URL`                                                                            | Convex env   | OAuth callback origin                                                                                                 |
+| `DEMO_ENABLED`, `DEMO_BASE_URL`                                                      | Convex env   | Demo workspace switch and public demo page URL                                                                        |
+| `ALLOW_PUBLIC_ADDS`                                                                  | Convex env   | Kill switch for the credit-spending add path                                                                          |
+| `DAILY_CREDIT_CAP`, `OWNER_ADDS_PER_DAY`, `GLOBAL_ADDS_PER_DAY`, `MAX_WATCHED_PAGES` | Convex env   | Optional spend limits: 60 credits/day, 2 new sites per visitor/day, 10 per day overall, 40 watched pages (5 per site) |
 
 Server-side variables are set with `npx convex env set NAME 'value'`. See [`docs/SECURITY.md`](docs/SECURITY.md) section 2.
 

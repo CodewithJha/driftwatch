@@ -27,6 +27,7 @@ import type * as lib_diffFilter from "../lib/diffFilter.js";
 import type * as lib_errors from "../lib/errors.js";
 import type * as lib_extractSchema from "../lib/extractSchema.js";
 import type * as lib_hash from "../lib/hash.js";
+import type * as lib_limits from "../lib/limits.js";
 import type * as lib_normalizeUrl from "../lib/normalizeUrl.js";
 import type * as lib_pageResult from "../lib/pageResult.js";
 import type * as lib_presets from "../lib/presets.js";
@@ -73,6 +74,7 @@ declare const fullApi: ApiFromModules<{
   "lib/errors": typeof lib_errors;
   "lib/extractSchema": typeof lib_extractSchema;
   "lib/hash": typeof lib_hash;
+  "lib/limits": typeof lib_limits;
   "lib/normalizeUrl": typeof lib_normalizeUrl;
   "lib/pageResult": typeof lib_pageResult;
   "lib/presets": typeof lib_presets;

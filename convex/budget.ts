@@ -1,14 +1,16 @@
 import { v } from "convex/values";
-import { internalMutation, query, type MutationCtx } from "./_generated/server";
+import { internalMutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
   CREDIT_CAP,
   CREDIT_RESERVE,
   MAX_EXTRACTS_PER_DAY,
+  MAX_PAGES_PER_SITE,
   MAX_SEARCHES_PER_DAY,
   SCRAPES_PER_MINUTE,
   SOFT_TARGET,
 } from "./lib/constants";
+import { globalAddsPerDay, maxWatchedPages, ownerAddsPerDay } from "./lib/limits";
 import { budgetState, dailyCap, decideReserve, spendable, utcDay } from "./lib/budgetState";
 
 const op = v.union(
@@ -21,7 +23,7 @@ const op = v.union(
 );
 const priority = v.union(v.literal("essential"), v.literal("standard"), v.literal("optional"));
 
-async function getOrCreateSettings(ctx: MutationCtx, now: number): Promise<Doc<"settings">> {
+export async function getOrCreateSettings(ctx: MutationCtx, now: number): Promise<Doc<"settings">> {
   const existing = await ctx.db
     .query("settings")
     .withIndex("by_key", (q) => q.eq("key", "global"))
@@ -58,6 +60,34 @@ async function rolledSettings(ctx: MutationCtx, now: number): Promise<Doc<"setti
   };
   await ctx.db.patch(s._id, patch);
   return { ...s, ...patch };
+}
+
+/** Sites that spend credits on a schedule: every selected page of every non-demo site. */
+export async function watchedPageCount(
+  ctx: Pick<QueryCtx, "db">,
+  excludeSiteId?: Id<"sites">,
+): Promise<number> {
+  const sites = await ctx.db.query("sites").take(1000);
+  let total = 0;
+  for (const site of sites) {
+    if (site.isDemo || site._id === excludeSiteId) continue;
+    const rows = await ctx.db
+      .query("pages")
+      .withIndex("by_site_selected", (q) => q.eq("siteId", site._id).eq("selected", true))
+      .take(100);
+    total += rows.length;
+  }
+  return total;
+}
+
+/** Counts one new site against the app-wide daily limit. False when the limit is reached. */
+export async function takeGlobalAdd(ctx: MutationCtx, now: number, cap: number): Promise<boolean> {
+  const s = await getOrCreateSettings(ctx, now);
+  const today = utcDay(now);
+  const used = s.addsDay === today ? (s.addsToday ?? 0) : 0;
+  if (used >= cap) return false;
+  await ctx.db.patch(s._id, { addsDay: today, addsToday: used + 1 });
+  return true;
 }
 
 export const init = internalMutation({
@@ -196,6 +226,14 @@ export const status = query({
       dayKey: utcDay(now),
       dailyRemaining: Math.max(0, limit - creditsToday),
       extractsToday: sameDay ? (s?.extractsToday ?? 0) : 0,
+      limits: {
+        ownerAddsPerDay: ownerAddsPerDay(),
+        globalAddsPerDay: globalAddsPerDay(),
+        globalAddsToday: s?.addsDay === utcDay(now) ? (s.addsToday ?? 0) : 0,
+        maxPagesPerSite: MAX_PAGES_PER_SITE,
+        maxWatchedPages: maxWatchedPages(),
+        watchedPages: await watchedPageCount(ctx),
+      },
       lastRollupAt: s?.lastRollupAt,
     };
   },

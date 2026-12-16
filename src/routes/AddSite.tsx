@@ -18,7 +18,15 @@ export function AddSite({ ownerKey }: { ownerKey: string }) {
   const add = useMutation(api.sites.add);
   const sites = useQuery(api.sites.list, { ownerKey });
   const budget = useQuery(api.budget.status, {});
-  const blocked = spendBlockedReason(budget);
+  const quota = useQuery(api.owners.quota, { ownerKey });
+  const spendBlocked = spendBlockedReason(budget);
+  const limits = budget?.limits;
+  const globalFull = limits !== undefined && limits.globalAddsToday >= limits.globalAddsPerDay;
+  const ownerFull = quota !== undefined && quota.addsLeft <= 0;
+  const blocked =
+    spendBlocked ??
+    (globalFull ? "All visitors together have used today's new-site limit." : null) ??
+    (ownerFull ? "You have used today's new-site limit." : null);
 
   const [url, setUrl] = useState("");
   const [touched, setTouched] = useState(false);
@@ -164,6 +172,15 @@ export function AddSite({ ownerKey }: { ownerKey: string }) {
             Find pages
           </Button>
         </form>
+        {limits ? (
+          <p className="cost-line">
+            Limits on this public demo: {quota?.addsPerDay ?? limits.ownerAddsPerDay} new sites per
+            visitor a day ({quota ? `${quota.addsLeft} left for you` : "…"}),{" "}
+            {limits.globalAddsPerDay} across all visitors ({limits.globalAddsToday} used today), up
+            to {limits.maxPagesPerSite} pages per site, and {limits.maxWatchedPages} watched pages
+            in total ({limits.watchedPages} used). Everything resets at 00:00 UTC.
+          </p>
+        ) : null}
         <p className="cost-line">
           Adding a site costs about 1 credit to discover pages and 1 credit per watched page for the
           first snapshot.

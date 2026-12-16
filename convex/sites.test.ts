@@ -163,7 +163,7 @@ describe("sites.add", () => {
 
   it("enforces the daily add quota and resets it the next UTC day", async () => {
     const t = await setup();
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 2; i++) {
       await t.mutation(api.sites.add, { ownerKey: OWNER, url: `https://docs${i}.foo.com` });
     }
     const err = await t
@@ -294,11 +294,11 @@ describe("sites.selectPages", () => {
     expect(rows).toHaveLength(14);
   });
 
-  it("allows exactly 12 and rejects 13 with PAGE_LIMIT before writing", async () => {
+  it("allows exactly 5 and rejects 6 with PAGE_LIMIT before writing", async () => {
     const { t, siteId, pages } = await discovered();
     expect(
       await errorCode(
-        t.mutation(api.sites.selectPages, { ownerKey: OWNER, siteId, pageIds: pages.slice(0, 13) }),
+        t.mutation(api.sites.selectPages, { ownerKey: OWNER, siteId, pageIds: pages.slice(0, 6) }),
       ),
     ).toBe("PAGE_LIMIT");
     expect((await t.run((ctx) => ctx.db.query("pages").collect())).some((p) => p.selected)).toBe(
@@ -309,10 +309,10 @@ describe("sites.selectPages", () => {
         await t.mutation(api.sites.selectPages, {
           ownerKey: OWNER,
           siteId,
-          pageIds: pages.slice(0, 12),
+          pageIds: pages.slice(0, 5),
         })
       ).selectedCount,
-    ).toBe(12);
+    ).toBe(5);
   });
 
   it("counts manual pages toward the limit", async () => {
@@ -322,7 +322,7 @@ describe("sites.selectPages", () => {
         t.mutation(api.sites.selectPages, {
           ownerKey: OWNER,
           siteId,
-          pageIds: pages.slice(0, 12),
+          pageIds: pages.slice(0, 5),
           extraUrls: ["https://docs.example.com/extra"],
         }),
       ),

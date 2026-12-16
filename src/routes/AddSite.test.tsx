@@ -8,14 +8,27 @@ import { routeQueries, spyWrites } from "../test/mockConvex";
 import { AddSite } from "./AddSite";
 
 const OWNER = "11111111-1111-4111-8111-111111111111";
-const OK_BUDGET = { state: "ok", used: 1, cap: 1000 };
+const LIMITS = {
+  ownerAddsPerDay: 2,
+  globalAddsPerDay: 10,
+  globalAddsToday: 3,
+  maxPagesPerSite: 5,
+  maxWatchedPages: 40,
+  watchedPages: 12,
+};
+const OK_BUDGET = { state: "ok", used: 1, cap: 1000, limits: LIMITS };
+const QUOTA = { addsToday: 0, addsPerDay: 2, addsLeft: 2 };
 
 function Where() {
   return <p data-testid="where">{useLocation().pathname}</p>;
 }
 
-function setup(sites: unknown[] = [], budget: unknown = OK_BUDGET) {
-  routeQueries({ "sites:list": () => sites, "budget:status": () => budget });
+function setup(sites: unknown[] = [], budget: unknown = OK_BUDGET, quota: unknown = QUOTA) {
+  routeQueries({
+    "sites:list": () => sites,
+    "budget:status": () => budget,
+    "owners:quota": () => quota,
+  });
   const spies = spyWrites({ "sites:add": { siteId: "site9", existing: false } });
   render(
     <MemoryRouter initialEntries={["/sites/new"]}>
@@ -27,6 +40,27 @@ function setup(sites: unknown[] = [], budget: unknown = OK_BUDGET) {
   );
   return spies;
 }
+
+describe("AddSite limits", () => {
+  it("states the public limits and what is left for this visitor", () => {
+    setup();
+    expect(screen.getByText(/2 new sites per visitor a day \(2 left for you\)/)).toBeVisible();
+    expect(screen.getByText(/10 across all visitors \(3 used today\)/)).toBeVisible();
+    expect(screen.getByText(/up to 5 pages per site/)).toBeVisible();
+  });
+
+  it("turns the form off once the visitor's limit is used", () => {
+    setup([], OK_BUDGET, { addsToday: 2, addsPerDay: 2, addsLeft: 0 });
+    expect(screen.getAllByText(/You have used today's new-site limit/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Find pages" })).toBeDisabled();
+  });
+
+  it("turns the form off once all visitors together used the daily limit", () => {
+    setup([], { ...OK_BUDGET, limits: { ...LIMITS, globalAddsToday: 10 } });
+    expect(screen.getAllByText(/All visitors together have used/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("button", { name: "Find pages" })).toBeDisabled();
+  });
+});
 
 describe("AddSite", () => {
   it("shows the four steps and the cost line", () => {

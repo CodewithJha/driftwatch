@@ -10,10 +10,16 @@ import {
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { canSee, readOwner, requireOwner, SYSTEM_OWNER } from "./lib/auth";
+import { takeGlobalAdd, watchedPageCount } from "./budget";
+import {
+  globalAddsPerDay,
+  maxWatchedPages,
+  ownerAddsPerDay,
+  publicAddsAllowed,
+} from "./lib/limits";
 import { budgetAllows, currentBudgetState } from "./lib/budgetCheck";
 import { utcDay, msUntilNextUtcDay, type BudgetState } from "./lib/budgetState";
 import {
-  ADDS_PER_DAY,
   MAX_PAGES_PER_SITE,
   RESCANS_PER_DAY,
   RESCAN_COOLDOWN_MS,
@@ -145,11 +151,32 @@ export const add = mutation({
       : sameRoot.find((s) => s.ownerKey === owner.ownerKey);
     if (found) return { siteId: found._id, existing: true };
 
+    if (preset === undefined && !publicAddsAllowed()) {
+      throw fail("FORBIDDEN", "Adding sites by address is switched off. Presets still work.");
+    }
     const tag = changeTag();
-    if (owner.addsToday >= ADDS_PER_DAY) {
-      throw fail("QUOTA_EXCEEDED", "Daily limit of new sites reached", {
-        retryAfterMs: msUntilNextUtcDay(now),
-      });
+    if (owner.addsToday >= ownerAddsPerDay()) {
+      throw fail(
+        "QUOTA_EXCEEDED",
+        `You can add ${ownerAddsPerDay()} new sites per day. The limit resets at 00:00 UTC.`,
+        { retryAfterMs: msUntilNextUtcDay(now) },
+      );
+    }
+    if (
+      preset &&
+      (await watchedPageCount(ctx)) + new Set(preset.seedUrls).size > maxWatchedPages()
+    ) {
+      throw fail(
+        "PAGE_LIMIT",
+        `The app-wide limit of ${maxWatchedPages()} watched pages is reached`,
+      );
+    }
+    if (!(await takeGlobalAdd(ctx, now, globalAddsPerDay()))) {
+      throw fail(
+        "QUOTA_EXCEEDED",
+        `All visitors together can add ${globalAddsPerDay()} new sites per day, and that limit is reached. It resets at 00:00 UTC.`,
+        { retryAfterMs: msUntilNextUtcDay(now) },
+      );
     }
     if (!(await budgetAllows(ctx, 1, now, "essential"))) {
       throw fail("BUDGET_EXCEEDED", "The credit budget does not allow a new site");
@@ -235,6 +262,12 @@ export const selectPages = mutation({
       throw fail("PAGE_LIMIT", `At most ${MAX_PAGES_PER_SITE} pages can be watched`);
     }
     if (total === 0) throw fail("INVALID_ARGUMENT", "Select at least one page");
+    if ((await watchedPageCount(ctx, a.siteId)) + total > maxWatchedPages()) {
+      throw fail(
+        "PAGE_LIMIT",
+        `The app-wide limit of ${maxWatchedPages()} watched pages is reached. Unwatch pages elsewhere first.`,
+      );
+    }
 
     let pending = 0;
     for (const page of pages) {
@@ -284,7 +317,10 @@ export const selectPages = mutation({
 
 export const requestRescan = mutation({
   args: { ownerKey: v.string(), siteId: v.id("sites") },
-  handler: async (ctx, a): Promise<{ runId: Id<"scanRuns"> | null; restarted?: "discovery" | "baseline" }> => {
+  handler: async (
+    ctx,
+    a,
+  ): Promise<{ runId: Id<"scanRuns"> | null; restarted?: "discovery" | "baseline" }> => {
     const now = Date.now();
     const owner = await rolledOwner(ctx, await requireOwner(ctx, a.ownerKey), now);
     const site = await ctx.db.get(a.siteId);

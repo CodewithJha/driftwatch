@@ -518,6 +518,14 @@ export const demoBudget = {
   dailyRemaining: 83,
   extractsToday: 5,
   lastRollupAt: now - 3 * HOUR,
+  limits: {
+    ownerAddsPerDay: 2,
+    globalAddsPerDay: 10,
+    globalAddsToday: 3,
+    maxPagesPerSite: 5,
+    maxWatchedPages: 40,
+    watchedPages: 12,
+  },
 };
 
 export const demoChannels = [

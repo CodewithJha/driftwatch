@@ -268,6 +268,8 @@ export default defineSchema({
     creditsToday: v.number(),
     extractsToday: v.number(),
     dailyCapOverride: v.optional(v.number()),
+    addsDay: v.optional(v.string()),
+    addsToday: v.optional(v.number()),
     paused: v.boolean(),
     scrapeWindowStart: v.number(),
     scrapeWindowCount: v.number(),

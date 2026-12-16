@@ -69,7 +69,7 @@ describe("SitePicker", () => {
       false,
       false,
     ]);
-    expect(screen.getByText("Selected 5 / 12")).toBeInTheDocument();
+    expect(screen.getByText("Selected 5 / 5")).toBeInTheDocument();
   });
 
   it("selects nothing and explains when no page scored", () => {
@@ -88,7 +88,7 @@ describe("SitePicker", () => {
     );
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(screen.getByText("added by you")).toBeInTheDocument();
-    expect(screen.getByText("Selected 2 / 12")).toBeInTheDocument();
+    expect(screen.getByText("Selected 2 / 5")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Start watching" }));
     await waitFor(() =>
       expect(spies.mutations.get("sites:selectPages")).toHaveBeenCalledWith({
@@ -111,14 +111,14 @@ describe("SitePicker", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("not on this site");
   });
 
-  it("locks unchecked rows at the 12 page limit", async () => {
-    const many = Array.from({ length: 13 }, (_, i) => page(i + 1, 13 - i));
+  it("locks unchecked rows at the 5 page limit", async () => {
+    const many = Array.from({ length: 6 }, (_, i) => page(i + 1, 6 - i));
     setup({ pages: many });
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
-    for (const box of screen.getAllByRole("checkbox").slice(0, 12)) await userEvent.click(box);
-    expect(screen.getByText("Selected 12 / 12")).toBeInTheDocument();
-    expect(screen.getAllByRole("checkbox")[12]).toBeDisabled();
-    expect(screen.getByText(/Most pages you can watch: 12/)).toBeInTheDocument();
+    for (const box of screen.getAllByRole("checkbox").slice(0, 5)) await userEvent.click(box);
+    expect(screen.getByText("Selected 5 / 5")).toBeInTheDocument();
+    expect(screen.getAllByRole("checkbox")[5]).toBeDisabled();
+    expect(screen.getByText(/Most pages you can watch: 5/)).toBeInTheDocument();
   });
 
   it("shows server errors and keeps the picks", async () => {

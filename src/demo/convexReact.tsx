@@ -69,6 +69,8 @@ function answer(fn: string, a: Record<string, unknown>): unknown {
       return demoRuns(String(a.siteId));
     case "budget:status":
       return demoBudget;
+    case "owners:quota":
+      return { addsToday: 0, addsPerDay: 2, addsLeft: 2 };
     case "notify:channels":
       return demoChannels;
     case "changes:unreadCount":

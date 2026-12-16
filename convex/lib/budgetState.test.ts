@@ -55,20 +55,20 @@ describe("decideReserve", () => {
     });
   });
 
-  it("daily guard per priority: standard 144, essential 180, optional 90", () => {
-    expect(decideReserve({ ...base, creditsToday: 144 }, a(1, "standard"), now)).toMatchObject({
+  it("daily guard per priority: standard 48, essential 60, optional 30", () => {
+    expect(decideReserve({ ...base, creditsToday: 48 }, a(1, "standard"), now)).toMatchObject({
       ok: false,
       reason: "daily_cap",
     });
-    expect(decideReserve({ ...base, creditsToday: 143 }, a(1, "standard"), now).ok).toBe(true);
-    expect(decideReserve({ ...base, creditsToday: 179 }, a(1, "essential"), now).ok).toBe(true);
-    expect(decideReserve({ ...base, creditsToday: 180 }, a(1, "essential"), now).ok).toBe(false);
-    expect(decideReserve({ ...base, creditsToday: 89 }, a(1, "optional"), now).ok).toBe(true);
-    expect(decideReserve({ ...base, creditsToday: 90 }, a(1, "optional"), now).ok).toBe(false);
+    expect(decideReserve({ ...base, creditsToday: 47 }, a(1, "standard"), now).ok).toBe(true);
+    expect(decideReserve({ ...base, creditsToday: 59 }, a(1, "essential"), now).ok).toBe(true);
+    expect(decideReserve({ ...base, creditsToday: 60 }, a(1, "essential"), now).ok).toBe(false);
+    expect(decideReserve({ ...base, creditsToday: 29 }, a(1, "optional"), now).ok).toBe(true);
+    expect(decideReserve({ ...base, creditsToday: 30 }, a(1, "optional"), now).ok).toBe(false);
   });
 
   it("daily refusal reports time until UTC midnight", () => {
-    const r = decideReserve({ ...base, creditsToday: 180 }, a(1), now);
+    const r = decideReserve({ ...base, creditsToday: 60 }, a(1), now);
     expect(r).toEqual({ ok: false, reason: "daily_cap", retryAfterMs: 14 * 3600_000 });
   });
 

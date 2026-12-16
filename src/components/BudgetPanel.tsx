@@ -70,6 +70,22 @@ export function BudgetPanel({ ownerKey }: { ownerKey: string }) {
         {budget.extractsToday} analys{budget.extractsToday === 1 ? "is" : "es"} so far.
       </p>
 
+      <h3 className="budget-sub">Public limits</h3>
+      <dl className="kv">
+        <dt>New sites per visitor</dt>
+        <dd className="mono">{budget.limits.ownerAddsPerDay} a day</dd>
+        <dt>New sites, all visitors</dt>
+        <dd className="mono">
+          {budget.limits.globalAddsToday} of {budget.limits.globalAddsPerDay} today
+        </dd>
+        <dt>Pages per site</dt>
+        <dd className="mono">up to {budget.limits.maxPagesPerSite}</dd>
+        <dt>Pages watched in total</dt>
+        <dd className="mono">
+          {budget.limits.watchedPages} of {budget.limits.maxWatchedPages}
+        </dd>
+      </dl>
+
       <h3 className="budget-sub">Credits by site</h3>
       {sites === undefined ? (
         <Skeleton lines={2} />
@@ -87,8 +103,8 @@ export function BudgetPanel({ ownerKey }: { ownerKey: string }) {
       )}
       <p className="muted budget-notes">
         While spendable credits are under 300, scans run every 24 hours instead of 12. Each browser
-        can add 5 sites and 20 rescans per day. Credits are for this event, and no refresh date is
-        promised.
+        can add {budget.limits.ownerAddsPerDay} sites and 20 rescans per day. Credits are for this
+        event, and no refresh date is promised.
       </p>
     </div>
   );

@@ -31,6 +31,14 @@ const BUDGET = {
   dayKey: "2026-12-15",
   dailyRemaining: 65,
   extractsToday: 2,
+  limits: {
+    ownerAddsPerDay: 2,
+    globalAddsPerDay: 10,
+    globalAddsToday: 3,
+    maxPagesPerSite: 5,
+    maxWatchedPages: 40,
+    watchedPages: 12,
+  },
 };
 
 function route(channels: unknown[] | "loading" = [CHANNEL]) {

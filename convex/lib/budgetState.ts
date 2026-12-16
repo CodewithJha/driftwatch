@@ -1,4 +1,5 @@
-import { DAILY_CREDIT_CAP, PRIORITY_SHARE } from "./constants";
+import { PRIORITY_SHARE } from "./constants";
+import { dailyCreditCap } from "./limits";
 
 export type Priority = keyof typeof PRIORITY_SHARE;
 export type BudgetState = "ok" | "slow" | "manual_only" | "exhausted" | "paused";
@@ -36,7 +37,7 @@ export function budgetState(s: BudgetNumbers): BudgetState {
 }
 
 export const dailyCap = (s: Pick<BudgetNumbers, "dailyCapOverride">): number =>
-  s.dailyCapOverride ?? DAILY_CREDIT_CAP;
+  s.dailyCapOverride ?? dailyCreditCap();
 
 export type ReserveDecision =
   { ok: true } | { ok: false; reason: RefusalReason; retryAfterMs?: number };
