@@ -65,3 +65,16 @@ Removed: Fraunces and Space Grotesk. Not used by design: Inter, Geist, Poppins, 
 | `src/components/fx/ShaderBackdrop.tsx` | `@paper-design/shaders-react` usage | Apache-2.0 | Library imported, not copied |
 
 Every copied file is also credited in a comment at the top of the file.
+
+## 4. Hero visual research (2026-12-16)
+
+Full write-up: [HERO_VISUAL_OPTIONS.md](./HERO_VISUAL_OPTIONS.md). The 3D box constellation is being replaced because it reads as a generic graph and its chunk is 244 KB gzip.
+
+| Option | Base | License | Note |
+|---|---|---|---|
+| **A. Torn page** (picked) | Custom fragment shader on `@paper-design/shaders-react` `ShaderMount`, https://github.com/paper-design/shaders | Apache-2.0 | No new dependency. Shader and page drawing are original code. |
+| B. Fault terrain | Same base, https://shaders.paper.design | Apache-2.0 | Contour lines and cursor ripples. Not picked: abstract. |
+| C. Shatter and re-form | `three` and `@react-three/fiber` (MIT), or OGL https://github.com/oframe/ogl (Unlicense) | MIT or Unlicense | Not picked: costlier and harder to read. |
+
+Also checked: Aceternity UI, Magic UI, Cult UI, Spell UI, Smooth UI, 8bitcn (all MIT, 2D components only, no hero-scale 3D); Codrops demos, MIT unless a demo says otherwise (https://tympanus.net/codrops/licensing/), used as technique reference only; `@react-three/postprocessing` (MIT, depends on `postprocessing`, Zlib), rejected for the extra dependency; free Spline scenes, rejected because they load from a third-party origin (SECURITY 9). No code is copied from any of these. Attribution: none is required for techniques, and npm packages keep their own license files.
+
