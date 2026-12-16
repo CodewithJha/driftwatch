@@ -77,7 +77,7 @@ export function StaticTornPage() {
     <svg
       className="sky-static"
       viewBox={`0 0 ${S} ${S}`}
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio="xMidYMid meet"
       aria-hidden="true"
       focusable="false"
     >

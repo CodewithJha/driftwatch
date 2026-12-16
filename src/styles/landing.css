@@ -168,7 +168,8 @@
 .sky-hint {
   position: absolute;
   left: var(--space-3);
-  bottom: var(--space-2);
+  right: var(--space-3);
+  bottom: var(--space-3);
   margin: 0;
   font-family: var(--font-pixel);
   font-size: var(--text-xs);
@@ -176,11 +177,17 @@
   text-transform: uppercase;
   color: var(--fg-muted);
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 500ms var(--ease-out);
 }
-.sky-stage[data-live="true"] .sky-hint {
-  opacity: 1;
+.sky-hint-touch {
+  display: none;
+}
+@media (hover: none), (pointer: coarse) {
+  .sky-hint-pointer {
+    display: none;
+  }
+  .sky-hint-touch {
+    display: inline;
+  }
 }
 .sky-legend {
   display: grid;
