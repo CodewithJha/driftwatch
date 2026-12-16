@@ -70,6 +70,19 @@ export function createGithubIssue(
   });
 }
 
+export function listGithubIssues(
+  who: Principal,
+  q: { owner: string; repo: string; labels: string[] },
+): Promise<ComposioResult> {
+  return execute("github", "GITHUB_LIST_REPOSITORY_ISSUES", who.userId, who.connectedAccountId, {
+    owner: q.owner,
+    repo: q.repo,
+    labels: q.labels.join(","),
+    state: "all",
+    per_page: 30,
+  });
+}
+
 export function sendSlackMessage(
   who: Principal,
   message: { channel: string; text: string },

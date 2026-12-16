@@ -7,6 +7,7 @@ import {
   createConnectLink,
   createGithubIssue,
   listConnections,
+  listGithubIssues,
   sendSlackMessage,
   type ConnectionSummary,
 } from "./composioClient";
@@ -31,6 +32,46 @@ import { fail } from "./lib/errors";
 import { captureAction } from "./lib/sentryNode";
 import { withSentry } from "./lib/withSentry";
 
+/** On a retry the previous attempt may have created the issue before its result was recorded. */
+async function findExistingIssue(
+  who: { userId: string; connectedAccountId?: string },
+  c: AlertContext,
+): Promise<string | undefined> {
+  const { owner, repo } = splitRepo(c.channel.target);
+  const res = await listGithubIssues(who, { owner, repo, labels: GITHUB_LABELS.slice(0, 1) });
+  if (res.successful !== true) return undefined;
+  const marker = `<!-- driftwatch:${c.change._id} -->`;
+  const hit = (node: unknown, depth: number): string | undefined => {
+    if (depth > 5 || node === null || typeof node !== "object") return undefined;
+    if (Array.isArray(node)) {
+      for (const n of node) {
+        const f = hit(n, depth + 1);
+        if (f) return f;
+      }
+      return undefined;
+    }
+    const o = node as Record<string, unknown>;
+    if (typeof o["body"] === "string" && o["body"].includes(marker)) {
+      const u = o["html_url"];
+      return typeof u === "string" ? u : "";
+    }
+    for (const v of Object.values(o)) {
+      const f = hit(v, depth + 1);
+      if (f !== undefined) return f;
+    }
+    return undefined;
+  };
+  let data = res.data;
+  if (typeof data === "string") {
+    try {
+      data = JSON.parse(data) as unknown;
+    } catch {
+      return undefined;
+    }
+  }
+  return hit(data, 0);
+}
+
 const LABEL_FAILURE = /label|\b422\b|validation failed/i;
 
 type Delivery = { outcome: Classified; thrown?: unknown };
@@ -43,13 +84,19 @@ async function deliver(c: AlertContext): Promise<Delivery> {
   try {
     if (c.channel.type === "slack") {
       const res = await sendSlackMessage(who, {
-        channel: slackChannel(c.channel.target),
+        channel: slackChannel(c.channel.target, process.env.SLACK_CHANNEL_IDS ?? ""),
         text: slackText(c),
       });
-      return { outcome: classifyResult("slack", res) };
+      return { outcome: classifyResult("slack", res, process.env.SLACK_WORKSPACE_URL ?? "") };
     }
     const { owner, repo } = splitRepo(c.channel.target);
     const issue = { owner, repo, title: githubTitle(c), body: githubBody(c) };
+    if (c.attempt > 1) {
+      const existing = await findExistingIssue(who, c);
+      if (existing !== undefined) {
+        return { outcome: { kind: "sent", ...(existing ? { externalUrl: existing } : {}) } };
+      }
+    }
     let res = await createGithubIssue(who, { ...issue, labels: GITHUB_LABELS });
     // Labels are best effort (API F-3): retry once without them inside the same attempt.
     if (!res.successful && LABEL_FAILURE.test(res.error ?? "")) {

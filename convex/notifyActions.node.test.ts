@@ -120,6 +120,39 @@ describe("sendAlert: GitHub", () => {
     });
   });
 
+  it("on a retry reuses an issue an earlier attempt already created instead of filing a second", async () => {
+    const { t, alertId, changeId } = await pendingAlert();
+    fakeComposio.execute.mockResolvedValueOnce(failed("HTTP 503 service unavailable"));
+    await send(t, alertId);
+    fakeComposio.execute.mockReset();
+    fakeComposio.execute.mockResolvedValueOnce(
+      ok({ details: [{ body: `x\n<!-- driftwatch:${changeId} -->`, html_url: ISSUE }] }),
+    );
+    await t.run(async (ctx) => {
+      await ctx.db.patch(alertId, { claimedAt: undefined });
+    });
+    await send(t, alertId);
+    const slugs = fakeComposio.execute.mock.calls.map((c) => c[0] as string);
+    expect(slugs).toEqual(["GITHUB_LIST_REPOSITORY_ISSUES"]);
+    expect(await alertRow(t, alertId)).toMatchObject({ status: "sent", externalUrl: ISSUE });
+  });
+
+  it("on a retry files the issue when none carries the marker", async () => {
+    const { t, alertId } = await pendingAlert();
+    fakeComposio.execute.mockResolvedValueOnce(failed("HTTP 503 service unavailable"));
+    await send(t, alertId);
+    fakeComposio.execute.mockReset();
+    fakeComposio.execute
+      .mockResolvedValueOnce(
+        ok({ details: [{ body: "other", html_url: "https://github.com/a/b/issues/1" }] }),
+      )
+      .mockResolvedValueOnce(ok({ html_url: ISSUE }));
+    await send(t, alertId);
+    const slugs = fakeComposio.execute.mock.calls.map((c) => c[0] as string);
+    expect(slugs).toEqual(["GITHUB_LIST_REPOSITORY_ISSUES", "GITHUB_CREATE_AN_ISSUE"]);
+    expect(await alertRow(t, alertId)).toMatchObject({ status: "sent", externalUrl: ISSUE });
+  });
+
   it("still marks sent when the issue url is not in the response", async () => {
     const { t, alertId } = await pendingAlert();
     fakeComposio.execute.mockResolvedValue(ok({ number: 3 }));
@@ -166,6 +199,23 @@ describe("sendAlert: Slack", () => {
     expect(row.externalUrl).toBeUndefined();
   });
 
+  it("resolves the channel name to its id and stores a permalink", async () => {
+    vi.stubEnv("SLACK_CHANNEL_IDS", "driftwatch-alerts=C0CSU2XHY4F");
+    vi.stubEnv("SLACK_WORKSPACE_URL", "https://team.slack.com/");
+    const { t, alertId } = await pendingAlert({ type: "slack", target: "#driftwatch-alerts" });
+    fakeComposio.execute.mockResolvedValue(ok({ ts: "1797446620.333379", channel: "C0CSU2XHY4F" }));
+    await send(t, alertId);
+    const [, body] = fakeComposio.execute.mock.calls[0] as [
+      string,
+      { arguments: Record<string, unknown> },
+    ];
+    expect(body.arguments["channel"]).toBe("C0CSU2XHY4F");
+    expect(await alertRow(t, alertId)).toMatchObject({
+      status: "sent",
+      externalUrl: "https://team.slack.com/archives/C0CSU2XHY4F/p1797446620333379",
+    });
+  });
+
   it("fails terminally with an invite hint when the user is not in the channel", async () => {
     const { t, alertId, channelId } = await pendingAlert({ type: "slack", target: "C0ABC12345" });
     fakeComposio.execute.mockResolvedValue(failed("not_in_channel"));
@@ -208,10 +258,10 @@ describe("sendAlert: retries and failures", () => {
     await send(t, alertId);
     row = (await alertRow(t, alertId))!;
     expect(row).toMatchObject({ status: "failed", attempts: 3 });
-    expect(fakeComposio.execute).toHaveBeenCalledTimes(3);
+    expect(fakeComposio.execute).toHaveBeenCalledTimes(5); // 3 creates plus a duplicate lookup before attempts 2 and 3
 
     await send(t, alertId);
-    expect(fakeComposio.execute).toHaveBeenCalledTimes(3);
+    expect(fakeComposio.execute).toHaveBeenCalledTimes(5); // 3 creates plus a duplicate lookup before attempts 2 and 3
   });
 
   it("treats a timeout as transient", async () => {

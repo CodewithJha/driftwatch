@@ -112,12 +112,44 @@ function classifyText(text: string, raw: string): Classified {
   return { kind: "retry", reason: clean(raw) };
 }
 
+/** Builds a Slack message permalink from the send response (channel id and ts) and the workspace url. */
+export function slackPermalink(res: ComposioResult, workspaceUrl: string): string | undefined {
+  const base = workspaceUrl.trim().replace(/\/+$/, "");
+  if (!/^https:\/\//.test(base)) return undefined;
+  let data = res.data;
+  if (typeof data === "string") {
+    try {
+      data = JSON.parse(data) as unknown;
+    } catch {
+      return undefined;
+    }
+  }
+  let channel: string | undefined;
+  let ts: string | undefined;
+  const visit = (node: unknown, depth: number) => {
+    if (depth > 4 || node === null || typeof node !== "object") return;
+    const o = node as Record<string, unknown>;
+    const msgTs = typeof o["ts"] === "string" ? o["ts"] : undefined;
+    const ch = typeof o["channel"] === "string" ? o["channel"] : undefined;
+    if (!ts && msgTs && /^\d+\.\d+$/.test(msgTs)) ts = msgTs;
+    if (!channel && ch && /^[CGD][A-Z0-9]+$/.test(ch)) channel = ch;
+    for (const key of ["message", "details", "response_data", "data"]) visit(o[key], depth + 1);
+  };
+  visit(data, 0);
+  if (!channel || !ts) return undefined;
+  return `${base}/archives/${channel}/p${ts.replace(".", "")}`;
+}
+
 /** Maps a returned (non-throwing) tool result to a dispatch decision. API 5.7. */
-export function classifyResult(type: "github" | "slack", res: ComposioResult): Classified {
+export function classifyResult(
+  type: "github" | "slack",
+  res: ComposioResult,
+  workspaceUrl = "",
+): Classified {
   if (res.successful === true) {
-    return type === "github"
-      ? { kind: "sent", externalUrl: extractIssueUrl(res) }
-      : { kind: "sent" };
+    if (type === "github") return { kind: "sent", externalUrl: extractIssueUrl(res) };
+    const link = slackPermalink(res, workspaceUrl);
+    return link ? { kind: "sent", externalUrl: link } : { kind: "sent" };
   }
   const raw = res.error ?? (typeof res.data === "string" ? res.data : "") ?? "";
   return classifyText(

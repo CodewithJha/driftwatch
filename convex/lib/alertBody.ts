@@ -163,23 +163,41 @@ export function githubBody(ctx: AlertContext): string {
   return truncate(parts.join("\n\n"), GITHUB_BODY_MAX);
 }
 
+const SLACK_DIFF_LINES = 8;
+const SLACK_DIFF_CHARS = 700;
+
+/** Sent as markdown_text (standard Markdown, not mrkdwn), so links are [text](url). */
 export function slackText(ctx: AlertContext): string {
   const { change } = ctx;
   const link = safeUrl(ctx.changeUrl);
-  const text = [
-    `*${inertText(oneLine(change.title))}*`,
+  const pageUrl = safeUrl(change.pageUrl);
+  const diffLines = stripControl(ctx.diffPreview)
+    .split("\n")
+    .filter((l) => l.trim() !== "")
+    .slice(0, SLACK_DIFF_LINES);
+  const diff = truncate(diffLines.join("\n"), SLACK_DIFF_CHARS);
+  const body = [
+    `**${inertText(oneLine(change.title))}**`,
     `${inertText(oneLine(change.siteName))} \u00b7 Severity: ${SEVERITY_LABEL[change.severity]}`,
-    `Page: ${safeUrl(change.pageUrl) ?? "(unavailable)"}`,
+    `Page: ${pageUrl ?? "(unavailable)"}`,
     change.summary.trim() === "" ? "" : inertText(truncate(change.summary, SUMMARY_MAX)),
-    link ? `<${link}|View in Driftwatch>` : "",
-  ]
-    .filter((p) => p !== "")
-    .join("\n");
-  return truncate(text, SLACK_TEXT_MAX);
+  ];
+  const tail = link ? [`[View in Driftwatch](${link})`] : [];
+  const fixed = [...body, ...tail].filter((p) => p !== "").join("\n\n");
+  const room = SLACK_TEXT_MAX - fixed.length - 2;
+  const block = diff === "" ? "" : fenced(diff, "diff");
+  const parts = [...body, block.length <= room ? block : "", ...tail].filter((p) => p !== "");
+  return truncate(parts.join("\n\n"), SLACK_TEXT_MAX);
 }
 
-export function slackChannel(target: string): string {
-  return target.replace(/^#/, "");
+/** Maps "#name" or "name" to a channel id through SLACK_CHANNEL_IDS ("name=C123,other=C456"); ids pass through. */
+export function slackChannel(target: string, idMap = ""): string {
+  const name = target.replace(/^#/, "");
+  for (const pair of idMap.split(",")) {
+    const [key, id] = pair.split("=").map((s) => s.trim());
+    if (key && id && key.replace(/^#/, "") === name) return id;
+  }
+  return name;
 }
 
 export function splitRepo(target: string): { owner: string; repo: string } {

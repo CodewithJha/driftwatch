@@ -583,4 +583,3 @@ describe("real response fixtures", () => {
     if (page.ok) expect(page.markdown.startsWith("# Changelog")).toBe(true);
   });
 });
-

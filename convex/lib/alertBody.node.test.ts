@@ -150,8 +150,21 @@ describe("slackText", () => {
     expect(text).not.toContain("<@U123>");
     expect(text).toContain("&lt;b&gt;");
     expect(text).toContain("&amp;");
-    expect(text).toContain("<https://app.example.com/changes/chg123|View in Driftwatch>");
+    expect(text).toContain("[View in Driftwatch](https://app.example.com/changes/chg123)");
     expect(text).toContain("Severity: High");
+  });
+  it("formats site, page, severity, summary, diff excerpt and link", () => {
+    const text = slackText(ctx());
+    expect(text).toContain("**Removed v1 endpoint**");
+    expect(text).toContain("Example Docs \u00b7 Severity: High");
+    expect(text).toContain("Page: https://docs.example.com/changelog");
+    expect(text).toContain("The v1 endpoint is gone.");
+    expect(text).toContain("```diff\n-old line\n+new line\n```");
+  });
+  it("drops the diff rather than overflow the limit", () => {
+    const text = slackText(ctx({ diffPreview: "+x".repeat(600) }, { summary: "s".repeat(990) }));
+    expect(text.length).toBeLessThanOrEqual(SLACK_TEXT_MAX);
+    expect(text).toContain("View in Driftwatch");
   });
 });
 
@@ -160,6 +173,11 @@ describe("helpers", () => {
     expect(splitRepo("me/my.repo")).toEqual({ owner: "me", repo: "my.repo" });
     expect(slackChannel("#general")).toBe("general");
     expect(slackChannel("C0ABC12345")).toBe("C0ABC12345");
+    const map = "driftwatch-alerts=C0CSU2XHY4F, other=C9";
+    expect(slackChannel("#driftwatch-alerts", map)).toBe("C0CSU2XHY4F");
+    expect(slackChannel("driftwatch-alerts", map)).toBe("C0CSU2XHY4F");
+    expect(slackChannel("C0CSU2XHY4F", map)).toBe("C0CSU2XHY4F");
+    expect(slackChannel("#unmapped", map)).toBe("unmapped");
   });
   it("redacts token shapes", () => {
     expect(redactTokens("x ghp_abcdef1234 y xoxb-123-abc Bearer abc.def")).toBe(
