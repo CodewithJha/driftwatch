@@ -29,6 +29,7 @@ beforeEach(() => {
 
 describe("initSentry", () => {
   it("is disabled without a DSN", () => {
+    vi.stubEnv("VITE_SENTRY_DSN", "");
     expect(initSentry(undefined)).toBe(false);
     expect(initSentry("")).toBe(false);
     expect(mocks.init).not.toHaveBeenCalled();
