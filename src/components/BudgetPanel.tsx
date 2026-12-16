@@ -1,6 +1,6 @@
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
-import { BUDGET_STATE_COPY } from "../lib/budgetGate";
+import { budgetStateLine } from "../lib/budgetGate";
 import { BudgetMeter } from "./BudgetMeter";
 import { Progress, RelativeTime, Skeleton } from "./ui";
 
@@ -17,6 +17,7 @@ export function BudgetPanel({ ownerKey }: { ownerKey: string }) {
       </div>
     );
   }
+  const stateLine = budgetStateLine(budget);
   const guardTone =
     budget.dailyRemaining <= 0
       ? "error"
@@ -30,9 +31,8 @@ export function BudgetPanel({ ownerKey }: { ownerKey: string }) {
   return (
     <div className="budget">
       <BudgetMeter budget={budget} />
-      <p className={`state-line state-line--${budget.state}`}>
-        <span className="chip">{budget.state.replace("_", " ")}</span>{" "}
-        {BUDGET_STATE_COPY[budget.state]}
+      <p className={`state-line state-line--${stateLine.tone}`}>
+        <span className="chip">{stateLine.label}</span> {stateLine.copy}
       </p>
       <dl className="kv">
         <dt>Used</dt>

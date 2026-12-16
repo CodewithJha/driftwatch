@@ -47,6 +47,18 @@ describe("BudgetPanel", () => {
     expect(screen.getByText(/Everything is on/)).toBeInTheDocument();
   });
 
+  it("does not say everything is on when the daily cap is reached", () => {
+    show({ ...BUDGET, creditsToday: 85, dailyRemaining: 0 });
+    expect(screen.queryByText(/Everything is on/)).not.toBeInTheDocument();
+    expect(screen.getByText(/daily credit limit is reached/i)).toBeInTheDocument();
+  });
+
+  it("shows the exhausted state when the total cap is reached", () => {
+    show({ ...BUDGET, used: 850, spendable: 0, state: "exhausted", dailyRemaining: 0 });
+    expect(screen.queryByText(/Everything is on/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Credits are used up/)).toBeInTheDocument();
+  });
+
   it("shows the daily guard and what is left today", () => {
     show(BUDGET);
     expect(screen.getByText(/Credits today \(2026-12-15 UTC\)/)).toBeInTheDocument();

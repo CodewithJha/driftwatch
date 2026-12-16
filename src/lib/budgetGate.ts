@@ -30,6 +30,31 @@ export const BUDGET_STATE_COPY: Record<BudgetStatus["state"], string> = {
   paused: "Scanning is paused by the operator. Reading still works.",
 };
 
+/**
+ * The state line shown in the budget panel. The pool state only reflects the total
+ * credits, so a reached daily cap is reported here as its own guarded state.
+ */
+export function budgetStateLine(budget: BudgetStatus): {
+  label: string;
+  copy: string;
+  tone: string;
+} {
+  if (budget.state === "ok" || budget.state === "slow" || budget.state === "manual_only") {
+    if (budget.dailyRemaining <= 0) {
+      return {
+        label: "daily limit",
+        tone: "exhausted",
+        copy: "The daily credit limit is reached. Scans and new sites wait until 00:00 UTC. You can still read everything.",
+      };
+    }
+  }
+  return {
+    label: budget.state.replace("_", " "),
+    copy: BUDGET_STATE_COPY[budget.state],
+    tone: budget.state,
+  };
+}
+
 export const BUDGET_STATE_TITLE: Record<BudgetStatus["state"], string> = {
   ok: "Credits are fine",
   slow: "Credits are getting low",
