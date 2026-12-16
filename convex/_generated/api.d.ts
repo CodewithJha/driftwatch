@@ -1,6 +1,6 @@
 /* eslint-disable */
 /**
- * Generated `api` utilities.
+ * Generated `api` utility.
  *
  * THIS CODE IS AUTOMATICALLY GENERATED.
  *
@@ -10,20 +10,14 @@
 
 import type * as budget from "../budget.js";
 import type * as changes from "../changes.js";
+import type * as composioClient from "../composioClient.js";
 import type * as crons from "../crons.js";
 import type * as discoveryActions from "../discoveryActions.js";
 import type * as extractActions from "../extractActions.js";
 import type * as firecrawlClient from "../firecrawlClient.js";
-import type * as composioClient from "../composioClient.js";
-import type * as notify from "../notify.js";
-import type * as notifyActions from "../notifyActions.js";
-import type * as owners from "../owners.js";
-import type * as scan from "../scan.js";
-import type * as scanActions from "../scanActions.js";
-import type * as sites from "../sites.js";
 import type * as lib_actionHelpers from "../lib/actionHelpers.js";
-import type * as lib_auth from "../lib/auth.js";
 import type * as lib_alertBody from "../lib/alertBody.js";
+import type * as lib_auth from "../lib/auth.js";
 import type * as lib_budgetCheck from "../lib/budgetCheck.js";
 import type * as lib_budgetState from "../lib/budgetState.js";
 import type * as lib_composioResult from "../lib/composioResult.js";
@@ -45,26 +39,30 @@ import type * as lib_searchText from "../lib/searchText.js";
 import type * as lib_sentryNode from "../lib/sentryNode.js";
 import type * as lib_validators from "../lib/validators.js";
 import type * as lib_withSentry from "../lib/withSentry.js";
+import type * as notify from "../notify.js";
+import type * as notifyActions from "../notifyActions.js";
+import type * as owners from "../owners.js";
+import type * as scan from "../scan.js";
+import type * as scanActions from "../scanActions.js";
+import type * as sites from "../sites.js";
 
-import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
+import type {
+  ApiFromModules,
+  FilterApi,
+  FunctionReference,
+} from "convex/server";
 
 declare const fullApi: ApiFromModules<{
   budget: typeof budget;
   changes: typeof changes;
+  composioClient: typeof composioClient;
   crons: typeof crons;
   discoveryActions: typeof discoveryActions;
   extractActions: typeof extractActions;
   firecrawlClient: typeof firecrawlClient;
-  composioClient: typeof composioClient;
-  notify: typeof notify;
-  notifyActions: typeof notifyActions;
-  owners: typeof owners;
-  scan: typeof scan;
-  scanActions: typeof scanActions;
-  sites: typeof sites;
   "lib/actionHelpers": typeof lib_actionHelpers;
-  "lib/auth": typeof lib_auth;
   "lib/alertBody": typeof lib_alertBody;
+  "lib/auth": typeof lib_auth;
   "lib/budgetCheck": typeof lib_budgetCheck;
   "lib/budgetState": typeof lib_budgetState;
   "lib/composioResult": typeof lib_composioResult;
@@ -86,8 +84,38 @@ declare const fullApi: ApiFromModules<{
   "lib/sentryNode": typeof lib_sentryNode;
   "lib/validators": typeof lib_validators;
   "lib/withSentry": typeof lib_withSentry;
+  notify: typeof notify;
+  notifyActions: typeof notifyActions;
+  owners: typeof owners;
+  scan: typeof scan;
+  scanActions: typeof scanActions;
+  sites: typeof sites;
 }>;
 
-export declare const api: FilterApi<typeof fullApi, FunctionReference<any, "public">>;
-export declare const internal: FilterApi<typeof fullApi, FunctionReference<any, "internal">>;
+/**
+ * A utility for referencing Convex functions in your app's public API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = api.myModule.myFunction;
+ * ```
+ */
+export declare const api: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "public">
+>;
+
+/**
+ * A utility for referencing Convex functions in your app's internal API.
+ *
+ * Usage:
+ * ```js
+ * const myFunctionReference = internal.myModule.myFunction;
+ * ```
+ */
+export declare const internal: FilterApi<
+  typeof fullApi,
+  FunctionReference<any, "internal">
+>;
+
 export declare const components: {};
