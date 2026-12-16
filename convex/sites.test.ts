@@ -572,6 +572,7 @@ describe("sites.requestRescan", () => {
     const siteId = await insertSite(t, { status: "error", lastError: "map failed" });
     expect(await t.mutation(api.sites.requestRescan, { ownerKey: OWNER, siteId })).toEqual({
       runId: null,
+      restarted: "discovery",
     });
     const site = await t.run((ctx) => ctx.db.get(siteId));
     expect(site).toMatchObject({ status: "discovering" });
@@ -585,9 +586,20 @@ describe("sites.requestRescan", () => {
     await insertPage(t, siteId, { pageStatus: "pending", lastContentHash: undefined });
     expect(await t.mutation(api.sites.requestRescan, { ownerKey: OWNER, siteId })).toEqual({
       runId: null,
+      restarted: "baseline",
     });
     expect((await t.run((ctx) => ctx.db.get(siteId)))!.status).toBe("baselining");
     expect(await scheduledNames(t)).toEqual(["discoveryActions:captureBaseline"]);
+  });
+
+  it("refuses an error site that has pages but none selected", async () => {
+    const t = await setup();
+    const siteId = await insertSite(t, { status: "error" });
+    await insertPage(t, siteId, { selected: false });
+    expect(await errorCode(t.mutation(api.sites.requestRescan, { ownerKey: OWNER, siteId }))).toBe(
+      "STATE_CONFLICT",
+    );
+    expect((await t.run((ctx) => ctx.db.get(siteId)))!.status).toBe("error");
   });
 
   it("scans an error site that already has baselines", async () => {

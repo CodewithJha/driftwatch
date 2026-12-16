@@ -32,6 +32,7 @@ export function RescanButton({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [started, setStarted] = useState(false);
+  const [restarted, setRestarted] = useState<"discovery" | "baseline" | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [quota, setQuota] = useState(false);
 
@@ -58,7 +59,8 @@ export function RescanButton({
     setError(null);
     setStarted(false);
     rescan({ ownerKey, siteId })
-      .then(() => {
+      .then((r) => {
+        setRestarted(r.restarted ?? null);
         setStarted(true);
         onStarted?.();
       })
@@ -90,7 +92,11 @@ export function RescanButton({
       {reason && !running ? <span className="btn-hint">{reason}</span> : null}
       {started ? (
         <span role="status" className="btn-hint">
-          scan scheduled
+          {restarted === "discovery"
+            ? "looking for pages again"
+            : restarted === "baseline"
+              ? "taking the first snapshot again"
+              : "scan scheduled"}
         </span>
       ) : null}
       {error ? (

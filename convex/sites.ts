@@ -284,7 +284,7 @@ export const selectPages = mutation({
 
 export const requestRescan = mutation({
   args: { ownerKey: v.string(), siteId: v.id("sites") },
-  handler: async (ctx, a): Promise<{ runId: Id<"scanRuns"> | null }> => {
+  handler: async (ctx, a): Promise<{ runId: Id<"scanRuns"> | null; restarted?: "discovery" | "baseline" }> => {
     const now = Date.now();
     const owner = await rolledOwner(ctx, await requireOwner(ctx, a.ownerKey), now);
     const site = await ctx.db.get(a.siteId);
@@ -338,7 +338,10 @@ export const requestRescan = mutation({
           siteId: site._id,
         });
       }
-      return { runId: null };
+      return { runId: null, restarted: rediscover ? "discovery" : "baseline" };
+    }
+    if (targets.length === 0) {
+      throw fail("STATE_CONFLICT", "No pages are selected for this site. Select pages first.");
     }
 
     const lock = await acquireScanLockHelper(ctx, a.siteId, "manual");
