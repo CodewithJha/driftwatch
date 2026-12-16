@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { ConstellationHero } from "./landing/ConstellationHero";
+import { HeroVisual } from "./landing/HeroVisual";
 
-/** Landing hero: headline and actions beside the interactive constellation. */
+/** Landing hero: headline and actions beside the torn-page visual. */
 export function Masthead({ changeCount }: { changeCount?: number }) {
   return (
     <header className="mast">
@@ -25,7 +25,7 @@ export function Masthead({ changeCount }: { changeCount?: number }) {
             </a>
           </div>
         </div>
-        <ConstellationHero />
+        <HeroVisual />
       </div>
       <div className="tape" aria-hidden="true" />
       {changeCount !== undefined && changeCount > 0 ? (

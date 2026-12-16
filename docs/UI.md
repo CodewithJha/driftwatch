@@ -33,7 +33,7 @@ Redesign of 2026-12-15. The earlier "Drum recorder" direction (ruled paper, seis
 
 ### 2.0 Concept: "Fault tape"
 
-Driftwatch is a **hazard-tape control room for documentation**. The mood is a night-shift monitoring wall: near-black ink, bone-white type, and one loud signal orange that appears only where something has drifted. Acid lime marks added lines. The product's one job, spotting a breaking change, is drawn as a *fault line*: a diagonal tape stripe, a needle that swings into the red zone, a node on a 3D constellation that starts pulsing.
+Driftwatch is a **hazard-tape control room for documentation**. The mood is a night-shift monitoring wall: near-black ink, bone-white type, and one loud signal orange that appears only where something has drifted. Acid lime marks added lines. The product's one job, spotting a breaking change, is drawn as a *fault line*: a diagonal tape stripe, a needle that swings into the red zone, a doc page that tears open at the changed line.
 
 Three ideas carry the whole look:
 
@@ -41,7 +41,7 @@ Three ideas carry the whole look:
 2. **Chunky and pixel.** A wide, heavy display face (Unbounded) for headlines, hard-edged pixel notches and a pixel face (Silkscreen) for tags and counters, mono for evidence. It reads as a serious tool that has a sense of humour.
 3. **Always alive.** One ambient WebGL scene runs continuously and reacts to the user (2.6). Everything else animates with a short, springy, purposeful motion (2.7).
 
-First second on the landing screen: a huge orange-on-ink headline over a slowly warping dithered field, a constellation of doc sites floating at the right with one node pulsing, hazard tape slicing diagonally under the hero, and numbers ticking up. No illustration pack, no gradient hero, no sparkle, no glowing orb.
+First second on the landing screen: a huge orange-on-ink headline over a slowly warping dithered field, a docs page tearing open at the right where a breaking change lands, hazard tape slicing diagonally under the hero, and numbers ticking up. No illustration pack, no gradient hero, no sparkle, no glowing orb.
 
 Rejected alternatives: pastel editorial paper (too safe), purple-blue "AI" gradients (banned), a pure 8-bit game skin (would fight dense diffs; kept only as an accent layer).
 
@@ -116,18 +116,15 @@ Scale: 12, 13, 14, 16, 20, 24, 28, 36, 48 and a fluid hero size up to 6.5 rem. D
 
 A fixed, full-viewport **dithered shader field** (`@paper-design/shaders-react` `Dithering`, warp pattern, 4x4 Bayer, 3 px cells) in two near-ink colours, so it reads as slowly moving grain, not as colour. It sits behind everything at `z-index: -1`, is lazy loaded, caps its pixel count, stops when the tab is hidden, and is replaced by a hand-drawn SVG dot grid (the static frame) for reduced motion, Save-Data, or no WebGL. Surfaces on top are opaque `--surface`, so readability never depends on the shader.
 
-### 2.6 Always-animating interactive centerpiece (3D constellation)
+### 2.6 Always-animating interactive centerpiece (torn page)
 
-Built in step 2 with `three`, `@react-three/fiber` and `@react-three/drei`, lazy loaded. A constellation of watched doc sites floats in 3D as nodes linked by thin lines.
+A docs page (`payments-api`, a parameter table) drawn to a 2D canvas at runtime and warped by a fragment shader on a raw WebGL quad (`TornPage.tsx`, lazy loaded, about 4 KB gzip). One row, `timeout 30s` to `10s`, is the drift: the page slices into shifted bands with an RGB split around it and a signal-orange crack with a tape-yellow edge opens to show the new value in acid.
 
-- Ambient: slow orbit, nodes bob, drift pulses travel along links. It never stops while visible.
-- Cursor: the whole field leans toward the pointer and the nearest nodes bend toward it.
-- Scroll: scroll progress rotates and pulls the camera back.
-- Hover: a node scales up and reveals its drift (site name, severity, one-line change) in a pixel-framed label.
-- Click: a ripple ring and scattering particles; clicking a node opens its site.
-- Drag: nodes are draggable (drei `DragControls`/pointer events) and spring back to their orbit on release.
-- Perf: DPR capped at 1.5, `frameloop="demand"` or paused with `IntersectionObserver` and `visibilitychange`, instanced meshes for particles.
-- Fallback: reduced motion or no WebGL shows a static SVG frame of the constellation with the same labels, and the sites stay reachable as a plain list.
+- Ambient: the page sways, the crack breathes, and a scan line sweeps. A tear fires by itself every 6 s while nobody is touching it (touch devices stop after three).
+- Cursor and touch-drag: the page bulges toward the pointer, the crack follows it and widens.
+- Click or tap: a shockwave ring from the point and a hit that jolts the bands, settling in about 700 ms.
+- Perf: DPR capped at 1.5 (1.25 on coarse pointers), the loop runs only while on screen and the tab is visible, half rate when idle, texture redrawn on resize, mounted after idle and after fonts load.
+- Fallback: `StaticTornPage` (inline SVG of the rest pose) is the first paint and is used for reduced motion, Save-Data, no WebGL and a lost context. The sites stay reachable as the legend links.
 
 ### 2.7 Motion system
 
@@ -143,7 +140,7 @@ Patterns: scroll-triggered reveals (motion `whileInView`), number tickers that c
 
 | Screen | Visual components |
 |---|---|
-| Landing and timeline | Hero with the 3D constellation, hazard-tape divider, animated stats (ticker), marquee of watched docs, a 5-step pipeline scroll story (map, crawl, watch, extract, alert) with an animated beam from Firecrawl to Convex to Composio, bento grid of features, before/after diff morph |
+| Landing and timeline | Hero with the torn-page visual, hazard-tape divider, animated stats (ticker), marquee of watched docs, a 5-step pipeline scroll story (map, crawl, watch, extract, alert) with an animated beam from Firecrawl to Convex to Composio, bento grid of features, before/after diff morph |
 | Feed rows | Severity gauge chip, kind icon, pixel badge for the short id, spotlight hover |
 | Add site | Discovery shown as pixel progress bar plus a map of found pages filling in; credit estimate as a number ticker |
 | Sites and site detail | Per-site severity gauge, run history as a bar sparkline, status as icon plus pixel badge |

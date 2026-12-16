@@ -22,9 +22,6 @@ How the code was adapted: these libraries ship as Tailwind and shadcn registry s
 | Package | Link | License | Use |
 |---|---|---|---|
 | `@paper-design/shaders-react` 0.0.84 | https://github.com/paper-design/shaders | Apache-2.0 | Dithering shader background (`ShaderBackdrop`) |
-| `three` 0.187 | https://threejs.org | MIT | 3D engine for the constellation (step 2) |
-| `@react-three/fiber` 9.8 | https://github.com/pmndrs/react-three-fiber | MIT | React renderer for three (step 2) |
-| `@react-three/drei` 10.7 | https://github.com/pmndrs/drei | MIT | Helpers: drag controls, text, billboards (step 2) |
 | `motion` 15 | https://motion.dev | MIT | Springs, in-view triggers, the gauge needle, tickers |
 | `lucide-react` 1.92 | https://lucide.dev | ISC | Icon set (re-exported subset in `fx/icons.ts`) |
 
@@ -51,7 +48,7 @@ Removed: Fraunces and Space Grotesk. Not used by design: Inter, Geist, Poppins, 
 | `src/components/fx/BentoGrid.tsx` | Magic UI, Bento Grid | MIT | Grid with spans; no Tailwind |
 | `src/components/fx/SpotlightCard.tsx` | Aceternity UI, Card Spotlight; Magic UI, Magic Card | MIT | Pointer position written to CSS variables; ours reveals an orange border and a dot grid instead of a soft radial glow |
 | `src/components/fx/PixelAccent.tsx` | 8bitcn (pixel borders, retro progress) | MIT | Clip-path stepped corners and hard shadow; Silkscreen text |
-| `src/components/landing/Constellation3D.tsx` | Original, built on `three` and `@react-three/fiber`/`drei` (MIT) | MIT deps | Drag-to-move and spring-back are our own; no code copied from drei examples |
+| `src/components/landing/TornPage.tsx`, `tornPage.glsl.ts`, `drawDocPage.ts`, `StaticTornPage.tsx` | Original. Raw WebGL quad (no library) with a fragment shader; technique ideas only (texture-warp glitch, band slicing) | n/a | Replaces the 3D constellation; `three`, `@react-three/fiber` and `@react-three/drei` were removed from package.json |
 | `src/components/landing/logos.tsx` (Convex mark) | simple-icons, https://simpleicons.org | CC0-1.0 | Path data copied; the mark is a Convex, Inc. trademark and only names the service. Firecrawl and Composio are not in simple-icons, so the flame and hexagon are our own neutral stand-ins, not the vendors' logos |
 | `src/components/landing/StackStrip.tsx` | Uses Magic UI Animated Beam (see above) | MIT | Firecrawl to Convex to Composio |
 | `src/components/landing/PipelineStory.tsx`, `Illustrations.tsx` | Original; scroll-in reveal idea after Aceternity UI "Sticky Scroll Reveal" | MIT | Five SVG illustrations animated with CSS |
@@ -78,3 +75,4 @@ Full write-up: [HERO_VISUAL_OPTIONS.md](./HERO_VISUAL_OPTIONS.md). The 3D box co
 
 Also checked: Aceternity UI, Magic UI, Cult UI, Spell UI, Smooth UI, 8bitcn (all MIT, 2D components only, no hero-scale 3D); Codrops demos, MIT unless a demo says otherwise (https://tympanus.net/codrops/licensing/), used as technique reference only; `@react-three/postprocessing` (MIT, depends on `postprocessing`, Zlib), rejected for the extra dependency; free Spline scenes, rejected because they load from a third-party origin (SECURITY 9). No code is copied from any of these. Attribution: none is required for techniques, and npm packages keep their own license files.
 
+Built (2026-12-16): option A shipped as a raw WebGL quad instead of `ShaderMount`, so the page texture, pointer uniforms and the context-loss handling stay in one small file with no library dependency. All shader, page-drawing and fallback code is original. No source was borrowed, so there is no new license to carry. `three`, `@react-three/fiber`, `@react-three/drei` and `@types/three` were removed because nothing else imported them.

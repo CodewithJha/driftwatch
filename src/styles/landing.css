@@ -70,7 +70,7 @@
   }
 }
 
-/* ---------- Constellation ---------- */
+/* ---------- Hero visual (torn page) ---------- */
 .sky {
   min-width: 0;
 }
@@ -83,40 +83,65 @@
   background: var(--bg);
   overflow: hidden;
 }
-.sky-stage canvas {
+.sky-canvas {
+  position: absolute;
+  inset: 0;
   display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  touch-action: pan-y;
+  cursor: crosshair;
+  transition: opacity var(--dur-enter) var(--ease-out);
+}
+.sky-stage[data-live="true"] .sky-canvas {
+  opacity: 1;
 }
 .sky-static {
   width: 100%;
   height: 100%;
 }
-.sky-line {
-  stroke: var(--rule);
-  stroke-width: 1;
-  opacity: 0.6;
+.tp-ink {
+  fill: var(--bg);
 }
-.sky-dot {
-  fill: var(--fg);
+.tp-paper {
+  fill: #151513;
 }
-.sky-dot--high,
-.sky-ring {
-  fill: var(--signal);
-}
-.sky-dot--medium {
-  fill: var(--tape);
-}
-.sky-dot--low {
-  fill: var(--mint);
-}
-.sky-ring {
-  fill: none;
-  stroke: var(--signal);
-  stroke-width: 1.5;
-}
-.sky-text {
+.tp-head {
   fill: var(--fg);
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 28px;
+  font-weight: 700;
+  dominant-baseline: central;
+}
+.tp-sub,
+.tp-cell,
+.tp-name,
+.tp-old,
+.tp-new {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  dominant-baseline: central;
+}
+.tp-sub,
+.tp-cell {
+  fill: var(--fg-muted);
+}
+.tp-name {
+  fill: var(--fg);
+}
+.tp-old {
+  fill: var(--del-fg);
+  text-decoration: line-through;
+}
+.tp-new {
+  fill: var(--acid);
+  font-weight: 700;
+}
+.tp-crack {
+  fill: #0b0b0a;
+  stroke: var(--signal);
+  stroke-width: 3;
 }
 .sky-hint {
   position: absolute;
@@ -129,34 +154,6 @@
   text-transform: uppercase;
   color: var(--fg-muted);
   pointer-events: none;
-}
-.sky-label {
-  display: grid;
-  gap: 2px;
-  min-width: 11rem;
-  margin-top: -4.2rem;
-  padding: var(--space-2) var(--space-3);
-  background: var(--bg);
-  border: 2px solid var(--fg);
-  box-shadow: 4px 4px 0 var(--rule);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--fg);
-  white-space: nowrap;
-}
-.sky-label--drift {
-  border-color: var(--signal);
-  box-shadow: 4px 4px 0 var(--signal);
-}
-.sky-label-name {
-  font-weight: 700;
-}
-.sky-label-sev {
-  font-family: var(--font-pixel);
-  color: var(--signal);
-}
-.sky-label-line {
-  color: var(--fg-muted);
 }
 .sky-legend {
   display: grid;
@@ -650,10 +647,6 @@
   font-family: var(--font-pixel);
   font-size: var(--text-xs);
   color: var(--acid);
-}
-.sky-stage canvas {
-  position: absolute;
-  inset: 0;
 }
 .bento-body p {
   margin: 0 0 var(--space-3);
