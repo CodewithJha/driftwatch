@@ -15,7 +15,7 @@ import { Settings } from "./routes/Settings";
 export default function App() {
   const ownerKey = getOwnerKey();
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <OwnerGate ownerKey={ownerKey}>
         <AppShell ownerKey={ownerKey}>
           <RouteAnnouncer />
