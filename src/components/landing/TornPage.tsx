@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { drawDocPage } from "./drawDocPage";
 import { CRACK_Y } from "./pageLayout";
-import { FRAG, VERT } from "./tornPage.glsl";
+import { PAGE_W, PIVOT_Y, VERT, makeFrag } from "./tornPage.glsl";
 
 interface Props {
   /** False while offscreen or the tab is hidden; the loop stops. */
@@ -11,7 +11,7 @@ interface Props {
 }
 
 const IDLE_AFTER_MS = 2000;
-const AUTO_HIT_EVERY_S = 6;
+const AUTO_HIT_EVERY_S = 7;
 
 function compile(gl: WebGLRenderingContext, type: number, src: string): WebGLShader {
   const sh = gl.createShader(type);
@@ -55,11 +55,12 @@ export default function TornPage({ running, onReady, onFail }: Props) {
       return;
     }
 
+    const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
     let program: WebGLProgram;
     try {
       program = gl.createProgram();
       gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERT));
-      gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAG));
+      gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, makeFrag(coarse ? 12 : 22)));
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error("link");
     } catch {
@@ -83,19 +84,27 @@ export default function TornPage({ running, onReady, onFail }: Props) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
     const u = (n: string) => gl.getUniformLocation(program, n);
-    const uRes = u("u_res");
-    const uPointer = u("u_pointer");
-    const uClick = u("u_click");
-    const uTime = u("u_time");
-    const uTear = u("u_tear");
-    const uHit = u("u_hit");
-    const uCrack = u("u_crackY");
-    gl.uniform1f(uCrack, CRACK_Y);
+    const uni = {
+      res: u("u_res"),
+      time: u("u_time"),
+      hit: u("u_hit"),
+      open: u("u_open"),
+      tear: u("u_tear"),
+      gap: u("u_gap"),
+      ang: u("u_ang"),
+      rot: u("u_rot"),
+      c: u("u_c"),
+      ptr: u("u_ptr"),
+      click: u("u_click"),
+      shake: u("u_shake"),
+      gapA: u("u_gapA"),
+      gapB: u("u_gapB"),
+    };
 
-    const coarse = window.matchMedia?.("(pointer: coarse)").matches ?? false;
     const dprCap = coarse ? 1.25 : 1.5;
     const pageCanvas = document.createElement("canvas");
 
+    const REST_OPEN = 0.5;
     const s = {
       t: 0,
       last: 0,
@@ -103,6 +112,9 @@ export default function TornPage({ running, onReady, onFail }: Props) {
       lost: false,
       ready: false,
       sized: false,
+      w: 2,
+      h: 2,
+      // Pointer in stage fractions (y down), smoothed.
       px: 0.5,
       py: CRACK_Y,
       tx: 0.5,
@@ -112,6 +124,11 @@ export default function TornPage({ running, onReady, onFail }: Props) {
       tear: 0,
       tearTarget: 0,
       hit: 0,
+      open: REST_OPEN,
+      openTarget: REST_OPEN,
+      openRate: 5,
+      healAt: 0,
+      reopenAt: 0,
       lastInput: -1e9,
       nextAuto: 2.5,
       autos: 0,
@@ -123,21 +140,79 @@ export default function TornPage({ running, onReady, onFail }: Props) {
       const h = Math.max(2, Math.round(host.clientHeight * dpr));
       canvas.width = w;
       canvas.height = h;
+      s.w = w;
+      s.h = h;
       gl.viewport(0, 0, w, h);
-      gl.uniform2f(uRes, w, h);
-      drawDocPage(pageCanvas, w, h);
+      gl.uniform2f(uni.res, w, h);
+      drawDocPage(pageCanvas, Math.max(2, Math.round(Math.min(w, h) * 0.9)));
       gl.bindTexture(gl.TEXTURE_2D, tex);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pageCanvas);
       s.sized = true;
     };
 
+    /** Stage fractions to shader screen space (y up, units of the short side). */
+    const toScreen = (fx: number, fy: number): [number, number] => {
+      const m = Math.min(s.w, s.h);
+      return [((2 * fx - 1) * s.w) / m, (-(2 * fy - 1) * s.h) / m];
+    };
+
     const draw = () => {
       if (!s.sized || s.lost) return;
-      gl.uniform2f(uPointer, s.px, s.py);
-      gl.uniform2f(uClick, s.cx, s.cy);
-      gl.uniform1f(uTime, s.t);
-      gl.uniform1f(uTear, s.tear);
-      gl.uniform1f(uHit, s.hit);
+      const tearS = s.tear;
+      const ay = 0.2 + 0.08 * Math.sin(s.t * 0.37) - (s.px - 0.5) * 0.4 * tearS;
+      const ax = -0.2 + 0.04 * Math.sin(s.t * 0.5 + 1) - (s.py - 0.5) * 0.25 * tearS;
+      const cx = Math.cos(ax);
+      const sx = Math.sin(ax);
+      const cy = Math.cos(ay);
+      const sy = Math.sin(ay);
+      // World = Ry * Rx * page, stored column-major.
+      const M = [
+        [cy, sy * sx, sy * cx],
+        [0, cx, -sx],
+        [-sy, cy * sx, cy * cx],
+      ] as const;
+      const c = [
+        0.02 * Math.sin(s.t * 0.6),
+        0.03 * Math.sin(s.t * 0.8),
+        0.05 * Math.sin(s.t * 0.5),
+      ];
+      const project = (x: number, y: number): [number, number] => {
+        const wx = M[0][0] * x + M[0][1] * y + c[0]!;
+        const wy = M[1][0] * x + M[1][1] * y + c[1]!;
+        const wz = M[2][0] * x + M[2][1] * y + c[2]!;
+        const k = 3 / (3 - wz);
+        return [wx * k, wy * k];
+      };
+      const half = PAGE_W * 0.47;
+      const [ax0, ay0] = project(-half, PIVOT_Y);
+      const [bx0, by0] = project(half, PIVOT_Y);
+      const amp = s.hit * s.hit * 0.025;
+      const [px, py] = toScreen(s.px, s.py);
+      const [kx, ky] = toScreen(s.cx, s.cy);
+
+      gl.uniformMatrix3fv(uni.rot, false, [
+        M[0][0],
+        M[1][0],
+        M[2][0],
+        M[0][1],
+        M[1][1],
+        M[2][1],
+        M[0][2],
+        M[1][2],
+        M[2][2],
+      ]);
+      gl.uniform3f(uni.c, c[0]!, c[1]!, c[2]!);
+      gl.uniform2f(uni.ptr, px, py);
+      gl.uniform2f(uni.click, kx, ky);
+      gl.uniform2f(uni.shake, Math.sin(s.t * 83) * amp, Math.cos(s.t * 71) * amp * 0.7);
+      gl.uniform2f(uni.gapA, ax0, ay0);
+      gl.uniform2f(uni.gapB, bx0, by0);
+      gl.uniform1f(uni.time, s.t);
+      gl.uniform1f(uni.tear, s.tear);
+      gl.uniform1f(uni.hit, s.hit);
+      gl.uniform1f(uni.open, s.open);
+      gl.uniform1f(uni.gap, PAGE_W * (0.008 + 0.052 * s.open));
+      gl.uniform1f(uni.ang, 0.04 + 0.16 * s.open);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (!s.ready) {
         s.ready = true;
@@ -145,13 +220,22 @@ export default function TornPage({ running, onReady, onFail }: Props) {
       }
     };
 
+    /** The page breaks further, then heals to a hairline, then tears open again. */
+    const breakPage = () => {
+      s.hit = 1;
+      s.openTarget = 1;
+      s.openRate = 18;
+      s.healAt = s.t + 0.9;
+      s.reopenAt = s.t + 3.4;
+    };
+
     const frame = (now: number) => {
       s.raf = 0;
       if (!runningRef.current || s.lost) return;
       s.raf = requestAnimationFrame(frame);
       const idle = now - s.lastInput > IDLE_AFTER_MS && s.hit < 0.01;
-      // The idle sway reads the same at half rate.
-      if (idle && now - s.last < 30) return;
+      // Phones run the idle motion at half rate.
+      if (coarse && idle && now - s.last < 30) return;
       const dt = s.last ? Math.min((now - s.last) / 1000, 0.1) : 0.016;
       s.last = now;
       s.t += dt;
@@ -160,16 +244,28 @@ export default function TornPage({ running, onReady, onFail }: Props) {
       s.px += (s.tx - s.px) * k;
       s.py += (s.ty - s.py) * k;
       s.tear += (s.tearTarget - s.tear) * (1 - Math.exp(-dt * 6));
-      s.hit = s.hit < 0.01 ? 0 : s.hit * Math.exp(-dt * 4.5);
+      s.hit = s.hit < 0.01 ? 0 : s.hit * Math.exp(-dt * 3.2);
+      if (s.healAt && s.t > s.healAt) {
+        s.healAt = 0;
+        s.openTarget = 0.05;
+        s.openRate = 2.4;
+      }
+      if (s.reopenAt && s.t > s.reopenAt) {
+        s.reopenAt = 0;
+        s.openTarget = REST_OPEN;
+        s.openRate = 6;
+        s.hit = Math.max(s.hit, 0.5);
+      }
+      s.open += (s.openTarget - s.open) * (1 - Math.exp(-dt * s.openRate));
 
-      // Nobody touching it: tear the page now and then so it never sits still.
+      // Nobody touching it: break the page now and then so it never sits still.
       // Touch devices stop after three so a parked phone does not keep working.
       if (s.t > s.nextAuto && idle && (!coarse || s.autos < 3)) {
         s.nextAuto = s.t + AUTO_HIT_EVERY_S;
         s.autos += 1;
-        s.cx = 0.2 + Math.random() * 0.6;
+        s.cx = 0.25 + Math.random() * 0.5;
         s.cy = CRACK_Y;
-        s.hit = 1;
+        breakPage();
       }
       draw();
     };
@@ -196,7 +292,7 @@ export default function TornPage({ running, onReady, onFail }: Props) {
       s.tearTarget = 1;
       s.cx = s.tx;
       s.cy = s.ty;
-      s.hit = 1;
+      breakPage();
       kick.current();
     };
     const onLeave = () => {

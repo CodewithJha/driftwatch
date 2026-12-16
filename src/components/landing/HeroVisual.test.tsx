@@ -34,6 +34,16 @@ describe("HeroVisual fallback", () => {
     expect(container.querySelector(".sky-hint")).toBeNull();
   });
 
+  it("static frame shows two halves with a visible gap and the changed row", () => {
+    const { container } = mount();
+    expect(container.querySelector(".tp-top")).toBeInTheDocument();
+    expect(container.querySelector(".tp-bot")).toBeInTheDocument();
+    const gap = container.querySelector(".tp-gap");
+    expect(gap?.querySelector(".tp-crack")).toBeInTheDocument();
+    expect(gap?.textContent).toContain("30s");
+    expect(gap?.textContent).toContain("10s");
+  });
+
   it("keeps the drifted sites reachable as links", () => {
     mount();
     expect(screen.getByRole("link", { name: /payments-api/ })).toHaveAttribute(

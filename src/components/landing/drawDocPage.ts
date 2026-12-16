@@ -11,7 +11,7 @@ import {
 } from "./pageLayout";
 
 const INK = "#0b0b0a";
-const PAPER = "#151513";
+const PAPER = "#1a1917";
 const BONE = "#ece7d6";
 const MUTED = "#9a9484";
 const ACID = "#c6ff3d";
@@ -21,10 +21,13 @@ const PIXEL = '"Silkscreen", ui-monospace, monospace';
 
 function drawVariant(ctx: CanvasRenderingContext2D, w: number, h: number, changed: boolean): void {
   const m = Math.min(w, h);
-  ctx.fillStyle = INK;
-  ctx.fillRect(0, 0, w, h);
   ctx.fillStyle = PAPER;
-  ctx.fillRect(w * 0.04, h * 0.04, w * 0.92, h * 0.92);
+  ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = "#2a2823";
+  ctx.lineWidth = Math.max(1, m * 0.003);
+  ctx.strokeRect(w * 0.03, h * 0.03, w * 0.94, h * 0.94);
+  ctx.fillStyle = INK;
+  ctx.fillRect(w * 0.03, h * 0.03, w * 0.94, h * 0.012);
   ctx.textBaseline = "middle";
 
   ctx.fillStyle = BONE;
@@ -36,9 +39,9 @@ function drawVariant(ctx: CanvasRenderingContext2D, w: number, h: number, change
 
   ctx.font = `${m * 0.03}px ${PIXEL}`;
   ctx.fillStyle = MUTED;
-  ["PARAM", "TYPE", "DEFAULT"].forEach((t, i) => ctx.fillText(t, w * COL_X[i]!, h * 0.265));
+  ["PARAM", "TYPE", "DEFAULT"].forEach((t, i) => ctx.fillText(t, w * COL_X[i]!, h * 0.238));
   ctx.fillStyle = "#3a382f";
-  ctx.fillRect(w * 0.08, h * 0.283, w * 0.84, Math.max(1, h * 0.003));
+  ctx.fillRect(w * 0.08, h * 0.256, w * 0.84, Math.max(1, h * 0.003));
 
   PAGE_ROWS.forEach((row, i) => {
     const y = h * (ROW_TOP + ROW_STEP * i);
@@ -73,11 +76,13 @@ function drawVariant(ctx: CanvasRenderingContext2D, w: number, h: number, change
 }
 
 /**
- * Draws two copies of the page side by side into one texture: the page as it
- * was (left half) and as it is now (right half). The shader shows the right
- * half through the crack.
+ * Draws two square copies of the page side by side into one texture: the page
+ * as it was (left half) and as it is now (right half). The shader shows the
+ * right half through the tear.
  */
-export function drawDocPage(canvas: HTMLCanvasElement, w: number, h: number): void {
+export function drawDocPage(canvas: HTMLCanvasElement, size: number): void {
+  const w = size;
+  const h = size;
   canvas.width = w * 2;
   canvas.height = h;
   const ctx = canvas.getContext("2d");

@@ -59,10 +59,20 @@ async function main(): Promise<void> {
 
     const ctx = await browser.newContext({ viewport: DESKTOP });
     const page = await ctx.newPage();
+    const consoleErrors: string[] = [];
+    page.on("console", (m) => {
+      if (m.type() === "error") consoleErrors.push(m.text());
+    });
+    page.on("pageerror", (e) => consoleErrors.push(e.message));
 
     await page.goto(BASE + "/");
     await settle(page);
     await shot(page, "01-hero-1440.png");
+    console.log(
+      consoleErrors.length
+        ? "Landing console errors:\n" + consoleErrors.join("\n")
+        : "Landing console: no errors",
+    );
 
     await page.locator("#log").scrollIntoViewIfNeeded();
     await page.evaluate('document.getElementById("log")?.scrollIntoView()');
@@ -101,7 +111,25 @@ async function main(): Promise<void> {
     });
     const rp = await rec.newPage();
     await rp.goto(BASE + "/");
-    await rp.waitForTimeout(6000);
+    await rp.waitForSelector("canvas", { timeout: 15000 }).catch(() => undefined);
+    await rp.waitForTimeout(1500);
+    // Cursor sweeps over the page, rests on the fault line, then clicks.
+    const stage = await rp.locator(".sky-stage").boundingBox();
+    if (stage) {
+      const at = (fx: number, fy: number) => ({
+        x: stage.x + stage.width * fx,
+        y: stage.y + stage.height * fy,
+      });
+      await rp.mouse.move(at(0.1, 0.2).x, at(0.1, 0.2).y);
+      await rp.mouse.move(at(0.8, 0.3).x, at(0.8, 0.3).y, { steps: 40 });
+      await rp.mouse.move(at(0.4, 0.55).x, at(0.4, 0.55).y, { steps: 40 });
+      await rp.waitForTimeout(1800);
+      await rp.mouse.down();
+      await rp.mouse.up();
+      await rp.waitForTimeout(3800);
+    } else {
+      await rp.waitForTimeout(7500);
+    }
     await rec.close();
     const webm = readdirSync(tmp).find((f) => f.endsWith(".webm"));
     if (webm) {
@@ -116,7 +144,7 @@ async function main(): Promise<void> {
             "-i",
             join(OUT, "hero.webm"),
             "-t",
-            "6",
+            "9",
             "-c:v",
             "libx264",
             "-pix_fmt",

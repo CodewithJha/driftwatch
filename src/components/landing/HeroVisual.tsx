@@ -77,7 +77,9 @@ export function HeroVisual() {
             />
           </Suspense>
         )}
-        {still ? null : <p className="sky-hint">Move over the page. Click to break it.</p>}
+        {still ? null : (
+          <p className="sky-hint">Move over the page to pull the tear open. Click to break it.</p>
+        )}
       </div>
       <ul className="sky-legend" aria-label="Sites that drifted in this sample">
         {drifting.map((n) => (

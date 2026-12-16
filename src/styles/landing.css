@@ -105,12 +105,33 @@
   fill: var(--bg);
 }
 .tp-paper {
-  fill: #151513;
+  fill: #1a1917;
+}
+.tp-haze-in {
+  stop-color: var(--signal);
+  stop-opacity: 0.16;
+}
+.tp-haze-out {
+  stop-color: var(--bg);
+  stop-opacity: 0;
+}
+.tp-glow {
+  fill: var(--signal);
+  opacity: 0.75;
+}
+.tp-lip {
+  fill: none;
+  stroke: #ece7d6;
+  stroke-width: 2;
+  stroke-linejoin: bevel;
+}
+.tp-spark {
+  fill: var(--tape);
 }
 .tp-head {
   fill: var(--fg);
   font-family: var(--font-mono);
-  font-size: 28px;
+  font-size: 27px;
   font-weight: 700;
   dominant-baseline: central;
 }
@@ -120,7 +141,7 @@
 .tp-old,
 .tp-new {
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 14.4px;
   dominant-baseline: central;
 }
 .tp-sub,
@@ -140,8 +161,9 @@
 }
 .tp-crack {
   fill: #0b0b0a;
-  stroke: var(--signal);
-  stroke-width: 3;
+  stroke: var(--tape);
+  stroke-width: 1.5;
+  stroke-linejoin: bevel;
 }
 .sky-hint {
   position: absolute;
