@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Driftwatch sample API changelog</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 46rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+        color: #1a1a1a;
+      }
+      .note {
+        background: #fff7d6;
+        border: 1px solid #e5d27a;
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 0.4rem 0.6rem;
+        text-align: left;
+      }
+      th {
+        background: #f3f3f3;
+      }
+      code {
+        background: #f3f3f3;
+        padding: 0 0.25rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Driftwatch sample API changelog</h1>
+      <p class="note">
+        This is a sample page maintained by the Driftwatch project for monitoring demos. It does not
+        describe a real API.
+      </p>
+      <p><strong>Last updated:</strong> <time datetime="2026-12-17">2026-12-17</time></p>
+
+      <h2>Changes</h2>
+      <section>
+        <h3>2026-12-10: v2.3.0</h3>
+        <ul>
+          <li>Added the <code>include_archived</code> parameter to <code>GET /v2/items</code>.</li>
+          <li>Rate limit for the free tier is 60 requests per minute.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>2026-11-18: v2.2.0</h3>
+        <ul>
+          <li>The <code>limit</code> parameter now accepts values up to 100.</li>
+          <li>Deprecated the <code>sort_by</code> parameter in favour of <code>order</code>.</li>
+        </ul>
+      </section>
+      <section>
+        <h3>2026-10-02: v2.1.0</h3>
+        <ul>
+          <li>Introduced cursor pagination on list endpoints.</li>
+        </ul>
+      </section>
+
+      <h2>Parameters for GET /v2/items</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>limit</code></td>
+            <td>integer</td>
+            <td>25</td>
+            <td>Items per page, maximum 100.</td>
+          </tr>
+          <tr>
+            <td><code>cursor</code></td>
+            <td>string</td>
+            <td>none</td>
+            <td>Opaque pagination cursor.</td>
+          </tr>
+          <tr>
+            <td><code>order</code></td>
+            <td>string</td>
+            <td>asc</td>
+            <td>Sort direction: asc or desc.</td>
+          </tr>
+          <tr>
+            <td><code>include_archived</code></td>
+            <td>boolean</td>
+            <td>false</td>
+            <td>Include archived items.</td>
+          </tr>
+        </tbody>
+      </table>
+    </main>
+  </body>
+</html>

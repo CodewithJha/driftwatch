@@ -33,6 +33,7 @@ jobs:
           VITE_RELEASE: ${{ github.sha }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+      - run: cp -r demo-page dist/demo-page
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
