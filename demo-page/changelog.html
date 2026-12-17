@@ -45,9 +45,24 @@
         This is a sample page maintained by the Driftwatch project for monitoring demos. It does not
         describe a real API.
       </p>
-      <p><strong>Last updated:</strong> <time datetime="2026-12-17">2026-12-17</time></p>
+      <p><strong>Last updated:</strong> <time datetime="2026-12-18">2026-12-18</time></p>
 
       <h2>Changes</h2>
+      <section>
+        <h3>2026-12-18: v3.0.0 (breaking)</h3>
+        <ul>
+          <li>
+            Breaking: the <code>limit</code> parameter of <code>GET /v2/items</code> is renamed to
+            <code>page_size</code> and is now required. Requests without <code>page_size</code> fail
+            with HTTP 400.
+          </li>
+          <li>
+            Breaking: the <code>sort_by</code> parameter is removed. Requests that still send it are
+            rejected with HTTP 400 from 2027-01-15.
+          </li>
+          <li>The free tier rate limit drops from 60 to 30 requests per minute.</li>
+        </ul>
+      </section>
       <section>
         <h3>2026-12-10: v2.3.0</h3>
         <ul>
@@ -81,10 +96,10 @@
         </thead>
         <tbody>
           <tr>
-            <td><code>limit</code></td>
+            <td><code>page_size</code></td>
             <td>integer</td>
-            <td>25</td>
-            <td>Items per page, maximum 100.</td>
+            <td>required</td>
+            <td>Items per page, maximum 100. Replaces <code>limit</code>.</td>
           </tr>
           <tr>
             <td><code>cursor</code></td>
