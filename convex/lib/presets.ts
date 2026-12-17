@@ -46,4 +46,52 @@ export const PRESETS: Record<string, Preset> = {
     ],
     allowedHosts: ["docs.sentry.io", "sentry.io"],
   },
+  "github-changelog": {
+    name: "GitHub Changelog",
+    rootUrl: "https://github.blog/changelog/",
+    seedUrls: ["https://github.blog/changelog/"],
+    allowedHosts: ["github.blog"],
+  },
+  "vercel-changelog": {
+    name: "Vercel Changelog",
+    rootUrl: "https://vercel.com/changelog",
+    seedUrls: ["https://vercel.com/changelog"],
+    allowedHosts: ["vercel.com"],
+  },
+  "cloudflare-changelog": {
+    name: "Cloudflare Changelog",
+    rootUrl: "https://developers.cloudflare.com/changelog/",
+    seedUrls: ["https://developers.cloudflare.com/changelog/"],
+    allowedHosts: ["developers.cloudflare.com"],
+  },
+  "stripe-changelog": {
+    name: "Stripe Changelog",
+    rootUrl: "https://docs.stripe.com/changelog",
+    seedUrls: ["https://docs.stripe.com/changelog"],
+    allowedHosts: ["docs.stripe.com"],
+  },
+  "firecrawl-changelog": {
+    name: "Firecrawl Changelog",
+    rootUrl: "https://www.firecrawl.dev/changelog",
+    seedUrls: ["https://www.firecrawl.dev/changelog"],
+    allowedHosts: ["firecrawl.dev"],
+  },
+  "linear-changelog": {
+    name: "Linear Changelog",
+    rootUrl: "https://linear.app/changelog",
+    seedUrls: ["https://linear.app/changelog"],
+    allowedHosts: ["linear.app"],
+  },
+  "openai-changelog": {
+    name: "OpenAI API Changelog",
+    rootUrl: "https://developers.openai.com/changelog",
+    seedUrls: ["https://developers.openai.com/changelog"],
+    allowedHosts: ["developers.openai.com"],
+  },
+  "nodejs-blog": {
+    name: "Node.js Blog",
+    rootUrl: "https://nodejs.org/en/blog",
+    seedUrls: ["https://nodejs.org/en/blog"],
+    allowedHosts: ["nodejs.org"],
+  },
 };
