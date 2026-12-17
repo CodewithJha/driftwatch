@@ -48,9 +48,9 @@ export const PRESETS: Record<string, Preset> = {
   },
   "github-changelog": {
     name: "GitHub Changelog",
-    rootUrl: "https://github.blog/changelog/",
-    seedUrls: ["https://github.blog/changelog/"],
-    allowedHosts: ["github.blog"],
+    rootUrl: "https://blog.github.com/changelog/",
+    seedUrls: ["https://blog.github.com/changelog/"],
+    allowedHosts: ["blog.github.com", "github.blog"],
   },
   "vercel-changelog": {
     name: "Vercel Changelog",
