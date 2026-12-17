@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** none
 - **Started:** 2026-12-15T04:10:05Z
-- **Last updated:** 2026-12-16T19:20:00Z
+- **Last updated:** 2026-12-17T00:00:00Z
 
 Frontend note: the static build is served by GitHub Pages and talks to the production Convex deployment above.
 
@@ -36,7 +36,11 @@ Production backend deployed on 2026-12-16 with `npx convex deploy`. Checks were 
 - **Composio, GitHub:** the account CodewithJha is connected. On 2026-12-16 a GitHub channel for CodewithJha/driftwatch was added in Settings, shown as Connected and enabled. A second connect request exposed a bug (Composio refuses a second link while an account is active), fixed so the existing account is adopted. The fix is deployed to the backend and not yet in the published frontend.
 - **Sentry:** the browser project and the Convex project each hold a probe event from this deployment, the two cron monitors (rescan, sweep) exist, and releases are named after commit SHAs.
 
-A second pair of rescans on 2026-12-16 (vite.dev: 3 pages, docs.astral.sh/uv: 2 pages) again found no change, so no real alert was dispatched and no GitHub issue exists. Firecrawl credits went from 994 to 989 for that step. The earlier Slack alert was a test, not a detected change. Neither site changed during the run, so no real change was graded. The alert came from a change row labelled `[TEST ALERT]` that was inserted directly with the origin `demo`, then sent through the normal dispatch and Composio path. It shows in the live feed under vite.dev. The row has no stored diff, so its detail page says the diff has expired.
+A second pair of rescans on 2026-12-16 (vite.dev: 3 pages, docs.astral.sh/uv: 2 pages) again found no change. Firecrawl credits went from 994 to 989 for that step. No real change has been detected, so no real alert was dispatched and **no GitHub issue exists** (there is no issue URL to cite).
+
+The one Slack message was a test: a change row labelled `[TEST ALERT]` was inserted directly with the origin `demo` and sent through the normal dispatch and Composio path. That change and its alert row were deleted from production afterwards. It is no longer in the live feed. The message itself stays in the Slack channel history.
+
+Re-checked on 2026-12-17 with read-only queries against production (hearty-raccoon-478): 13 sites (4 from the earlier run, a demo-page site, and 8 public changelog presets), 40 pages, 18 scan runs, 20 snapshots, **0 changes, 0 alerts, 0 diffs**. A fresh visitor's budget panel on the live site showed 40 of 1,000 credits used and 11 of 60 for the day. `npm run e2e:live` passed against the live site (4 assertions, desktop and phone), and `npm run e2e` passed (40 assertions).
 
 ### Not verified yet
 
@@ -52,7 +56,7 @@ A second pair of rescans on 2026-12-16 (vite.dev: 3 pages, docs.astral.sh/uv: 2 
 - The page picker shows only the URL path, so pages from different hosts of one site (for example `v4.vite.dev/releases` and `vite.dev/releases`) look like duplicates.
 - Direct links to inner pages on GitHub Pages first return a 404 and are then served by the app, which logs a 404 in the browser console.
 
-Tests: `npm run verify` passes (53 test files, 725 tests). `npm run e2e` walks the demo-mode app at both sizes. `E2E_LIVE=1 npm run e2e:live` is a read-only smoke test of the live site that spends no credits.
+Tests: `npm run verify` passes (54 test files, 727 tests). `npm run e2e` walks the demo-mode app at both sizes. `E2E_LIVE=1 npm run e2e:live` is a read-only smoke test of the live site that spends no credits.
 
 ## Log
 
