@@ -5,7 +5,7 @@ import type { ComposioResult } from "./lib/composioResult";
 
 export type Toolkit = "github" | "slack";
 export type ConnectionStatus =
-  "ACTIVE" | "INITIATED" | "EXPIRED" | "FAILED" | "INACTIVE" | "REVOKED";
+  "ACTIVE" | "INITIALIZING" | "INITIATED" | "EXPIRED" | "FAILED" | "INACTIVE" | "REVOKED";
 
 const VERSION_ENV = {
   github: "COMPOSIO_GITHUB_TOOL_VERSION",
@@ -129,7 +129,7 @@ export async function listConnections(
   );
   return res.items.map((i) => ({
     id: i.id,
-    status: i.status as ConnectionStatus,
+    status: i.status,
     ...(typeof i.statusReason === "string" ? { reason: i.statusReason } : {}),
   }));
 }

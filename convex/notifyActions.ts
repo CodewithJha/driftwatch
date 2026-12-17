@@ -246,7 +246,10 @@ export function mapConnection(
   if (active) return { connection: "active", connectedAccountId: active.id };
   const latest = items[0];
   if (!latest) return { connection: current };
-  if (latest.status === "INITIATED") return { connection: "pending" };
+  // A fresh link stays INITIALIZING until the user opens it, then INITIATED until they approve.
+  if (latest.status === "INITIALIZING" || latest.status === "INITIATED") {
+    return { connection: "pending" };
+  }
   return {
     connection: "error",
     lastError: latest.reason ?? STATUS_REASON[latest.status] ?? "Connection error",

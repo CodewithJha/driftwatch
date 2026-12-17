@@ -488,6 +488,12 @@ describe("refreshConnection", () => {
     expect(await refresh(t, channelId)).toEqual({ connection: "pending" });
   });
 
+  it("keeps pending while a new link is still INITIALIZING", async () => {
+    const { t, channelId } = await pendingAlert({ connection: "pending" });
+    fakeComposio.list.mockResolvedValue({ items: [{ id: "ca_1", status: "INITIALIZING" }] });
+    expect(await refresh(t, channelId)).toEqual({ connection: "pending" });
+  });
+
   it("maps EXPIRED to error with the status reason", async () => {
     const { t, channelId } = await pendingAlert({ connection: "active" });
     fakeComposio.list.mockResolvedValue({
