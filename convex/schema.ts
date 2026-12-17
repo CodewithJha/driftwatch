@@ -166,6 +166,8 @@ export default defineSchema({
     quotaDay: v.string(),
     lastError: v.optional(v.string()),
     patchedAt: v.optional(v.number()),
+    // The operator's own channel: delivery proof for system-owned changes is shown to every visitor.
+    showcase: v.optional(v.boolean()),
   }).index("by_owner", ["ownerKey"]),
 
   alerts: defineTable({

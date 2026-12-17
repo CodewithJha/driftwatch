@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
+import { SYSTEM_OWNER } from "./lib/auth";
 
 async function removeChange(ctx: MutationCtx, changeId: Id<"changes">) {
   const counts = { changes: 0, alerts: 0, changeDiffs: 0, acks: 0 };
@@ -61,6 +62,36 @@ export const inspect = internalQuery({
         changeDiffs: (await ctx.db.query("changeDiffs").collect()).length,
       },
     };
+  },
+});
+
+/**
+ * Publishes the operator's own sample changelog site as a system preset, with every
+ * change it has already detected. Nothing is rewritten except ownership, the preset id and
+ * the display name. The listed channels stay private to their owner but their delivery
+ * proof (type, target, link) becomes visible on the site's changes.
+ */
+export const publishSampleSite = internalMutation({
+  args: {
+    siteId: v.id("sites"),
+    presetId: v.string(),
+    name: v.string(),
+    showcaseChannelIds: v.array(v.id("alertChannels")),
+  },
+  handler: async (ctx, a) => {
+    const site = await ctx.db.get(a.siteId);
+    if (!site) throw new Error("Unknown site");
+    await ctx.db.patch(site._id, { ownerKey: SYSTEM_OWNER, presetId: a.presetId, name: a.name });
+    let changes = 0;
+    for (const c of await ctx.db
+      .query("changes")
+      .withIndex("by_site_detected", (q) => q.eq("siteId", site._id))
+      .collect()) {
+      await ctx.db.patch(c._id, { ownerKey: SYSTEM_OWNER, siteName: a.name });
+      changes++;
+    }
+    for (const id of a.showcaseChannelIds) await ctx.db.patch(id, { showcase: true });
+    return { changes, channels: a.showcaseChannelIds.length };
   },
 });
 

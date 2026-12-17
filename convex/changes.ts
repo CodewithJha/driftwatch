@@ -10,7 +10,7 @@ import {
 } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
-import { canSee, readOwner, requireOwner } from "./lib/auth";
+import { canSee, readOwner, requireOwner, SYSTEM_OWNER } from "./lib/auth";
 import { MAX_ITEMS_PER_CHANGE, MAX_MIGRATION_LINKS } from "./lib/constants";
 import { fail } from "./lib/errors";
 import { relevant } from "./lib/relevance";
@@ -76,12 +76,21 @@ async function isAcknowledged(ctx: QueryCtx, key: string | null, changeId: Id<"c
   return ack !== null;
 }
 
-async function alertRows(ctx: QueryCtx, changeId: Id<"changes">, channelIds: Set<string>) {
+async function alertRows(ctx: QueryCtx, change: Doc<"changes">, channelIds: Set<string>) {
   const rows = await ctx.db
     .query("alerts")
-    .withIndex("by_change", (q) => q.eq("changeId", changeId))
+    .withIndex("by_change", (q) => q.eq("changeId", change._id))
     .collect();
-  return rows.filter((r) => channelIds.has(r.channelId));
+  const out = [];
+  for (const r of rows) {
+    if (channelIds.has(r.channelId)) {
+      out.push(r);
+    } else if (change.ownerKey === SYSTEM_OWNER) {
+      const channel = await ctx.db.get(r.channelId);
+      if (channel?.showcase === true) out.push(r);
+    }
+  }
+  return out;
 }
 
 async function toListItem(
@@ -89,7 +98,7 @@ async function toListItem(
   c: Doc<"changes">,
   o: Awaited<ReturnType<typeof ownerContext>>,
 ): Promise<ChangeListItem> {
-  const rows = await alertRows(ctx, c._id, o.channelIds);
+  const rows = await alertRows(ctx, c, o.channelIds);
   const states = new Set<AlertState>(rows.map((r) => r.status));
   return {
     _id: c._id,
@@ -188,7 +197,7 @@ export const get = query({
     const page = await ctx.db.get(c.pageId);
     const site = await ctx.db.get(c.siteId);
     if (!page || !site) return null;
-    const rows = await alertRows(ctx, c._id, o.channelIds);
+    const rows = await alertRows(ctx, c, o.channelIds);
     const alerts = [];
     for (const r of rows) {
       const channel = await ctx.db.get(r.channelId);

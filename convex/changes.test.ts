@@ -5,6 +5,7 @@ import {
   OWNER,
   errorCode,
   insertChange,
+  insertChannel,
   insertOwner,
   insertPage,
   insertSite,
@@ -120,6 +121,39 @@ describe("changes.get / relevantFor / ack", () => {
     expect(d?.change).not.toHaveProperty("runId");
     expect(await t.query(api.changes.get, { ownerKey: OWNER, changeId: other })).toBeNull();
   });
+  it("shows delivery proof on system changes only for showcase channels", async () => {
+    const { t, siteId, pageId } = await setup();
+    const system = await insertChange(t, siteId, pageId);
+    const owned = await insertChange(t, siteId, pageId, { ownerKey: OTHER });
+    const shown = await insertChannel(t, { ownerKey: OTHER, showcase: true });
+    const hidden = await insertChannel(t, { ownerKey: OTHER, target: "private/repo" });
+    await t.run(async (ctx) => {
+      for (const [changeId, channelId] of [
+        [system, shown],
+        [system, hidden],
+        [owned, shown],
+      ] as const) {
+        await ctx.db.insert("alerts", {
+          changeId,
+          channelId,
+          status: "sent",
+          attempts: 1,
+          externalUrl: "https://github.com/acme/repo/issues/1",
+          createdAt: 1,
+        });
+      }
+    });
+    const d = await t.query(api.changes.get, { ownerKey: OWNER, changeId: system });
+    expect(d?.alerts.map((x) => x.target)).toEqual(["acme/repo"]);
+    const list = await t.query(api.changes.list, {
+      ownerKey: OWNER,
+      paginationOpts: page,
+    });
+    expect(list.page.find((c) => c._id === system)?.alertState).toBe("sent");
+    expect(list.page.some((c) => c._id === owned)).toBe(false);
+    expect(await t.query(api.changes.get, { ownerKey: OWNER, changeId: owned })).toBeNull();
+  });
+
   it("rejects more than 50 ids", async () => {
     const { t, siteId, pageId } = await setup();
     const id = await insertChange(t, siteId, pageId);

@@ -46,6 +46,12 @@ export const PRESETS: Record<string, Preset> = {
     ],
     allowedHosts: ["docs.sentry.io", "sentry.io"],
   },
+  "driftwatch-sample": {
+    name: "Driftwatch sample changelog (our own page)",
+    rootUrl: "https://codewithjha.github.io/driftwatch/demo-page/changelog.html",
+    seedUrls: ["https://codewithjha.github.io/driftwatch/demo-page/changelog.html"],
+    allowedHosts: ["codewithjha.github.io"],
+  },
   "github-changelog": {
     name: "GitHub Changelog",
     rootUrl: "https://blog.github.com/changelog/",

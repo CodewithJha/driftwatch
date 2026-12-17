@@ -57,6 +57,33 @@ const counts = (t: ReturnType<typeof newT>) =>
     return out;
   });
 
+describe("admin.publishSampleSite", () => {
+  it("hands the site and its changes to the system owner and marks channels", async () => {
+    const t = newT();
+    const a = await seedSite(t, OWNER, "https://a.example.com/");
+    const b = await seedSite(t, OTHER, "https://b.example.com/");
+    const channelId = await insertChannel(t, { ownerKey: OWNER });
+    const r = await t.mutation(internal.admin.publishSampleSite, {
+      siteId: a.siteId,
+      presetId: "driftwatch-sample",
+      name: "Sample",
+      showcaseChannelIds: [channelId],
+    });
+    expect(r).toEqual({ changes: 1, channels: 1 });
+    const state = await t.run(async (ctx) => ({
+      site: await ctx.db.get(a.siteId),
+      change: await ctx.db.get(a.changeId),
+      other: await ctx.db.get(b.siteId),
+      channel: await ctx.db.get(channelId),
+    }));
+    expect(state.site).toMatchObject({ ownerKey: "system", presetId: "driftwatch-sample" });
+    expect(state.change).toMatchObject({ ownerKey: "system", siteName: "Sample" });
+    expect(state.other?.ownerKey).toBe(OTHER);
+    expect(state.channel?.showcase).toBe(true);
+    expect(state.channel?.ownerKey).toBe(OWNER);
+  });
+});
+
 describe("admin cleanup", () => {
   it("deleteChange removes the change and its dependents only", async () => {
     const t = newT();
