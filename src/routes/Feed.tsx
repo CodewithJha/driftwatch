@@ -7,6 +7,7 @@ import { ChangeRow, ChangeRowSkeleton } from "../components/ChangeRow";
 import { FilterBar } from "../components/FilterBar";
 import { ListBoundary } from "../components/ListBoundary";
 import { LandingSections } from "../components/landing/LandingSections";
+import { LatestProof } from "../components/landing/LatestProof";
 import { Masthead } from "../components/Masthead";
 import { NumberTicker } from "../components/fx/NumberTicker";
 import { ActivityBars, type DayBucket } from "../components/visual/Charts";
@@ -51,7 +52,9 @@ export function Feed({ ownerKey }: { ownerKey: string }) {
 
   return (
     <section>
-      <Masthead />
+      <Masthead>
+        <LatestProof ownerKey={ownerKey} />
+      </Masthead>
       <LandingSections sites={Array.isArray(sites) ? sites : undefined} />
       <h2 id="log" className="log-heading">
         Timeline

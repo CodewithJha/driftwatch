@@ -1,8 +1,15 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { HeroVisual } from "./landing/HeroVisual";
 
 /** Landing hero: headline and actions beside the torn-page visual. */
-export function Masthead({ changeCount }: { changeCount?: number }) {
+export function Masthead({
+  changeCount,
+  children,
+}: {
+  changeCount?: number;
+  children?: ReactNode;
+}) {
   return (
     <header className="mast">
       <div className="mast-grid">
@@ -24,6 +31,7 @@ export function Masthead({ changeCount }: { changeCount?: number }) {
               Jump to the log
             </a>
           </div>
+          {children}
         </div>
         <HeroVisual />
       </div>
