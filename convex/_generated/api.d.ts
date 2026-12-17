@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as admin from "../admin.js";
 import type * as budget from "../budget.js";
 import type * as changes from "../changes.js";
 import type * as composioClient from "../composioClient.js";
@@ -55,6 +56,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  admin: typeof admin;
   budget: typeof budget;
   changes: typeof changes;
   composioClient: typeof composioClient;
