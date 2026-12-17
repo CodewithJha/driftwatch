@@ -2,15 +2,75 @@
 
 Git log for the web. Driftwatch watches developer docs and changelogs, turns page edits into diffs, flags breaking changes and deprecations with a severity, and alerts you on GitHub or Slack before an upgrade breaks your build.
 
-Live app: https://codewithjha.github.io/driftwatch/ (static build on GitHub Pages, production backend on Convex).
+Live app: https://codewithjha.github.io/driftwatch/ (static build on GitHub Pages, production backend on Convex). Public build log: [`hackathon.md`](hackathon.md).
 
-The public feed shows system-owned changes plus the viewer's own. The sample changelog site is published as a system preset (`driftwatch-sample`) by the internal mutation `admin:publishSampleSite`, which also marks the operator's two alert channels as `showcase` so their delivery proof is visible on that change. Nothing else is shared.
+![Driftwatch landing page with the latest detected change and links to its GitHub issue and Slack alert](docs/assets/hero.png)
 
-> Status (2026-12-17): deployed and verified on the live site. One real breaking change has been detected, extracted and graded end to end: v3.0.0 of our own public sample changelog (https://codewithjha.github.io/driftwatch/demo-page/changelog.html) opened GitHub issue [#1](https://github.com/CodewithJha/driftwatch/issues/1) and posted a Slack alert (ts 1797480373.173549, #driftwatch-alerts). That change is public: every first-time visitor sees it in the feed, labelled as a sample page we control, next to 8 public changelog presets. No third-party site has changed since its baseline yet, and unattended cron scans have not yet produced a change. Details are in [Sponsors: what runs and what is verified](#sponsors-what-runs-and-what-is-verified) and [What a first-time visitor sees](#what-a-first-time-visitor-sees). The docs are the source of truth; work follows [`docs/BUILD_PLAN.md`](docs/BUILD_PLAN.md).
+## Status (2026-12-17)
 
-## Why
+Deployed and verified on the live site. One real breaking change has been detected, extracted, graded and alerted end to end. It is v3.0.0 of our own public sample changelog ([page](https://codewithjha.github.io/driftwatch/demo-page/changelog.html)). It opened GitHub issue [#1](https://github.com/CodewithJha/driftwatch/issues/1) and posted a Slack alert (ts 1797480373.173549, #driftwatch-alerts).
 
-Breaking changes are usually announced in a changelog, a migration page or a quiet docs edit. Nobody reads all of them, and not every library publishes an RSS feed. Driftwatch reads them for you, keeps the evidence (the exact diff and a quote from the page), and tells you only about what matters for your stack.
+Known gaps, stated plainly:
+
+- The change came from a page we control: we edited the sample changelog ourselves and ran a manual rescan from the app. It proves the pipeline, not that a third party shipped a breaking change.
+- No third-party site has changed since its baseline, and no unattended cron scan has produced a change yet.
+- Extraction returned 2 breaking items and missed a third edit on the same page: the free tier rate limit dropping from 60 to 30 requests a minute. The raw diff shows it.
+- Migration-guide search found no links for this change.
+- The Slack workspace is private, so there is no Slack screenshot here. The delivery is evidenced by the alert row on the change page (status `sent`, 1 attempt, link to the message).
+
+## Architecture
+
+The browser talks only to Convex. All outside work runs in Convex actions, so API keys never reach the client.
+
+```mermaid
+flowchart TB
+  V([Visitor]) --> FE["GitHub Pages<br/>Vite + React frontend"]
+  FE <-->|"reactive queries, mutations"| CX["Convex production backend<br/>database, search index, crons, credit guard"]
+  CX -->|"cron every 12 h or Rescan button"| SC["Convex actions<br/>scan, extract, notify"]
+  SC -->|"map, scrape + changeTracking,<br/>batch scrape, JSON extraction"| FC[Firecrawl]
+  FC -->|"git-diff and extracted items"| GR["Grade and diff<br/>severity, kind, stack match"]
+  GR -->|"stored as a change"| CX
+  GR -->|"high severity"| CP[Composio]
+  CP --> GH[GitHub issue]
+  CP --> SL[Slack alert]
+  FE -.->|errors| SN[Sentry]
+  SC -.->|"errors, traces, cron check-ins"| SN
+```
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as Convex cron or Rescan button
+  participant F as Firecrawl
+  participant X as Convex actions
+  participant P as Composio
+  participant O as GitHub and Slack
+  C->>F: batch scrape watched pages with changeTracking
+  F-->>C: per page: same or changed, plus git-diff
+  Note over C,F: Unchanged pages cost 1 credit and stop here
+  C->>X: store hash and excerpt, create a change per changed page
+  X->>F: scrape with json format on the changed page only
+  F-->>X: breaking items with evidence quotes
+  X->>X: grade severity, check stack match
+  X->>P: high severity: one alert per change and channel
+  P->>O: file GitHub issue, post Slack message
+  O-->>X: issue URL, message link, status sent
+```
+
+A cron scans due sites every 12 hours. Scans store only hashes and excerpts in Convex. A credit guard pauses scanning before the free Firecrawl budget runs out.
+
+## What the live app shows
+
+All images are screenshots of the deployed site or of GitHub, taken on 2026-12-17 with a fresh browser profile (empty storage). Nothing is edited.
+
+| Screen                                                                                                   | What it proves                                                                                                                                                                                                                              |
+| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [![Timeline](docs/assets/feed.png)](docs/assets/feed.png)                                                | The public timeline lists the real high severity change from the sample changelog, labelled as our own page. The site filter lists the 9 shared sites.                                                                                      |
+| [![Change detail](docs/assets/change-detail.png)](docs/assets/change-detail.png)                         | The change page: severity, kind, the before and after view of the page and the first extracted item.                                                                                                                                        |
+| [![Diff and extraction](docs/assets/diff-and-extraction.png)](docs/assets/diff-and-extraction.png)       | The raw side-by-side diff (+13 -2 lines), the second extracted item with its removal date, and, in the right column, the alert rows: Slack #driftwatch-alerts and GitHub CodewithJha/driftwatch, both `sent` after 1 try, each with a link. |
+| [![GitHub issue #1](docs/assets/github-issue-1.png)](https://github.com/CodewithJha/driftwatch/issues/1) | The issue Composio filed on the real change, with the `breaking-change` and `driftwatch` labels and the diff excerpt.                                                                                                                       |
+| [![Settings](docs/assets/settings-budget.png)](docs/assets/settings-budget.png)                          | Settings for a new visitor: no channels, an add-channel form and the live credit budget with the public limits.                                                                                                                             |
+| [![Connect pending](docs/assets/connect-pending.png)](docs/assets/connect-pending.png)                   | A new GitHub channel after pressing Connect: the card shows "Waiting for you to approve access" while Composio's approval page is open. The repo name is a throwaway.                                                                       |
 
 ## How Firecrawl is used
 
@@ -29,26 +89,53 @@ Detection costs 1 credit per page; the more expensive extraction runs only when 
 
 ## Sponsors: what runs and what is verified
 
-Dates are UTC. "Live" means seen on https://codewithjha.github.io/driftwatch/ with the production backend. The full log is in [`hackathon.md`](hackathon.md).
+Dates are UTC. "Live" means seen on https://codewithjha.github.io/driftwatch/ with the production backend.
 
-| Partner   | What it does in the running app                                                                                                                                                                                                                                   | Verified live (2026-12-17)                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Not verified yet                                                                                                                    |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Convex    | Database, reactive queries, search index, scheduler, crons, actions, credit budget. The browser talks only to Convex.                                                                                                                                             | Production deployment `hearty-raccoon-478`. A fresh browser sees the public feed, 9 watched sites, the change detail and the budget panel, all read live. The two crons check in to Sentry as `ok` (sweep 2026-12-17 14:07Z, rescan 05:37Z).                                                                                                                                                                                                                                      | A cron-triggered scan that finds a change. The first one is due 12 h after the preset baselines (about 15:55Z).                     |
-| Firecrawl | `map` finds pages, change-tracking scrapes and batch scrapes take baselines and rescans, `scrape` JSON extraction and `search` run on changed pages only. Centerpiece of the app.                                                                                 | A change-tracking rescan of the sample changelog returned `changed 1`, and JSON extraction returned 2 breaking items (`limit` renamed to `page_size`, `sort_by` removed) with evidence quotes. Maps found pages on docs.astral.sh/uv and vite.dev. 9 sites are baselined. Firecrawl's credit API shows 961 of 1,000 credits remaining.                                                                                                                                            | Migration-guide `search` on a real change (none found links for this one). Baselines above 3 pages. A change on a third-party site. |
-| Composio  | OAuth connect per alert channel, then a labelled GitHub issue or a Slack message (site, page, severity, summary, diff excerpt, link) for high severity changes. Pinned tool versions, one alert per change and channel, retries check for an issue already filed. | GitHub issue [#1](https://github.com/CodewithJha/driftwatch/issues/1) and Slack message [ts 1797480373.173549](https://driftwatch-group.slack.com/archives/C0CSU2XHY4F/p1797480373173549) were both created from the real detected change, 1 attempt each, both `sent`. The Slack link opens only for members of that workspace. A first-time visitor can add a channel and press Connect: Composio's approval page opens and the card stays "Waiting for you to approve access". | Completing an OAuth approval as a second, unrelated person.                                                                         |
-| Sentry    | Browser and Node error capture, traces around Firecrawl and Composio calls, cron monitors, source maps.                                                                                                                                                           | Browser and Convex projects hold events (including one real Convex error from the Composio connect path, since fixed). Cron monitors `driftwatch-rescan` and `driftwatch-sweep` are active with `ok` check-ins. Releases are named by commit.                                                                                                                                                                                                                                     | Errors from sessions of other users.                                                                                                |
+| Partner   | Role in the app                                                                                                                     | Used for                                                                                                                     | Verified live (2026-12-17)                                                                                                                                                                                                                                                                                                                                                                                                                |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Firecrawl | Centerpiece: the only component that reads the web                                                                                  | `map`, change-tracking scrape, batch scrape, JSON extraction on changed pages, `search`                                      | Rescan of the sample changelog returned `changed 1`. JSON extraction returned 2 breaking items with evidence quotes. 9 sites baselined. Credit API: 961 of 1,000 credits remaining.                                                                                                                                                                                                                                                       |
+| Convex    | Whole backend: database, reactive queries, search index, scheduler, crons, actions, credit budget                                   | Production deployment `hearty-raccoon-478`. The browser reads only from Convex                                               | A fresh browser sees the public feed, 9 sites, the change detail and the budget panel, all live. The two crons check in to Sentry as `ok`.                                                                                                                                                                                                                                                                                                |
+| Composio  | OAuth connect per alert channel, then delivery. Pinned tool versions, one alert per change and channel, retries reuse an open issue | GitHub issue (labelled, with diff excerpt) and Slack message (site, page, severity, summary, link) for high severity changes | GitHub issue [#1](https://github.com/CodewithJha/driftwatch/issues/1) and Slack message [ts 1797480373.173549](https://driftwatch-group.slack.com/archives/C0CSU2XHY4F/p1797480373173549) were both created from the real change, 1 attempt each, status `sent`. The Slack link opens only for workspace members. A fresh visitor can add a channel and press Connect: Composio's approval page opens and the card shows a pending state. |
+| Sentry    | Error capture and monitoring in browser and Convex                                                                                  | Browser and Node errors, traces around Firecrawl and Composio calls, cron monitors, source maps                              | Both projects hold events, including one real Convex error from the Composio connect path (since fixed). Monitors `driftwatch-rescan` and `driftwatch-sweep` are active with `ok` check-ins. Releases are named by commit.                                                                                                                                                                                                                |
 
-The real change was caused by us: we edited our own sample changelog page to add v3.0.0 and ran a rescan from the app. It is a controlled sample, not a change a third party made, and the app labels the site "Driftwatch sample changelog (our own page)". An earlier labelled Slack test message (ts 1797446620.333379) came from a test row that was deleted and does not count as evidence.
+Not verified yet:
+
+| Item                                                    | State                                                              |
+| ------------------------------------------------------- | ------------------------------------------------------------------ |
+| A cron-triggered scan that finds a change               | Cron check-ins are `ok`; the real change came from a manual rescan |
+| A change on a third-party site                          | The 8 presets were baselined on 2026-12-17; none has changed       |
+| Migration-guide `search` returning links                | Returned none for the real change                                  |
+| Completing Composio OAuth as a second, unrelated person | A fresh visitor reaches the approval page, no further              |
+| Errors from other users' sessions in Sentry             | None seen                                                          |
+
+An earlier labelled Slack test message (ts 1797446620.333379) came from a test row that was deleted and does not count as evidence.
+
+## Verification
+
+| Check                  | Result (2026-12-17)                                                                                                                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run verify`       | Typecheck, lint, repo guards, 732 tests in 55 files, production build: all pass                                                                                                          |
+| CI (`ci.yml`)          | Typecheck, lint, guards, tests with coverage, build and a secret scan of `dist`: green on every pushed commit                                                                            |
+| Deploy to GitHub Pages | Green; the live site is built from the latest `main` commit                                                                                                                              |
+| Live smoke test        | `E2E_LIVE=1 npm run e2e:live` reads the deployed site and spends no credits                                                                                                              |
+| Firecrawl credits      | 961 of 1,000 left by Firecrawl's own credit API. The app's ledger (budget panel) counts 49 used; the two meters were not reconciled                                                      |
+| Public limits          | 2 new sites per visitor a day and 10 overall, 5 pages per site, 40 watched pages, 60 credits a day. The 10 a day were used up on 2026-12-17, so adding a site is refused until 00:00 UTC |
+| Console on live pages  | No errors on the feed and detail pages. Direct links to inner pages return a GitHub Pages 404 first, then the app serves them                                                            |
 
 ## What a first-time visitor sees
 
 Checked with a fresh Chromium profile (empty storage) on 2026-12-17:
 
-- Hero: a WebGL torn-page graphic. The "payments-api", "cloud-cli" and "sms-gateway" lines in it are illustrative artwork, not detected changes.
-- Timeline: 1 change, high severity, "Renamed `limit` to `page_size`" from the sample changelog. The detail page shows the real diff (+13 −2), the 2 extracted breaking items with evidence quotes, and the alert proof with links to GitHub issue #1 and the Slack message.
+- Hero: a WebGL torn-page graphic. The "payments-api", "cloud-cli" and "sms-gateway" lines in it are illustrative artwork, not detected changes. Under the headline, a "Latest detected change" strip links to the change page, the GitHub issue and the Slack message.
+- Timeline: 1 change, high severity, "Renamed `limit` to `page_size`" from the sample changelog. The detail page shows the real diff (+13 -2), the 2 extracted breaking items with evidence quotes, and the alert proof.
 - Sites: 9 shared sites. These are the sample changelog and 8 public changelog presets (GitHub, Vercel, Cloudflare, Stripe, Firecrawl, Linear, OpenAI API, Node.js Blog). Each has one watched page and was baselined on 2026-12-17. None of the 8 has changed since.
 - Settings: no channels, an add-channel form, and the live credit budget. Channels are private per browser. Visitors cannot see the operator's channels, only the delivery proof on the public sample change.
-- Limits: each browser may add 2 sites a day and all visitors 10 a day. At the time of checking the 10 a day were already used, so adding a new site would be refused until 00:00 UTC.
+
+The public feed shows system-owned changes plus the viewer's own. The sample changelog is published as the system preset `driftwatch-sample` by the internal mutation `admin:publishSampleSite`, which also marks the operator's two alert channels as `showcase` so their delivery proof is visible on that change. Nothing else is shared.
+
+## Why
+
+Breaking changes are usually announced in a changelog, a migration page or a quiet docs edit. Nobody reads all of them, and not every library publishes an RSS feed. Driftwatch reads them for you, keeps the evidence (the exact diff and a quote from the page), and tells you only about what matters for your stack.
 
 ## Stack
 
@@ -58,23 +145,6 @@ Checked with a fresh Chromium profile (empty storage) on 2026-12-17:
 - Composio for GitHub issues and Slack messages on your own accounts
 - Sentry for error reporting
 - Vitest and `convex-test` for tests, ESLint and Prettier for code quality
-
-## Architecture summary
-
-The browser talks only to Convex. All outside work happens in Convex actions, so API keys never reach the client.
-
-```
-Browser (Vite + React + TS)
-   | reactive queries / mutations
-   v
-Convex: database, scheduler, crons, HTTP router
-   | actions
-   +--> Firecrawl: map, crawl, scrape + changeTracking, json, search, batch
-   +--> Composio: GitHub issue, Slack message
-   +--> Sentry: errors
-```
-
-A cron scans due sites every 12 hours. Each scan batch-scrapes the watched pages, stores only hashes and excerpts in Convex, creates a change per changed page, extracts structured items, and sends an alert when the severity and your stack call for it. A credit guard pauses scanning before the free Firecrawl budget runs out.
 
 ## Local setup
 
